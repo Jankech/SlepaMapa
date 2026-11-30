@@ -23,13 +23,13 @@ export default {
       return json({ok:true},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
-      const by = new Map(), unique = new Set(); let sessions=0, completed=0, inProgress=0, cursor;
+      const by = new Map(), unique = new Set(); const currentMonth = new Date().toISOString().slice(0,7); let sessions=0, completed=0, inProgress=0, cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
         for (const k of page.keys) {
           const v=await env.SESSIONS.get(k.name,"json"); if(!v) continue;
           sessions++; if(v.status==="completed") completed++; else inProgress++;
-          if(v.ip_hash) unique.add(v.ip_hash_month+":"+v.ip_hash);
+          if(v.ip_hash && v.ip_hash_month === currentMonth) unique.add(v.ip_hash);
           const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,attempts:0,correct:0,errors:0};
           a.sessions++; a[v.status==="completed"?"completed":"in_progress"]++; a.attempts+=v.attempts; a.correct+=v.correct; a.errors+=v.errors; by.set(v.exercise_id,a);
         }
