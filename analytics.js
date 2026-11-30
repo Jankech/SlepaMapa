@@ -20,6 +20,8 @@
   ["score","attempts","errors"].forEach(id=>{const el=$(id);if(el)new MutationObserver(()=>send()).observe(el,{childList:true,characterData:true,subtree:true});});
   const feedback=$("feedback");
   if(feedback)new MutationObserver(()=>{if(/Výborně! Všechny položky/.test(feedback.textContent||""))send("completed");else send();}).observe(feedback,{childList:true,characterData:true,subtree:true});
+  const completedCount=$("completedCount");
+  if(completedCount)new MutationObserver(()=>{const m=(completedCount.textContent||"").match(/(\\d+)\\s*\\/\\s*(\\d+)/);if(m&&Number(m[1])>0&&m[1]===m[2])send("completed");}).observe(completedCount,{childList:true,characterData:true,subtree:true});
   $("backToSetup")?.addEventListener("click",()=>send());
   $("reset")?.addEventListener("click",()=>setTimeout(()=>send(),0));
   $("adminLink")?.addEventListener("click",()=>setTimeout(loadSummary,0));
