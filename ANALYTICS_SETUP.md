@@ -10,6 +10,13 @@ Aplikace neposílá jméno ani surovou IP adresu. Worker vytvoří měsíčně r
 5. Do analytics-config.js vlož URL Workeru do SLEPAMAPA_ANALYTICS_URL.
 6. Otestuj na preview větvi usage-analytics. Produkční main se nemění.
 
+## Žebříček TOP 10
+- Po dokončení cvičení se načte TOP 10 pro konkrétní cvičení a režim (Najdi položku / Klikni a pojmenuj).
+- Pokud výsledek splňuje hranici TOP 10, aplikace požádá o přezdívku (max. 16 znaků).
+- Pořadí: nejméně chyb, při shodě nejkratší čas. Čas se zastaví v okamžiku dokončení, nezapočítává zadávání přezdívky.
+- Jméno se ukládá pouze u leaderboard záznamu; není propojeno s analytickou relací ani IP otiskem.
+- Leaderboard záznamy jsou uloženy odděleně v KV bez nastavené expirace.
+
 ## Soukromí a uchování
 - KV uchovává relace 180 dní.
 - Surová IP se do KV neukládá; Worker ji použije pouze v paměti k výpočtu HMAC.
@@ -19,4 +26,4 @@ Aplikace neposílá jméno ani surovou IP adresu. Worker vytvoří měsíčně r
 - Panel statistik zůstává veřejný stejně jako současný panel Přehled cvičení. Pro neveřejný přístup je potřeba autentizace, například Cloudflare Access.
 
 ## Omezení
-Počítadla se posílají při změně hodnot. Nedokončené relace zůstávají in_progress. Dokončení se automaticky rozpozná u režimu Najdi položku na mapě. Režim Klikni a pojmenuj zatím nemá jednoznačný signál dokončení, proto se eviduje jako probíhající.
+Počítadla se posílají při změně hodnot. Nedokončené relace zůstávají in_progress. Dokončení se automaticky rozpozná u režimu Najdi položku na mapě. Dokončení se rozpoznává v obou režimech. U režimu Klikni a pojmenuj se dokončení spustí po správném pojmenování všech položek.
