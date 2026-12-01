@@ -89,15 +89,15 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  }
  function drawStackedBars(id,items,label,visitors,onSelect,selectedKey){
   const host=$(id);host.replaceChildren();
-  const max=Math.max(1,...items.map(item=>visitors(item).length));
+  const total=item=>(visitors(item)||[]).reduce((sum,v)=>sum+(Number(v.count)||0),0);const max=Math.max(1,...items.map(total));
   items.forEach(item=>{
-   const ids=visitors(item)||[],col=document.createElement("div");col.className="bar-col";
-   if(onSelect){col.setAttribute("role","button");col.tabIndex=0;col.setAttribute("aria-label",label(item)+": "+number(ids.length)+" unikátních návštěvníků. Zobrazit hodiny");if(item.date===selectedKey)col.classList.add("selected");const activate=()=>onSelect(item);col.addEventListener("click",activate);col.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});}
+   const ids=visitors(item)||[],amount=total(item),col=document.createElement("div");col.className="bar-col";
+   if(onSelect){col.setAttribute("role","button");col.tabIndex=0;col.setAttribute("aria-label",label(item)+": "+number(amount)+" relací od "+number(ids.length)+" návštěvníků. Zobrazit hodiny");if(item.date===selectedKey)col.classList.add("selected");const activate=()=>onSelect(item);col.addEventListener("click",activate);col.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});}
    const bar=document.createElement("div");bar.className="bar stacked";
-   bar.style.height=Math.max(ids.length?3:0,ids.length/max*100)+"%";
-   ids.forEach(visitor=>{const segment=document.createElement("div");segment.className="bar-segment";segment.style.background=visitorColor(visitor);segment.title="Návštěvník";bar.appendChild(segment);});
-   bar.title=label(item)+": "+number(ids.length)+" unikátních návštěvníků";
-   const count=document.createElement("span");count.className="bar-value";count.textContent=ids.length?number(ids.length):"";
+   bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";
+   ids.forEach(visitor=>{const segment=document.createElement("div");segment.className="bar-segment";segment.style.flex=String(Math.max(1,Number(visitor.count)||0));segment.style.background=visitorColor(visitor.id);segment.title=number(visitor.count)+" relací";bar.appendChild(segment);});
+   bar.title=label(item)+": "+number(amount)+" relací od "+number(ids.length)+" unikátních návštěvníků";
+   const count=document.createElement("span");count.className="bar-value";count.textContent=amount?number(amount):"";
    const caption=document.createElement("span");caption.className="bar-label";caption.textContent=label(item);
    col.append(count,bar,caption);host.appendChild(col);
   });
