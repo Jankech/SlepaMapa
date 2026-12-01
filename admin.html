@@ -18,6 +18,17 @@ a,.button{display:inline-block;border:0;border-radius:9px;padding:10px 14px;back
 section{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;margin-top:14px}
 h2{font-size:17px;color:#173b57;margin:0 0 12px}
 .table-wrap{overflow-x:auto}
+.charts{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.chart{min-width:0;background:#fff;border:1px solid #e3eaf0;border-radius:10px;padding:14px}
+.chart h3{font-size:14px;margin:0 0 5px;color:#173b57}
+.chart-note{font-size:11px;color:#718091;margin-bottom:12px}
+.bars{height:190px;display:flex;align-items:flex-end;gap:4px;padding:8px 2px 0;border-bottom:1px solid #dce5ec}
+.bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.bar{width:100%;max-width:28px;min-height:2px;background:#3985ad;border-radius:4px 4px 0 0;position:relative}
+.bar-value{font-size:9px;color:#647282;line-height:1}
+.bar-label{font-size:9px;color:#647282;white-space:nowrap}
+.chart-legend{display:flex;justify-content:space-between;font-size:10px;color:#718091;margin-top:8px}
+@media(max-width:750px){.charts{grid-template-columns:1fr}.bars{height:165px}}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #e8edf1;white-space:nowrap}
 th{font-size:12px;color:#647282;font-weight:700}
@@ -41,6 +52,14 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card"><span>Unikátní návštěvníci tento měsíc</span><strong id="visitors">—</strong></div>
 </div>
 <section>
+ <h2>Aktivita v čase</h2>
+ <p class="muted" style="margin:-4px 0 12px">Počty zahájených relací podle místního času v Nizozemsku (Europe/Amsterdam).</p>
+ <div class="charts">
+  <div class="chart"><h3>Relace po dnech</h3><div class="chart-note">Posledních 30 dní</div><div class="bars" id="dailyChart" aria-label="Počet relací po dnech"></div><div class="chart-legend"><span id="dailyFrom">—</span><span id="dailyTo">—</span></div></div>
+  <div class="chart"><h3>Relace podle hodiny</h3><div class="chart-note">Rozložení za celé dostupné období</div><div class="bars" id="hourlyChart" aria-label="Počet relací podle hodiny"></div><div class="chart-legend"><span>00:00</span><span>23:00</span></div></div>
+ </div>
+</section>
+<section>
  <h2>Statistiky podle cvičení</h2>
  <div class="table-wrap">
  <table>
@@ -62,6 +81,20 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  const endpoint=(window.SLEPAMAPA_ANALYTICS_URL||"").replace(/\/$/,"");
  const number=n=>new Intl.NumberFormat("cs-CZ").format(Number(n)||0);
  const percent=(a,b)=>b?Math.round(a/b*100)+" %":"—";
+ function drawBars(id,items,label,value,maxSlots){
+  const host=$(id);host.replaceChildren();
+  const max=Math.max(1,...items.map(value));
+  items.forEach((item,index)=>{
+   const col=document.createElement("div");col.className="bar-col";
+   const amount=value(item),bar=document.createElement("div");bar.className="bar";
+   bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";
+   bar.title=label(item)+": "+number(amount)+" relací";
+   const count=document.createElement("span");count.className="bar-value";count.textContent=amount?number(amount):"";
+   const caption=document.createElement("span");caption.className="bar-label";caption.textContent=label(item);
+   col.append(count,bar,caption);host.appendChild(col);
+  });
+  if(!items.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Zatím nejsou dostupná časová data.";host.appendChild(empty);}
+ }
  async function load(){
   $("status").textContent="Načítám statistiky…";$("refresh").disabled=true;
   if(!endpoint){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
@@ -73,6 +106,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
    $("visitors").textContent=number(data.unique_visitors_monthly);
+   drawBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.count,30);
+   $("dailyFrom").textContent=data.daily?.length?data.daily[0].date:"Zatím bez dat";
+   $("dailyTo").textContent=data.daily?.length?data.daily[data.daily.length-1].date:"";
+   drawBars("hourlyChart",data.hourly||[],item=>String(item.hour).padStart(2,"0"),item=>item.count,24);
    const rows=$("exerciseRows");rows.replaceChildren();
    if(!data.exercises?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="muted";td.textContent="Zatím nejsou zaznamenaná žádná cvičení.";tr.appendChild(td);rows.appendChild(tr);}
    (data.exercises||[]).sort((a,b)=>b.sessions-a.sessions).forEach(item=>{
