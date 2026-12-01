@@ -59,7 +59,10 @@
       show(data.entries,qualifies);
     }catch(e){show([],false);}
   }
-  $("leaderboardLink")?.addEventListener("click",openLeaderboard);
+  document.addEventListener("click",event=>{
+    const button=event.target.closest("#leaderboardLink");
+    if(button){event.preventDefault();openLeaderboard();}
+  });
   $("startButton")?.addEventListener("click",()=>setTimeout(()=>{
     exerciseId=$("exerciseSelect")?.value||"";exerciseTitle=$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
     mode=$("modeSelect")?.value||"find";startedAt=Date.now();finishedDuration=0;completed=false;
