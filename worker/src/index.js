@@ -83,7 +83,13 @@ export default {
         }
         cursor=page.cursor;
       } while(cursor);
-      const daily = [...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-30).map(([date,count])=>({date,count}));
+      const todayParts = Object.fromEntries(dateParts.formatToParts(new Date()).map(p=>[p.type,p.value]));
+      const todayUtc = new Date(Date.UTC(Number(todayParts.year),Number(todayParts.month)-1,Number(todayParts.day)));
+      const daily = Array.from({length:30},(_,i)=>{
+        const date = new Date(todayUtc); date.setUTCDate(date.getUTCDate()-(29-i));
+        const key = date.toISOString().slice(0,10);
+        return {date:key,count:byDay.get(key)||0};
+      });
       return json({sessions,completed,in_progress:inProgress,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,hourly:byHour.map((count,hour)=>({hour,count})),time_zone:"Europe/Amsterdam"},200,headers);
     }
     return json({error:"Not found"},404,headers);
