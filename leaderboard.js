@@ -37,7 +37,8 @@
   async function finish(){
     if(completed||!startedAt||!exerciseId)return;
     completed=true;
-    const duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));\n    finishedDuration=duration;
+    const duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));
+    finishedDuration=duration;
     try{
       const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
       const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
