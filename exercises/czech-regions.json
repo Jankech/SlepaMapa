@@ -99,6 +99,8 @@
     }
   ],
   "baseMap": {
-    "hideLabels": true
+    "hideLabels": true,
+    "style": "GREY",
+    "hideWater": true
   }
 }
