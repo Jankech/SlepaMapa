@@ -42,8 +42,6 @@ export default {
       if(!valid) return json({error:"Invalid leaderboard entry"},400,headers);
       const id=crypto.randomUUID(), created_at=new Date().toISOString();
       const entry={id,name,exercise_id:b.exercise_id,exercise_title:b.exercise_title,mode:b.mode,errors:b.errors,duration_seconds:b.duration_seconds,created_at};
-      const key="leaderboard:"+encodeURIComponent(b.exercise_id)+":"+b.mode+":"+id;
-      await env.SESSIONS.put(key,JSON.stringify(entry));
       const prefix="leaderboard:"+encodeURIComponent(b.exercise_id)+":"+b.mode+":";
       const entries=[];let cursor;
       do {
@@ -51,8 +49,13 @@ export default {
         for(const item of page.keys){const value=await env.SESSIONS.get(item.name,"json");if(value)entries.push(value);}
         cursor=page.cursor;
       } while(cursor);
-      entries.sort((a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at));
-      return json({entry,entries:entries.slice(0,10)},200,headers);
+      const compare=(a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at);
+      entries.sort(compare);
+      if(entries.length>=10&&compare(entry,entries[9])>=0) return json({accepted:false,entries:entries.slice(0,10)},200,headers);
+      const key=prefix+id;
+      await env.SESSIONS.put(key,JSON.stringify(entry));
+      entries.push(entry);entries.sort(compare);
+      return json({accepted:true,entry,entries:entries.slice(0,10)},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
       const by = new Map(), unique = new Set(); const currentMonth = new Date().toISOString().slice(0,7); let sessions=0, completed=0, inProgress=0, cursor;
