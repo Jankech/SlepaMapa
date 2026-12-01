@@ -24,7 +24,7 @@ h2{font-size:17px;color:#173b57;margin:0 0 12px}
 .chart-note{font-size:11px;color:#718091;margin-bottom:12px}
 .bars{height:190px;display:flex;align-items:flex-end;gap:4px;padding:8px 2px 0;border-bottom:1px solid #dce5ec}
 .bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
-.bar{width:100%;max-width:28px;min-height:2px;background:#3985ad;border-radius:4px 4px 0 0;position:relative}
+.bar{width:100%;max-width:28px;min-height:2px;background:#3985ad;border-radius:4px 4px 0 0;position:relative}\n.bar-col[role="button"]{cursor:pointer;border-radius:6px 6px 0 0}.bar-col[role="button"]:focus-visible{outline:2px solid #174d70;outline-offset:2px}.bar-col.selected .bar{background:#e18b35}.bar-col.selected .bar-label{font-weight:800;color:#173b57}
 .bar-value{font-size:9px;color:#647282;line-height:1}
 .bar-label{font-size:9px;color:#647282;white-space:nowrap}
 .chart-legend{display:flex;justify-content:space-between;font-size:10px;color:#718091;margin-top:8px}
@@ -56,7 +56,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  <p class="muted" style="margin:-4px 0 12px">Počty zahájených relací podle místního času v Nizozemsku (Europe/Amsterdam).</p>
  <div class="charts">
   <div class="chart"><h3>Relace po dnech</h3><div class="chart-note">Posledních 30 dní</div><div class="bars" id="dailyChart" aria-label="Počet relací po dnech"></div><div class="chart-legend"><span id="dailyFrom">—</span><span id="dailyTo">—</span></div></div>
-  <div class="chart"><h3>Relace podle hodiny</h3><div class="chart-note">Rozložení za celé dostupné období</div><div class="bars" id="hourlyChart" aria-label="Počet relací podle hodiny"></div><div class="chart-legend"><span>00:00</span><span>23:00</span></div></div>
+  <div class="chart"><h3>Relace podle hodiny</h3><div class="chart-note" id="hourlyNote">Vyber den v grafu vlevo</div><div class="bars" id="hourlyChart" aria-label="Počet relací podle hodiny"></div><div class="chart-legend"><span>00:00</span><span>23:00</span></div></div>
  </div>
 </section>
 <section>
@@ -81,7 +81,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  const endpoint=(window.SLEPAMAPA_ANALYTICS_URL||"").replace(/\/$/,"");
  const number=n=>new Intl.NumberFormat("cs-CZ").format(Number(n)||0);
  const percent=(a,b)=>b?Math.round(a/b*100)+" %":"—";
- function drawBars(id,items,label,value,maxSlots){
+ function drawBars(id,items,label,value,onSelect,selectedKey){
   const host=$(id);host.replaceChildren();
   const max=Math.max(1,...items.map(value));
   items.forEach((item,index)=>{
@@ -106,10 +106,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
    $("visitors").textContent=number(data.unique_visitors_monthly);
-   drawBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.count,30);
+   drawBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.count,item=>{\n    drawBars("dailyChart",data.daily||[],day=>day.date.slice(8,10),day=>day.count,arguments.callee,item.date);\n    $("hourlyNote").textContent=new Intl.DateTimeFormat("cs-CZ",{dateStyle:"full",timeZone:"Europe/Amsterdam"}).format(new Date(item.date+"T12:00:00"));\n    drawBars("hourlyChart",item.hourly.map((count,hour)=>({hour,count})),hour=>String(hour.hour).padStart(2,"0"),hour=>hour.count,null);\n   });
    $("dailyFrom").textContent=data.daily?.length?data.daily[0].date:"Zatím bez dat";
    $("dailyTo").textContent=data.daily?.length?data.daily[data.daily.length-1].date:"";
-   drawBars("hourlyChart",data.hourly||[],item=>String(item.hour).padStart(2,"0"),item=>item.count,24);
+   $("hourlyChart").replaceChildren();\n   const hint=document.createElement("p");hint.className="muted";hint.textContent="Klikni na sloupec konkrétního dne a zobrazí se hodinový rozpad."; $("hourlyChart").appendChild(hint);
    const rows=$("exerciseRows");rows.replaceChildren();
    if(!data.exercises?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="muted";td.textContent="Zatím nejsou zaznamenaná žádná cvičení.";tr.appendChild(td);rows.appendChild(tr);}
    (data.exercises||[]).sort((a,b)=>b.sessions-a.sessions).forEach(item=>{
