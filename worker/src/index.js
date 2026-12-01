@@ -22,6 +22,38 @@ export default {
       await env.SESSIONS.put("session:"+b.session_id, JSON.stringify(record), {expirationTtl:15552000});
       return json({ok:true},200,headers);
     }
+    if (url.pathname === "/leaderboard" && request.method === "GET") {
+      const exerciseId=url.searchParams.get("exercise_id")||"", mode=url.searchParams.get("mode")||"";
+      if(!exerciseId||exerciseId.length>160||!["find","identify"].includes(mode)) return json({error:"Invalid leaderboard query"},400,headers);
+      const prefix="leaderboard:"+encodeURIComponent(exerciseId)+":"+mode+":";
+      const entries=[]; let cursor;
+      do {
+        const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+        for(const key of page.keys){const item=await env.SESSIONS.get(key.name,"json");if(item)entries.push(item);}
+        cursor=page.cursor;
+      } while(cursor);
+      entries.sort((a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at));
+      return json({entries:entries.slice(0,10)},200,headers);
+    }
+    if (url.pathname === "/leaderboard" && request.method === "POST") {
+      let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
+      const name=typeof b?.name==="string"?b.name.trim().replace(/\\s+/g," ").slice(0,16):"";
+      const valid=b&&name.length>=1&&typeof b.exercise_id==="string"&&b.exercise_id.length>0&&b.exercise_id.length<=160&&typeof b.exercise_title==="string"&&b.exercise_title.length<=160&&["find","identify"].includes(b.mode)&&Number.isInteger(b.errors)&&b.errors>=0&&b.errors<=100000&&Number.isInteger(b.duration_seconds)&&b.duration_seconds>=0&&b.duration_seconds<=864000;
+      if(!valid) return json({error:"Invalid leaderboard entry"},400,headers);
+      const id=crypto.randomUUID(), created_at=new Date().toISOString();
+      const entry={id,name,exercise_id:b.exercise_id,exercise_title:b.exercise_title,mode:b.mode,errors:b.errors,duration_seconds:b.duration_seconds,created_at};
+      const key="leaderboard:"+encodeURIComponent(b.exercise_id)+":"+b.mode+":"+id;
+      await env.SESSIONS.put(key,JSON.stringify(entry));
+      const prefix="leaderboard:"+encodeURIComponent(b.exercise_id)+":"+b.mode+":";
+      const entries=[];let cursor;
+      do {
+        const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+        for(const item of page.keys){const value=await env.SESSIONS.get(item.name,"json");if(value)entries.push(value);}
+        cursor=page.cursor;
+      } while(cursor);
+      entries.sort((a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at));
+      return json({entry,entries:entries.slice(0,10)},200,headers);
+    }
     if (url.pathname === "/summary" && request.method === "GET") {
       const by = new Map(), unique = new Set(); const currentMonth = new Date().toISOString().slice(0,7); let sessions=0, completed=0, inProgress=0, cursor;
       do {
