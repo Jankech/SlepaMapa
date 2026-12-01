@@ -3,6 +3,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || "";
     const headers = { "Access-Control-Allow-Origin": origin === allowed ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
+    try {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (origin !== allowed) return json({ error: "Origin not allowed" }, 403, headers);
     const url = new URL(request.url);
@@ -73,6 +74,10 @@ export default {
       return json({sessions,completed,in_progress:inProgress,unique_visitors_monthly:unique.size,exercises:[...by.values()]},200,headers);
     }
     return json({error:"Not found"},404,headers);
+    } catch (error) {
+      console.error("SlepáMapa storage/API error:", error);
+      return json({ error: "Service temporarily unavailable", retry: true }, 503, headers);
+    }
   }
 };
 function json(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
