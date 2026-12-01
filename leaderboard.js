@@ -34,7 +34,7 @@
     const close=document.createElement("button");close.textContent="Pokračovat";close.style.cssText="width:100%;margin-top:12px;padding:11px;border:0;border-radius:9px;background:#e9eff4;color:#173b57;font-weight:700";close.onclick=()=>panel.remove();card.appendChild(close);
     panel.appendChild(card);
   }
-  async function finish(){
+  async function openLeaderboard(){\n    const selected=$("exerciseSelect");\n    exerciseId=selected?.value||exerciseId;\n    exerciseTitle=selected?.selectedOptions?.[0]?.textContent||exerciseTitle||exerciseId;\n    mode=$("modeSelect")?.value||mode;\n    if(!exerciseId){alert("Nejdřív vyber cvičení.");return;}\n    try{\n      const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);\n      const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);\n      const data=await r.json();show(data.entries,false);\n    }catch(e){show([],false);}\n  }\n  async function finish(){
     if(completed||!startedAt||!exerciseId)return;
     completed=true;
     const duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));
@@ -47,7 +47,7 @@
       show(data.entries,qualifies);
     }catch(e){show([],false);}
   }
-  $("startButton")?.addEventListener("click",()=>setTimeout(()=>{
+  $("leaderboardLink")?.addEventListener("click",openLeaderboard);\n  $("startButton")?.addEventListener("click",()=>setTimeout(()=>{
     exerciseId=$("exerciseSelect")?.value||"";exerciseTitle=$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
     mode=$("modeSelect")?.value||"find";startedAt=Date.now();finishedDuration=0;completed=false;
   },800));
