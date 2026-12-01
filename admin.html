@@ -78,7 +78,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    (data.exercises||[]).sort((a,b)=>b.sessions-a.sessions).forEach(item=>{
     const tr=document.createElement("tr");
     const values=[item.title,item.sessions,item.completed,percent(item.completed,item.sessions),item.attempts,item.errors,percent(item.errors,item.attempts)];
-    values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=index===0?value:number(value);if(index>0)td.className="num";tr.appendChild(td);});
+    values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=index===0?value:(index===3||index===6?value:number(value));if(index>0)td.className="num";tr.appendChild(td);});
     rows.appendChild(tr);
    });
    $("status").textContent="Aktualizováno: "+new Intl.DateTimeFormat("cs-CZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
