@@ -74,11 +74,14 @@ export default {
           if (!Number.isNaN(started.getTime())) {
             const parts = Object.fromEntries(dateParts.formatToParts(started).map(p=>[p.type,p.value]));
             const day = parts.year+"-"+parts.month+"-"+parts.day;
-            byDay.set(day,(byDay.get(day)||0)+1);
-            const hour = Number(hourParts.format(started));
-            if (hour>=0 && hour<24) {
-              if (!byDayHour.has(day)) byDayHour.set(day,Array(24).fill(0));
-              byDayHour.get(day)[hour]++;
+            if (v.ip_hash) {
+              if (!byDay.has(day)) byDay.set(day,new Set());
+              byDay.get(day).add(v.ip_hash);
+              const hour = Number(hourParts.format(started));
+              if (hour>=0 && hour<24) {
+                if (!byDayHour.has(day)) byDayHour.set(day,Array.from({length:24},()=>new Set()));
+                byDayHour.get(day)[hour].add(v.ip_hash);
+              }
             }
           }
           const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,attempts:0,correct:0,errors:0};
@@ -91,7 +94,9 @@ export default {
       const daily = Array.from({length:30},(_,i)=>{
         const date = new Date(todayUtc); date.setUTCDate(date.getUTCDate()-(29-i));
         const key = date.toISOString().slice(0,10);
-        return {date:key,count:byDay.get(key)||0,hourly:byDayHour.get(key)||Array(24).fill(0)};
+        const visitors = [...(byDay.get(key)||[])].sort();
+        const hourlySets = byDayHour.get(key)||Array.from({length:24},()=>new Set());
+        return {date:key,count:visitors.length,visitors,hourly:hourlySets.map(set=>[...set].sort())};
       });
       return json({sessions,completed,in_progress:inProgress,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
     }
