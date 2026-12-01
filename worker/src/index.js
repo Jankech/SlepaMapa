@@ -64,7 +64,7 @@ export default {
       const exerciseId=typeof b?.exercise_id==="string"?b.exercise_id:"";
       const day=typeof b?.date==="string"?b.date:"";
       const action=b?.action;
-      if (!["preview","delete"].includes(action) || (!exerciseId&&!day) || (exerciseId.length>160) || (day&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))) return json({error:"Choose a test or a date"},400,headers);
+      if (!["preview","delete"].includes(action) || (!exerciseId&&!day) || (exerciseId.length>160) || (day&&!/^\d{4}-\d{2}-\d{2}$/.test(day))) return json({error:"Choose a test or a date"},400,headers);
       const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"});
       const matchesDate=value=>{
         if(!day)return true;
