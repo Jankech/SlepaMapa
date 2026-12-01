@@ -3,7 +3,7 @@
   if(!endpoint)return;
   const $=id=>document.getElementById(id);
   let startedAt=0, exerciseId="", exerciseTitle="", mode="find", completed=false;
-  const api=endpoint.replace(/\\/$/,"");
+  const api=endpoint.replace(/\/$/,"");
   const number=id=>Number($(id)?.textContent||0);
   const format=s=>{const m=Math.floor(s/60),sec=s%60;return m+":"+String(sec).padStart(2,"0");};
   const compare=(a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds;
@@ -18,7 +18,7 @@
       const prompt=document.createElement("p");prompt.textContent="Dostal/a ses do TOP 10! Zadej přezdívku:";card.appendChild(prompt);
       const input=document.createElement("input");input.maxLength=16;input.placeholder="Tvoje jméno (max. 16 znaků)";input.autocomplete="nickname";card.appendChild(input);
       const save=document.createElement("button");save.textContent="Uložit výsledek";save.style.cssText="width:100%;margin-top:8px;padding:11px;border:0;border-radius:9px;background:#174d70;color:white;font-weight:700";save.onclick=async()=>{
-        const name=input.value.trim().replace(/\\s+/g," ").slice(0,16);if(!name){input.focus();return;}
+        const name=input.value.trim().replace(/\s+/g," ").slice(0,16);if(!name){input.focus();return;}
         save.disabled=true;save.textContent="Ukládám…";
         try{
           const r=await fetch(api+"/leaderboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,exercise_id:exerciseId,exercise_title:exerciseTitle,mode,errors:number("errors"),duration_seconds:Math.max(0,Math.round((Date.now()-startedAt)/1000))})});
@@ -52,7 +52,7 @@
   },800));
   const count=$("completedCount");
   if(count)new MutationObserver(()=>{
-    const m=(count.textContent||"").match(/(\\d+)\\s*\\/\\s*(\\d+)/);
+    const m=(count.textContent||"").match(/(\d+)\s*\/\s*(\d+)/);
     if(m&&Number(m[1])>0&&m[1]===m[2])finish();
   }).observe(count,{childList:true,characterData:true,subtree:true});
   const feedback=$("feedback");
