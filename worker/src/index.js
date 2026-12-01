@@ -59,7 +59,7 @@ export default {
       return json({accepted:true,entry,entries:entries.slice(0,10)},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
-      const by = new Map(), unique = new Set(), byDay = new Map(), byHour = Array(24).fill(0);
+      const by = new Map(), unique = new Set(), byDay = new Map(), byDayHour = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
       const hourParts = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Amsterdam", hour:"2-digit", hourCycle:"h23" });
@@ -76,7 +76,10 @@ export default {
             const day = parts.year+"-"+parts.month+"-"+parts.day;
             byDay.set(day,(byDay.get(day)||0)+1);
             const hour = Number(hourParts.format(started));
-            if (hour>=0 && hour<24) byHour[hour]++;
+            if (hour>=0 && hour<24) {
+              if (!byDayHour.has(day)) byDayHour.set(day,Array(24).fill(0));
+              byDayHour.get(day)[hour]++;
+            }
           }
           const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,attempts:0,correct:0,errors:0};
           a.sessions++; a[v.status==="completed"?"completed":"in_progress"]++; a.attempts+=v.attempts; a.correct+=v.correct; a.errors+=v.errors; by.set(v.exercise_id,a);
@@ -88,9 +91,9 @@ export default {
       const daily = Array.from({length:30},(_,i)=>{
         const date = new Date(todayUtc); date.setUTCDate(date.getUTCDate()-(29-i));
         const key = date.toISOString().slice(0,10);
-        return {date:key,count:byDay.get(key)||0};
+        return {date:key,count:byDay.get(key)||0,hourly:byDayHour.get(key)||Array(24).fill(0)};
       });
-      return json({sessions,completed,in_progress:inProgress,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,hourly:byHour.map((count,hour)=>({hour,count})),time_zone:"Europe/Amsterdam"},200,headers);
+      return json({sessions,completed,in_progress:inProgress,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
     }
     return json({error:"Not found"},404,headers);
     } catch (error) {
