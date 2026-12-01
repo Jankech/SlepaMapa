@@ -2,7 +2,7 @@
   const endpoint = window.SLEPAMAPA_ANALYTICS_URL || "";
   if (!endpoint) return;
   const $ = id => document.getElementById(id);
-  let session = null, queue = Promise.resolve(), last = "";
+  let session = null, queue = Promise.resolve(), last = "", completed = false;
   const n = id => Number($(id)?.textContent || 0);
   function send(status="in_progress") {
     if (!session) return;
@@ -14,7 +14,7 @@
   function begin() {
     const s=$("exerciseSelect"); if(!s?.value)return;
     session={id:crypto.randomUUID(),exerciseId:s.value,title:s.options[s.selectedIndex]?.textContent||s.value,mode:$("modeSelect")?.value||"find",startedAt:new Date().toISOString()};
-    last=""; send();
+    last=""; completed=false; send();
   }
   $("startButton")?.addEventListener("click",()=>setTimeout(begin,700));
   ["score","attempts","errors"].forEach(id=>{const el=$(id);if(el)new MutationObserver(()=>send()).observe(el,{childList:true,characterData:true,subtree:true});});
@@ -23,7 +23,7 @@
   const completedCount=$("completedCount");
   if(completedCount)new MutationObserver(()=>{const m=(completedCount.textContent||"").match(/(\d+)\s*\/\s*(\d+)/);if(m&&Number(m[1])>0&&m[1]===m[2])send("completed");}).observe(completedCount,{childList:true,characterData:true,subtree:true});
   $("backToSetup")?.addEventListener("click",()=>send());
-  $("reset")?.addEventListener("click",()=>setTimeout(()=>send(),0));
+  $("reset")?.addEventListener("click",()=>{completed=false;last="";setTimeout(()=>send(),0);});
   $("adminLink")?.addEventListener("click",()=>setTimeout(loadSummary,0));
   async function loadSummary(){
     const panel=$("adminPanel"); if(!panel||panel.hidden)return;
