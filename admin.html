@@ -85,7 +85,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   const host=$(id);host.replaceChildren();
   const max=Math.max(1,...items.map(value));
   items.forEach((item,index)=>{
-   const col=document.createElement("div");col.className="bar-col";
+   const col=document.createElement("div");col.className="bar-col";\n   if(onSelect){col.setAttribute("role","button");col.tabIndex=0;col.setAttribute("aria-label",label(item)+": "+number(value(item))+" relací. Zobrazit hodiny");if(item.date===selectedKey)col.classList.add("selected");const activate=()=>onSelect(item);col.addEventListener("click",activate);col.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});}
    const amount=value(item),bar=document.createElement("div");bar.className="bar";
    bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";
    bar.title=label(item)+": "+number(amount)+" relací";
