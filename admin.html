@@ -106,7 +106,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
    $("visitors").textContent=number(data.unique_visitors_monthly);
-   drawBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.count,item=>{\n    drawBars("dailyChart",data.daily||[],day=>day.date.slice(8,10),day=>day.count,arguments.callee,item.date);\n    $("hourlyNote").textContent=new Intl.DateTimeFormat("cs-CZ",{dateStyle:"full",timeZone:"Europe/Amsterdam"}).format(new Date(item.date+"T12:00:00"));\n    drawBars("hourlyChart",item.hourly.map((count,hour)=>({hour,count})),hour=>String(hour.hour).padStart(2,"0"),hour=>hour.count,null);\n   });
+   let selectedDay=null;
+   const renderDaily=()=>drawBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.count,item=>{
+    selectedDay=item.date;renderDaily();
+    $("hourlyNote").textContent=new Intl.DateTimeFormat("cs-CZ",{dateStyle:"full",timeZone:"Europe/Amsterdam"}).format(new Date(item.date+"T12:00:00"));
+    drawBars("hourlyChart",item.hourly.map((count,hour)=>({hour,count})),hour=>String(hour.hour).padStart(2,"0"),hour=>hour.count,null);
+   },selectedDay);
+   renderDaily();
    $("dailyFrom").textContent=data.daily?.length?data.daily[0].date:"Zatím bez dat";
    $("dailyTo").textContent=data.daily?.length?data.daily[data.daily.length-1].date:"";
    $("hourlyChart").replaceChildren();\n   const hint=document.createElement("p");hint.className="muted";hint.textContent="Klikni na sloupec konkrétního dne a zobrazí se hodinový rozpad."; $("hourlyChart").appendChild(hint);
