@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || "";
-    const headers = { "Access-Control-Allow-Origin": origin === allowed ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
+    const headers = { "Access-Control-Allow-Origin": origin === allowed ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token", "Vary": "Origin" };
     try {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (origin !== allowed) return json({ error: "Origin not allowed" }, 403, headers);
@@ -57,6 +57,40 @@ export default {
       await env.SESSIONS.put(key,JSON.stringify(entry));
       entries.push(entry);entries.sort(compare);
       return json({accepted:true,entry,entries:entries.slice(0,10)},200,headers);
+    }
+    if (url.pathname === "/delete" && request.method === "POST") {
+      if (!env.ADMIN_TOKEN || request.headers.get("X-Admin-Token") !== env.ADMIN_TOKEN) return json({error:"Unauthorized"},401,headers);
+      let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
+      const exerciseId=typeof b?.exercise_id==="string"?b.exercise_id:"";
+      const day=typeof b?.date==="string"?b.date:"";
+      const action=b?.action;
+      if (!["preview","delete"].includes(action) || (!exerciseId&&!day) || (exerciseId.length>160) || (day&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))) return json({error:"Choose a test or a date"},400,headers);
+      const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"});
+      const matchesDate=value=>{
+        if(!day)return true;
+        const d=new Date(value||"");
+        if(Number.isNaN(d.getTime()))return false;
+        const p=Object.fromEntries(dateParts.formatToParts(d).map(x=>[x.type,x.value]));
+        return p.year+"-"+p.month+"-"+p.day===day;
+      };
+      const counts={sessions:0,leaderboard:0};
+      for(const prefix of ["session:","leaderboard:"]){
+        let cursor;
+        do {
+          const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+          for(const item of page.keys){
+            const value=await env.SESSIONS.get(item.name,"json");
+            if(!value)continue;
+            if(exerciseId&&value.exercise_id!==exerciseId)continue;
+            const stamp=prefix==="session:"?value.started_at:value.created_at;
+            if(!matchesDate(stamp))continue;
+            counts[prefix==="session:"?"sessions":"leaderboard"]++;
+            if(action==="delete")await env.SESSIONS.delete(item.name);
+          }
+          cursor=page.cursor;
+        } while(cursor);
+      }
+      return json({ok:true,action,...counts},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map();
