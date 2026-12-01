@@ -7,13 +7,14 @@
   const number=id=>Number($(id)?.textContent||0);
   const format=s=>{const m=Math.floor(s/60),sec=s%60;return m+":"+String(sec).padStart(2,"0");};
   const compare=(a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds;
-  function show(entries,form){
+  function show(entries,form,message=""){
     let panel=$("leaderboardDialog");
     if(!panel){panel=document.createElement("div");panel.id="leaderboardDialog";panel.style.cssText="position:fixed;inset:0;z-index:1000;background:#102536b8;display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(panel);}
     panel.replaceChildren();
     const card=document.createElement("section");card.style.cssText="width:min(440px,100%);max-height:85dvh;overflow:auto;background:white;border-radius:16px;padding:20px;box-shadow:0 16px 50px #0005;color:#18212b";
     const title=document.createElement("h2");title.textContent="🏆 Žebříček";title.style.margin="0 0 5px";card.appendChild(title);
     const subtitle=document.createElement("p");subtitle.textContent=exerciseTitle+" · "+(mode==="find"?"Najdi položku":"Klikni a pojmenuj");subtitle.style.cssText="font-size:13px;color:#607080;margin:0 0 14px";card.appendChild(subtitle);
+    if(message){const notice=document.createElement("p");notice.textContent=message;notice.style.cssText="padding:10px;border-radius:9px;background:#fff4df;color:#76510b;line-height:1.45";card.appendChild(notice);}
     if(form){
       const prompt=document.createElement("p");prompt.textContent="Dostal/a ses do TOP 10! Zadej přezdívku:";card.appendChild(prompt);
       const input=document.createElement("input");input.maxLength=16;input.placeholder="Tvoje jméno (max. 16 znaků)";input.autocomplete="nickname";card.appendChild(input);
@@ -44,7 +45,7 @@
       const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
       const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
       const data=await r.json();show(data.entries,false);
-    }catch(e){show([],false);}
+    }catch(e){show([],false,"Žebříček je nyní dočasně nedostupný. Cvičení můžeš normálně používat.");}
   }
   async function finish(){
     if(completed||!startedAt||!exerciseId)return;
@@ -57,7 +58,7 @@
       const data=await r.json(),candidate={errors:number("errors"),duration_seconds:duration};
       const qualifies=data.entries.length<10||compare(candidate,data.entries[data.entries.length-1])<0;
       show(data.entries,qualifies);
-    }catch(e){show([],false);}
+    }catch(e){show([],false,"Cvičení bylo dokončeno, ale žebříček není dostupný. Výsledek nebyl ověřen ani uložen.");}
   }
   document.addEventListener("click",event=>{
     const button=event.target.closest("#leaderboardLink");
