@@ -7,4 +7,4 @@ binding = "SESSIONS"
 id = "e4ec67d118e748aca3e9e50548e32f05"
 
 [vars]
-ALLOWED_ORIGIN = "https://REPLACE_WITH_GITHUB_PAGES_HOST"
+ALLOWED_ORIGIN = "https://jankech.github.io"
