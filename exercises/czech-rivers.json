@@ -216,7 +216,7 @@
   ],
   "baseMap": {
     "style": "LIGHT",
-    "hideLabels": true,
-    "hideWater": true
+    "hideLabels": false,
+    "hideWater": false
   }
 }
