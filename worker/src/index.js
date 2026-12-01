@@ -37,7 +37,7 @@ export default {
     }
     if (url.pathname === "/leaderboard" && request.method === "POST") {
       let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
-      const name=typeof b?.name==="string"?b.name.trim().replace(/\\s+/g," ").slice(0,16):"";
+      const name=typeof b?.name==="string"?b.name.trim().replace(/\s+/g," ").slice(0,16):"";
       const valid=b&&name.length>=1&&typeof b.exercise_id==="string"&&b.exercise_id.length>0&&b.exercise_id.length<=160&&typeof b.exercise_title==="string"&&b.exercise_title.length<=160&&["find","identify"].includes(b.mode)&&Number.isInteger(b.errors)&&b.errors>=0&&b.errors<=100000&&Number.isInteger(b.duration_seconds)&&b.duration_seconds>=0&&b.duration_seconds<=864000;
       if(!valid) return json({error:"Invalid leaderboard entry"},400,headers);
       const id=crypto.randomUUID(), created_at=new Date().toISOString();
