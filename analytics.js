@@ -6,6 +6,8 @@
   const n = id => Number($(id)?.textContent || 0);
   function send(status="in_progress") {
     if (!session) return;
+    if (status === "completed") completed = true;
+    if (completed) status = "completed";
     const updated = new Date().toISOString();
     const data = {session_id:session.id,exercise_id:session.exerciseId,exercise_title:session.title,mode:session.mode,started_at:session.startedAt,updated_at:updated,status,answered:n("attempts"),attempts:n("attempts"),correct:n("score"),errors:n("errors"),duration_seconds:Math.max(0,Math.round((Date.now()-Date.parse(session.startedAt))/1000))};
     const sig=JSON.stringify(data); if(sig===last)return; last=sig;
