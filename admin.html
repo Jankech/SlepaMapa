@@ -89,7 +89,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    const col=document.createElement("div");col.className="bar-col";
    if(onSelect){col.setAttribute("role","button");col.tabIndex=0;col.setAttribute("aria-label",label(item)+": "+number(value(item))+" relací. Zobrazit hodiny");if(item.date===selectedKey)col.classList.add("selected");const activate=()=>onSelect(item);col.addEventListener("click",activate);col.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});}
    const amount=value(item),bar=document.createElement("div");bar.className="bar";
-   bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";\n   const intensity=amount/max;\n   bar.style.background=amount===0?"#dce5ec":`hsl(${Math.round(205-180*intensity)} 68% ${Math.round(68-24*intensity)}%)`;
+   bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";
+   const intensity=amount/max;
+   bar.style.background=amount===0?"#dce5ec":`hsl(${Math.round(205-180*intensity)} 68% ${Math.round(68-24*intensity)}%)`;
    bar.title=label(item)+": "+number(amount)+" relací";
    const count=document.createElement("span");count.className="bar-value";count.textContent=amount?number(amount):"";
    const caption=document.createElement("span");caption.className="bar-label";caption.textContent=label(item);
