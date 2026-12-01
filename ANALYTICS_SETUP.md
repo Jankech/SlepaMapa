@@ -1,6 +1,6 @@
-# Anonymní statistiky SlepéMapy
+# Analytika a žebříček SlepéMapy
 
-Aplikace neposílá jméno ani surovou IP adresu. Worker vytvoří měsíčně rotovaný HMAC otisk IP a uloží pouze otisk u relace. Jedna relace se aktualizuje po změně počítadel; jednotlivé odpovědi se samostatně neukládají.
+Analytické relace neobsahují jméno ani surovou IP adresu. Worker vytvoří měsíčně rotovaný HMAC otisk IP a uloží pouze otisk u relace. Jedna relace se aktualizuje po změně počítadel; jednotlivé odpovědi se samostatně neukládají. Přezdívka se posílá pouze při dobrovolném uložení výsledku do TOP 10 a ukládá se odděleně od analytických relací.
 
 ## Nasazení
 1. V Cloudflare vytvoř Worker a KV namespace.
@@ -21,7 +21,7 @@ Aplikace neposílá jméno ani surovou IP adresu. Worker vytvoří měsíčně r
 - KV uchovává relace 180 dní.
 - Surová IP se do KV neukládá; Worker ji použije pouze v paměti k výpočtu HMAC.
 - Otisk se mění každý měsíc; unikátní návštěvnost lze počítat jen v rámci měsíce.
-- Neukládají se jména, e-maily ani jednotlivé odpovědi.
+- Analytické relace neobsahují jména, e-maily ani jednotlivé odpovědi. Přezdívky jsou uloženy jen v samostatných záznamech TOP 10.
 - HMAC otisk IP je pseudonymní údaj, ne automaticky anonymní údaj. Před veřejným nasazením doplň na web informaci o analytice, účelu a době uchování.
 - Panel statistik zůstává veřejný stejně jako současný panel Přehled cvičení. Pro neveřejný přístup je potřeba autentizace, například Cloudflare Access.
 
