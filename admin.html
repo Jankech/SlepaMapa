@@ -25,7 +25,7 @@ h2{font-size:17px;color:#173b57;margin:0 0 12px}
 .bars{height:190px;display:flex;align-items:flex-end;gap:4px;padding:8px 2px 0;border-bottom:1px solid #dce5ec}
 .bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
 .bar{width:100%;max-width:28px;min-height:2px;background:#3985ad;border-radius:4px 4px 0 0;position:relative}
-.bar-col[role="button"]{cursor:pointer;border-radius:6px 6px 0 0}.bar-col[role="button"]:focus-visible{outline:2px solid #174d70;outline-offset:2px}.bar-col.selected .bar{background:#e18b35}.bar-col.selected .bar-label{font-weight:800;color:#173b57}
+.bar-col[role="button"]{cursor:pointer;border-radius:6px 6px 0 0}.bar-col[role="button"]:focus-visible{outline:2px solid #174d70;outline-offset:2px}.bar-col.selected .bar{outline:2px solid #173b57;outline-offset:1px}.bar-col.selected .bar-label{font-weight:800;color:#173b57}
 .bar-value{font-size:9px;color:#647282;line-height:1}
 .bar-label{font-size:9px;color:#647282;white-space:nowrap}
 .chart-legend{display:flex;justify-content:space-between;font-size:10px;color:#718091;margin-top:8px}
@@ -89,7 +89,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    const col=document.createElement("div");col.className="bar-col";
    if(onSelect){col.setAttribute("role","button");col.tabIndex=0;col.setAttribute("aria-label",label(item)+": "+number(value(item))+" relací. Zobrazit hodiny");if(item.date===selectedKey)col.classList.add("selected");const activate=()=>onSelect(item);col.addEventListener("click",activate);col.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();}});}
    const amount=value(item),bar=document.createElement("div");bar.className="bar";
-   bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";
+   bar.style.height=Math.max(amount?3:0,amount/max*100)+"%";\n   const intensity=amount/max;\n   bar.style.background=amount===0?"#dce5ec":`hsl(${Math.round(205-180*intensity)} 68% ${Math.round(68-24*intensity)}%)`;
    bar.title=label(item)+": "+number(amount)+" relací";
    const count=document.createElement("span");count.className="bar-value";count.textContent=amount?number(amount):"";
    const caption=document.createElement("span");caption.className="bar-label";caption.textContent=label(item);
