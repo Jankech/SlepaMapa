@@ -16,6 +16,7 @@ a,.button{display:inline-block;border:0;border-radius:9px;padding:10px 14px;back
 .card{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;min-width:0}
 .card span{display:block;color:#647282;font-size:12px}.card strong{display:block;color:#173b57;font-size:28px;margin-top:5px;font-variant-numeric:tabular-nums}
 section{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;margin-top:14px}
+.cleanup-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.cleanup-controls label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#647282;min-width:170px}.cleanup-controls input,.cleanup-controls select{font:inherit;padding:9px;border:1px solid #cbd6df;border-radius:8px;min-height:40px}.danger{background:#a83232}.cleanup-result{margin-top:10px;font-size:13px;color:#526170}
 h2{font-size:17px;color:#173b57;margin:0 0 12px}
 .table-wrap{overflow-x:auto}
 .charts{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
@@ -70,6 +71,17 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  </div>
 </section>
 <section>
+ <h2>Vymazání historie</h2>
+ <p class="muted">Vymaže analytické relace i výsledky žebříčku. Lze zvolit test, den nebo jejich kombinaci. Žebříček se filtruje podle data vytvoření výsledku. Akci nelze vrátit zpět.</p>
+ <div class="cleanup-controls">
+  <label>Cvičení / test<select id="deleteExercise"><option value="">Všechny testy</option></select></label>
+  <label>Den (čas Nizozemsko)<input id="deleteDate" type="date"></label>
+  <label>Admin token<input id="adminToken" type="password" autocomplete="off" placeholder="Cloudflare ADMIN_TOKEN"></label>
+  <button class="button danger" id="deleteHistory">Vymazat vybrané záznamy</button>
+ </div>
+ <div class="cleanup-result" id="deleteResult" role="status"></div>
+</section>
+<section>
  <h2>O datech</h2>
  <p class="muted">Statistiky vycházejí z relací zaznamenaných aplikací. Nedokončené relace se započítávají také. Unikátní návštěvníci jsou orientační měsíční počet podle rotujícího pseudonymního otisku IP; nejde o přesné měření osob. Data relací se uchovávají 180 dní.</p>
  <p class="muted">Tato stránka není uvedena v běžné navigaci. Samotná skrytá adresa ale není zabezpečení heslem – kdokoli, kdo adresu zná, ji může otevřít.</p>
@@ -114,6 +126,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
    $("visitors").textContent=number(data.unique_visitors_monthly);
+   const exerciseSelect=$("deleteExercise"),previousExercise=exerciseSelect.value;
+   exerciseSelect.replaceChildren(new Option("Všechny testy",""));
+   (data.exercises||[]).sort((a,b)=>a.title.localeCompare(b.title,"cs")).forEach(item=>exerciseSelect.add(new Option(item.title,item.exercise_id)));
+   if([...exerciseSelect.options].some(option=>option.value===previousExercise))exerciseSelect.value=previousExercise;
    let selectedDay=null;
    const renderDaily=()=>drawStackedBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.visitors||[],item=>{
     selectedDay=item.date;renderDaily();
@@ -137,6 +153,28 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   }catch(error){$("status").textContent="Statistiky se nepodařilo načíst ("+error.message+"). Ověř, že Worker běží a že stránku otevíráš přes GitHub Pages.";}
   finally{$("refresh").disabled=false;}
  }
+ $("deleteHistory").addEventListener("click",async()=>{
+  const token=$("adminToken").value.trim(),exercise_id=$("deleteExercise").value,date=$("deleteDate").value;
+  const result=$("deleteResult");
+  if(!token){result.textContent="Zadej Admin token.";return;}
+  if(!exercise_id&&!date){result.textContent="Vyber alespoň konkrétní test nebo den. Mazání celé historie není povoleno.";return;}
+  const filter=(exercise_id?"test: "+$("deleteExercise").selectedOptions[0].text:"všechny testy")+(date?", den: "+date:"");
+  if(!confirm("Opravdu vymazat analytické relace i záznamy žebříčku pro "+filter+"?"))return;
+  const button=$("deleteHistory");button.disabled=true;result.textContent="Počítám záznamy…";
+  try{
+   const call=async action=>{
+    const response=await fetch(endpoint+"/delete",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Token":token},body:JSON.stringify({action,exercise_id,date})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data;
+   };
+   const preview=await call("preview");
+   if(!preview.sessions&&!preview.leaderboard){result.textContent="Pro vybraný filtr nebyly nalezeny žádné záznamy.";return;}
+   if(!confirm("Nalezeno "+number(preview.sessions)+" relací a "+number(preview.leaderboard)+" výsledků žebříčku. Trvale smazat oba typy záznamů?"))return;
+   const deleted=await call("delete");
+   result.textContent="Vymazáno: "+number(deleted.sessions)+" relací a "+number(deleted.leaderboard)+" výsledků žebříčku.";
+   await load();
+  }catch(error){result.textContent="Mazání se nepodařilo: "+error.message;}
+  finally{button.disabled=false;}
+ });
  $("refresh").addEventListener("click",load);load();
 })();
 </script>
