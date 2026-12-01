@@ -22,8 +22,8 @@
     "lowlands": "#e0b323"
   },
   "baseMap": {
-    "hideLabels": true,
-    "hideWater": true,
+    "hideLabels": false,
+    "hideWater": false,
     "style": "LIGHT"
   },
   "dataSources": [
