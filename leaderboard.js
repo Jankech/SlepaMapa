@@ -2,7 +2,7 @@
   const endpoint=window.SLEPAMAPA_ANALYTICS_URL||"";
   if(!endpoint)return;
   const $=id=>document.getElementById(id);
-  let startedAt=0, exerciseId="", exerciseTitle="", mode="find", completed=false;
+  let startedAt=0, finishedDuration=0, exerciseId="", exerciseTitle="", mode="find", completed=false;
   const api=endpoint.replace(/\/$/,"");
   const number=id=>Number($(id)?.textContent||0);
   const format=s=>{const m=Math.floor(s/60),sec=s%60;return m+":"+String(sec).padStart(2,"0");};
@@ -21,7 +21,7 @@
         const name=input.value.trim().replace(/\s+/g," ").slice(0,16);if(!name){input.focus();return;}
         save.disabled=true;save.textContent="Ukládám…";
         try{
-          const r=await fetch(api+"/leaderboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,exercise_id:exerciseId,exercise_title:exerciseTitle,mode,errors:number("errors"),duration_seconds:Math.max(0,Math.round((Date.now()-startedAt)/1000))})});
+          const r=await fetch(api+"/leaderboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,exercise_id:exerciseId,exercise_title:exerciseTitle,mode,errors:number("errors"),duration_seconds:finishedDuration})});
           if(!r.ok)throw Error("HTTP "+r.status);const data=await r.json();show(data.entries,false);
         }catch(e){save.disabled=false;save.textContent="Zkusit znovu";const msg=document.createElement("p");msg.textContent="Výsledek se nepodařilo uložit. Zkus to znovu.";card.appendChild(msg);}
       };card.appendChild(save);input.focus();
@@ -37,7 +37,7 @@
   async function finish(){
     if(completed||!startedAt||!exerciseId)return;
     completed=true;
-    const duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));
+    const duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));\n    finishedDuration=duration;
     try{
       const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
       const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
@@ -48,7 +48,7 @@
   }
   $("startButton")?.addEventListener("click",()=>setTimeout(()=>{
     exerciseId=$("exerciseSelect")?.value||"";exerciseTitle=$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
-    mode=$("modeSelect")?.value||"find";startedAt=Date.now();completed=false;
+    mode=$("modeSelect")?.value||"find";startedAt=Date.now();finishedDuration=0;completed=false;
   },800));
   const count=$("completedCount");
   if(count)new MutationObserver(()=>{
@@ -57,6 +57,6 @@
   }).observe(count,{childList:true,characterData:true,subtree:true});
   const feedback=$("feedback");
   if(feedback)new MutationObserver(()=>{if(/Výborně! Všechny položky/.test(feedback.textContent||""))finish();}).observe(feedback,{childList:true,characterData:true,subtree:true});
-  $("reset")?.addEventListener("click",()=>{completed=false;startedAt=Date.now();});
+  $("reset")?.addEventListener("click",()=>{completed=false;startedAt=Date.now();finishedDuration=0;});
   $("backToSetup")?.addEventListener("click",()=>{startedAt=0;completed=true;});
 })();
