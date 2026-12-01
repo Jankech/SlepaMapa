@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin – Slepá mapa</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px}
+main{max-width:1000px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0;color:#173b57}header p{margin:4px 0 0;color:#647282;font-size:13px}
+a,.button{display:inline-block;border:0;border-radius:9px;padding:10px 14px;background:#174d70;color:white;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
+#status{padding:12px 14px;background:#fff;border:1px solid #dce5ec;border-radius:10px;color:#526170;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;min-width:0}
+.card span{display:block;color:#647282;font-size:12px}.card strong{display:block;color:#173b57;font-size:28px;margin-top:5px;font-variant-numeric:tabular-nums}
+section{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;margin-top:14px}
+h2{font-size:17px;color:#173b57;margin:0 0 12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #e8edf1;white-space:nowrap}
+th{font-size:12px;color:#647282;font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:#647282;font-size:12px;line-height:1.5}
+@media(max-width:650px){body{padding:16px 10px 32px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.card strong{font-size:24px}section{padding:12px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>Administrace Slepé mapy</h1><p>Analytika používání cvičení</p></div>
+ <div style="display:flex;gap:8px"><button class="button" id="refresh">Obnovit</button><a href="./">Zpět do aplikace</a></div>
+</header>
+<div id="status" role="status">Načítám statistiky…</div>
+<div class="cards">
+ <div class="card"><span>Celkem relací</span><strong id="sessions">—</strong></div>
+ <div class="card"><span>Dokončená cvičení</span><strong id="completed">—</strong></div>
+ <div class="card"><span>Právě / nedokončené relace</span><strong id="progress">—</strong></div>
+ <div class="card"><span>Unikátní návštěvníci tento měsíc</span><strong id="visitors">—</strong></div>
+</div>
+<section>
+ <h2>Statistiky podle cvičení</h2>
+ <div class="table-wrap">
+ <table>
+  <thead><tr><th>Cvičení</th><th>Relace</th><th>Dokončeno</th><th>Dokončení</th><th>Pokusy</th><th>Chyby</th><th>Chybovost</th></tr></thead>
+  <tbody id="exerciseRows"><tr><td colspan="7" class="muted">Načítám…</td></tr></tbody>
+ </table>
+ </div>
+</section>
+<section>
+ <h2>O datech</h2>
+ <p class="muted">Statistiky vycházejí z relací zaznamenaných aplikací. Nedokončené relace se započítávají také. Unikátní návštěvníci jsou orientační měsíční počet podle rotujícího pseudonymního otisku IP; nejde o přesné měření osob. Data relací se uchovávají 180 dní.</p>
+ <p class="muted">Tato stránka není uvedena v běžné navigaci. Samotná skrytá adresa ale není zabezpečení heslem – kdokoli, kdo adresu zná, ji může otevřít.</p>
+</section>
+</main>
+<script src="./analytics-config.js"></script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const endpoint=(window.SLEPAMAPA_ANALYTICS_URL||"").replace(/\/$/,"");
+ const number=n=>new Intl.NumberFormat("cs-CZ").format(Number(n)||0);
+ const percent=(a,b)=>b?Math.round(a/b*100)+" %":"—";
+ async function load(){
+  $("status").textContent="Načítám statistiky…";$("refresh").disabled=true;
+  if(!endpoint){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
+  try{
+   const response=await fetch(endpoint+"/summary",{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const data=await response.json();
+   $("sessions").textContent=number(data.sessions);
+   $("completed").textContent=number(data.completed);
+   $("progress").textContent=number(data.in_progress);
+   $("visitors").textContent=number(data.unique_visitors_monthly);
+   const rows=$("exerciseRows");rows.replaceChildren();
+   if(!data.exercises?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="muted";td.textContent="Zatím nejsou zaznamenaná žádná cvičení.";tr.appendChild(td);rows.appendChild(tr);}
+   (data.exercises||[]).sort((a,b)=>b.sessions-a.sessions).forEach(item=>{
+    const tr=document.createElement("tr");
+    const values=[item.title,item.sessions,item.completed,percent(item.completed,item.sessions),item.attempts,item.errors,percent(item.errors,item.attempts)];
+    values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=index===0?value:number(value);if(index>0)td.className="num";tr.appendChild(td);});
+    rows.appendChild(tr);
+   });
+   $("status").textContent="Aktualizováno: "+new Intl.DateTimeFormat("cs-CZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
+  }catch(error){$("status").textContent="Statistiky se nepodařilo načíst ("+error.message+"). Ověř, že Worker běží a že stránku otevíráš přes GitHub Pages.";}
+  finally{$("refresh").disabled=false;}
+ }
+ $("refresh").addEventListener("click",load);load();
+})();
+</script>
+</body>
+</html>
