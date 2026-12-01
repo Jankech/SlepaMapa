@@ -2,9 +2,9 @@
   "id": "czech-rivers",
   "appTitle": "Slepá mapa ČR – řeky a vodní plochy",
   "subtitle": "Procvič si řeky a významné vodní plochy České republiky (č. 11–45).",
-  "description": "35 řek a významných vodních ploch – pojmenování na slepé mapě.",
+  "description": "31 řek a 3 významné vodní plochy – procvičování na slepé mapě.",
   "region": "Česká republika",
-  "itemCount": 35,
+  "itemCount": 34,
   "mapBounds": [
     [
       12,
