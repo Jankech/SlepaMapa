@@ -378,7 +378,9 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    const isWater=['water_lines','water_polygons','water_label'].includes(sourceLayer)||
      /(^|[_-])(water|waterway|river|canal|stream)([_-]|$)/.test(layerId);
    const isAppLabel=layerId==='river-result-labels-layer'||layerId==='river-temp-label-layer';
-   if((hideLabels&&layer.type==='symbol'&&!isAppLabel)||(hideWater&&isWater)){
+   const layout=layer.layout||{};
+   const isLabel=layer.type==='symbol'||layout['text-field']!==undefined||layout['icon-image']!==undefined;
+   if((hideLabels&&isLabel&&!isAppLabel)||(hideWater&&isWater)){
     try{map.setLayoutProperty(layer.id,'visibility','none');}catch(e){}
    }
   }
@@ -600,7 +602,8 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
       map.on('click',e=>{const name=nearestNameAtPixel(e.point,40);if(name){onRiver(name);return;}$('feedback').textContent='Klikni na plochu položky nebo blízko její linie.';});
      }catch(e){setStatus('Chyba mapových dat: '+e.message);$('feedback').textContent='Nepodařilo se načíst mapová data: '+e.message;}
     });map.on('error',e=>{if(e?.error)setStatus('Chyba mapy: '+e.error.message)});
-    map.on('styledata',()=>{if(exercise)applyBaseMapSettings(exercise);});\n    map.on('idle',()=>{if(exercise?.baseMap?.hideLabels||exercise?.baseMap?.hideWater)applyBaseMapSettings(exercise);});
+    map.on('styledata',()=>{if(exercise)applyBaseMapSettings(exercise);});
+    map.on('idle',()=>{if(exercise?.baseMap?.hideLabels||exercise?.baseMap?.hideWater)applyBaseMapSettings(exercise);});\n    map.on('idle',()=>{if(exercise?.baseMap?.hideLabels||exercise?.baseMap?.hideWater)applyBaseMapSettings(exercise);});
    }else{await loadExercise(file);}
    $('feedback').textContent=mode==='identify'?'Klikni na položku na mapě. Pod mapou se zobrazí pole pro zadání jejího názvu.':'Najdi položku uvedenou nahoře a klikni na ni.';
   }catch(e){$('setupStatus').textContent='Chyba: '+e.message;}
