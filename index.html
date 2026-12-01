@@ -508,7 +508,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   if(ok){
    score++;riverState[correct]='done';
    if(feature){resultFeatures=resultFeatures.filter(f=>canonicalName(f.properties.name)!==correct);resultFeatures.push({...feature,properties:{...feature.properties,color:'#16833b'}});resultLabels=resultLabels.filter(f=>canonicalName(f.properties.name)!==correct);}
-   document.body.classList.remove('identify-keyboard');selectedOnMap=null;hintLevel=0;clearTemporary();stats();renderRiverList();updateResultLayers();renderTask();$('feedback').textContent='Správně! Položka je označena zeleně. Klikni na další položku.';
+   document.body.classList.remove('identify-keyboard');selectedOnMap=null;hintLevel=0;clearTemporary();stats();renderRiverList();updateResultLayers();renderTask();$('feedback').textContent=score===rivers.length?'Výborně! Všechny položky máš správně pojmenované.':'Správně! Položka je označena zeleně. Klikni na další položku.';
   }else{
    errors++;stats();
    if(feature){tempFeatures=[{...feature,properties:{...feature.properties,color:'#d97706'}}];tempLabels=[];updateResultLayers();}
@@ -623,4 +623,5 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
 </script>
 <script src="./analytics-config.js"></script>
 <script src="./analytics.js"></script>
+<script src="./leaderboard.js"></script>
 </body></html>
