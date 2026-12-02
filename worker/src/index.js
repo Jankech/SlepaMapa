@@ -32,6 +32,13 @@ export default {
         created_at: new Date().toISOString(), ip_hash, ip_hash_month: month
       };
       await env.SESSIONS.put(kind + ":" + id, JSON.stringify(record), {expirationTtl:15552000});
+      // Email notification is best-effort: never fail a successfully stored message
+      // because the mail provider is unavailable or not configured.
+      try {
+        await notifyNewMessage(env, record);
+      } catch (error) {
+        console.error("New-message email notification failed:", error);
+      }
       return json({ok:true,id},201,headers);
     }
     if (url.pathname === "/session" && request.method === "POST") {
@@ -172,3 +179,47 @@ export default {
   }
 };
 function json(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
+
+async function notifyNewMessage(env, record) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    console.warn("Email notification skipped: configure RESEND_API_KEY and EMAIL_FROM.");
+    return;
+  }
+  const typeLabels = { feedback: "Zpětná vazba", issue: "Nahlášení chyby", request: "Návrh" };
+  const details = [
+    ["Typ", typeLabels[record.type] || record.type],
+    ["Čas", record.created_at],
+    ["Cvičení", record.exercise_title || record.exercise_id || "Neuvedeno"],
+    ["Režim", record.mode || "Neuvedeno"],
+    ["Verze", record.version || "Neuvedeno"],
+    ["ID", record.id]
+  ];
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+  const html = `<h2>Nová zpráva ze SlepaMapa</h2><table>${details.map(([label,value]) => `<tr><th align="left">${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table><h3>Zpráva</h3><p style="white-space:pre-wrap">${escapeHtml(record.message)}</p>`;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: ["jankech@gmail.com"],
+      subject: `SlepáMapa – nová zpráva: ${typeLabels[record.type] || record.type}`,
+      html,
+      text: [
+        "Nová zpráva ze SlepaMapa",
+        ...details.map(([label,value]) => `${label}: ${value}`),
+        "",
+        "Zpráva:",
+        record.message
+      ].join("\\n")
+    })
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Resend API ${response.status}: ${errorText.slice(0,500)}`);
+  }
+}
