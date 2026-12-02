@@ -146,7 +146,8 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  const stats=()=>{$('score').textContent=score;$('attempts').textContent=attempts;$('errors').textContent=errors};
  function showFullMap(){
   if(!map)return;
-  map.fitBounds([[12.0,48.4],[18.9,51.2]],{padding:35,duration:650});
+  const bounds=exercise?.map?.bounds||exercise?.mapBounds||[[12.0,48.4],[18.9,51.2]];
+  map.fitBounds(bounds,{padding:exercise?.map?.padding??35,duration:650});
  }
  function setTarget(name,addHistory=true){
   target=name;answered=false;
@@ -366,7 +367,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   map.setFilter('river-temp-line-layer',polygon?polygonFilter:lineFilter);
   ['river-result-lines','river-result-labels','river-temp-line','river-temp-label'].forEach(id=>map.getSource(id)?.setData({type:'FeatureCollection',features:[]}));
   setStatus('Načteno '+new Set(features.map(f=>f.properties.name)).size+' z '+rivers.length+' položek.');
-  map.fitBounds(config.mapBounds||[[12.0,48.4],[18.9,51.2]],{padding:35});
+  map.fitBounds(config.map?.bounds||config.mapBounds||[[12.0,48.4],[18.9,51.2]],{padding:config.map?.padding??35});
   randomTarget();
  }
  function applyBaseMapSettings(config){
@@ -584,8 +585,10 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    document.querySelector('header h1').textContent=exercise.appTitle||'Slepá mapa';document.querySelector('header p').textContent=exercise.subtitle||exercise.description||'Procvičování na slepé mapě';
    if(map){map.remove();map=null;}
    if(!map){
-    const baseStyle=exercise.baseMap.style;
-    map=new smartmapsgl.Map({apiKey,container:'map',center:{lat:49.8,lng:15.5},zoom:6.6,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');
+    const baseStyle=exercise.baseMap?.style||'LIGHT';
+    const view=exercise.map||{};
+    const center=view.center||[15.5,49.8];
+    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:center[0],lat:center[1]},zoom:view.zoom??6.6,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');
     map.on('load',async()=>{
      try{
       map.addSource('rivers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
