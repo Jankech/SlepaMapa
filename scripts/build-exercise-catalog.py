@@ -59,16 +59,14 @@ def build():
         url_path = f"/{category_slug}/{slug}/"
         seo_title = config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa online | Slepá mapa"
         seo_h1 = config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa"
-        if config.get("seoDescription"):
-            description = config["seoDescription"]
-        elif config.get("description") and not re.search(r"\b(?:Státy|Hlavní města)\s+(?:Afrika|Evropa|Amerika|Asie)\b", config["description"]):
-            description = config["description"]
-        elif title.casefold() == "státy":
+        # Always generate natural Czech for countries/capitals; legacy JSON
+        # descriptions must not override the SEO wording.
+        if title.casefold() == "státy":
             description = f"Procvičte si státy {region_genitive} na interaktivní slepé mapě. Zdarma a bez registrace."
         elif title.casefold() == "hlavní města":
             description = f"Procvičte si hlavní města {region_genitive} na interaktivní slepé mapě. Zdarma a bez registrace."
         else:
-            description = config.get("description") or f"Procvičte si {title.lower()} – {region_genitive} na interaktivní slepé mapě. Zdarma a bez registrace."
+            description = config.get("seoDescription") or config.get("description") or f"Procvičte si {title.lower()} – {region_genitive} na interaktivní slepé mapě. Zdarma a bez registrace."
         if config.get("recommendedGrade"):
             description = description.rstrip(".") + f" Doporučeno: {config['recommendedGrade']}."
         items.append({
@@ -144,13 +142,17 @@ def build():
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_text(page,encoding="utf-8")
 
-    # Remove obsolete generated exercise URLs left behind by previous slugs.
+    # Remove stale generated exercise directories only in public region roots.
+    # Never touch /exercises/, which contains the authoritative source JSON.
     generated = {x["url"]: ROOT/x["url"].strip("/")/"index.html" for x in items}
-    for region_dir in ROOT.iterdir():
-        if region_dir.is_dir() and region_dir.name in {x["categorySlug"] for x in items}:
-            for candidate in region_dir.glob("*/index.html"):
-                if candidate not in generated.values():
-                    candidate.unlink()
+    region_roots = {ROOT/x["categorySlug"] for x in items}
+    import shutil
+    for region_root in region_roots:
+        if region_root.is_dir():
+            for candidate in region_root.iterdir():
+                route = "/" + candidate.relative_to(ROOT).as_posix() + "/"
+                if candidate.is_dir() and route not in generated and (candidate/"index.html").is_file():
+                    shutil.rmtree(candidate)
 
     # Fail the build on stale links, missing pages or inconsistent canonical paths.
     stale_patterns = ("/regions/", "/natural-regions/", "/rivers/", "/continents/", "/oceans/", "/zeme/")
