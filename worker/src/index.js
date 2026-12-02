@@ -46,7 +46,7 @@ export default {
         const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(month + ":" + ip));
         ip_hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
       }
-      const record = { session_id:b.session_id, exercise_id:b.exercise_id, exercise_title:b.exercise_title, mode:b.mode, started_at:b.started_at, updated_at:b.updated_at, finished_at:b.status==="completed"?b.updated_at:null, status:b.status, answered:b.answered, correct:b.correct, errors:b.errors, attempts:b.attempts, duration_seconds:b.duration_seconds, ip_hash, ip_hash_month:month };
+      const record = { session_id:b.session_id, exercise_id:b.exercise_id, exercise_title:b.exercise_title, mode:b.mode, started_at:b.started_at, updated_at:b.updated_at, finished_at:b.status!=="in_progress"?b.updated_at:null, status:b.status, answered:b.answered, correct:b.correct, errors:b.errors, attempts:b.attempts, duration_seconds:b.duration_seconds, ip_hash, ip_hash_month:month };
       await env.SESSIONS.put("session:"+b.session_id, JSON.stringify(record), {expirationTtl:15552000});
       return json({ok:true},200,headers);
     }
@@ -124,12 +124,12 @@ export default {
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
       const hourParts = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Amsterdam", hour:"2-digit", hourCycle:"h23" });
-      let sessions=0, completed=0, inProgress=0, cursor;
+      let sessions=0, completed=0, inProgress=0, abandoned=0, cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
         for (const k of page.keys) {
           const v=await env.SESSIONS.get(k.name,"json"); if(!v) continue;
-          sessions++; if(v.status==="completed") completed++; else if(v.status!=="abandoned") inProgress++;
+          sessions++; if(v.status==="completed") completed++; else if(v.status==="abandoned") abandoned++; else inProgress++;
           if(v.ip_hash && v.ip_hash_month === currentMonth) unique.add(v.ip_hash);
           const started = new Date(v.started_at);
           if (!Number.isNaN(started.getTime())) {
@@ -148,8 +148,8 @@ export default {
               }
             }
           }
-          const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,attempts:0,correct:0,errors:0};
-          a.sessions++; a[v.status==="completed"?"completed":"in_progress"]++; a.attempts+=v.attempts; a.correct+=v.correct; a.errors+=v.errors; by.set(v.exercise_id,a);
+          const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,abandoned:0,attempts:0,correct:0,errors:0};
+          a.sessions++; a[v.status==="completed"?"completed":v.status==="abandoned"?"abandoned":"in_progress"]++; a.attempts+=v.attempts; a.correct+=v.correct; a.errors+=v.errors; by.set(v.exercise_id,a);
         }
         cursor=page.cursor;
       } while(cursor);
@@ -162,7 +162,7 @@ export default {
         const toVisitors = map => [...map].map(([id,count])=>({id,count})).sort((a,b)=>a.id.localeCompare(b.id));
         return {date:key,count:byDay.get(key)||0,visitors:toVisitors(byDayVisitors.get(key)||new Map()),hourly:hourlyMaps.map(toVisitors)};
       });
-      return json({sessions,completed,in_progress:inProgress,abandoned:[...by.values()].reduce((sum,item)=>sum,0),unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
+      return json({sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
     }
     return json({error:"Not found"},404,headers);
     } catch (error) {
