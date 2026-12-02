@@ -145,10 +145,10 @@
   const registry=await response.json();exerciseRegistry=registry.exercises||[];
   if(!exerciseRegistry.length)throw new Error('V katalogu není žádné cvičení.');
   const select=$('exerciseSelect');select.innerHTML='<option value="">— Vyber cvičení —</option>';
-  const catalog=$('exerciseCatalog');catalog.innerHTML='';
+  const catalog=$('exerciseCatalog');const keepStaticCatalog=!!catalog.querySelector('a[href]');if(!keepStaticCatalog)catalog.innerHTML='';
   const categories=registry.categories||[];
   const byCategory=categories.length?categories.map(category=>({name:category.title||category.name||category.id,items:exerciseRegistry.filter(item=>item.category===category.id)})):Array.from(new Set(exerciseRegistry.map(item=>item.category||item.region||'Ostatní'))).map(name=>({name,items:exerciseRegistry.filter(item=>(item.category||item.region||'Ostatní')===name)}));
-  byCategory.forEach(category=>{
+  if(!keepStaticCatalog)byCategory.forEach(category=>{
    if(!category.items.length)return;
    const section=document.createElement('section');section.className='catalog-category';
    const heading=document.createElement('h3');heading.className='catalog-heading';heading.textContent=category.name;
