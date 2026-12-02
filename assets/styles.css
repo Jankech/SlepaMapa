@@ -115,3 +115,57 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
 .exercise-card{ text-decoration:none; }
 .seo-intro{max-width:1120px;margin:0 auto;padding:10px clamp(16px,4vw,44px);color:#526170;font-size:14px;line-height:1.55;background:#f3f6f8}
 .seo-intro a{color:#174d70}
+
+/* Mobile-first navigation and app-first exercise layout */
+header.exercise-header{height:auto;min-height:68px;padding:7px 14px 9px;display:grid;grid-template-columns:1fr;gap:1px}
+.exercise-header .back-link{color:#e5eff5;text-decoration:none;font-size:12px;font-weight:650;line-height:1.35}
+.exercise-header h1{font-size:19px;line-height:1.2;margin:1px 0}
+.exercise-header p{font-size:11px;line-height:1.25;margin:0;color:#e5eff5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-header{height:auto;min-height:62px;padding:10px 16px}
+.home-header h1{font-size:20px;margin:0 0 2px}.home-header p{font-size:12px;margin:0}
+main.setup{height:calc(100dvh - 62px);overflow-y:auto}
+.landing{padding:clamp(16px,3vw,34px) clamp(14px,4vw,36px) 24px}
+.compact-hero{padding:clamp(18px,3vw,30px);border-radius:16px}
+.compact-hero h2{font-size:clamp(27px,4vw,38px);margin:7px 0}.compact-hero p{font-size:14px}
+.primary-link{display:inline-flex;align-items:center;justify-content:center;margin-top:15px;padding:11px 20px;border-radius:9px;background:#fff;color:#173b57;text-decoration:none;font-weight:750;font-size:14px}
+.popular-exercises{margin:18px 0 8px}.popular-exercises h2{font-size:16px;color:#173b57;margin:0 0 8px}
+.popular-exercises nav{display:flex;flex-wrap:wrap;gap:7px}
+.popular-exercises a{display:inline-block;padding:8px 11px;border:1px solid #d5e0e8;border-radius:9px;background:#fff;color:#174d70;text-decoration:none;font-size:13px;font-weight:650}
+.exercise-selector{margin:12px 0;border:1px solid #dce4ea;border-radius:12px;background:#fff}
+.exercise-selector>summary{list-style:none;cursor:pointer;padding:13px 15px;color:#173b57;font-size:15px;font-weight:750}
+.exercise-selector>summary::-webkit-details-marker{display:none}.exercise-selector>summary:after{content:"＋";float:right}.exercise-selector[open]>summary:after{content:"−"}
+.exercise-selector #exerciseCatalog{padding:0 14px 14px}
+.exercise-selector .catalog-category{margin:14px 0}.exercise-selector .catalog-heading{font-size:16px;margin-bottom:8px}
+.exercise-selector .catalog-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.exercise-selector .exercise-card{min-height:0;padding:10px 12px;border-radius:9px;box-shadow:none}
+.exercise-selector .exercise-card span{display:none}.exercise-selector .exercise-card small{padding-top:4px}
+.seo-details{margin:12px 0 4px;padding-top:9px;border-top:1px solid #e1e7ec}
+.seo-details>summary{cursor:pointer;color:#173b57;font-size:13px;font-weight:750;padding:5px 0}
+.seo-details p,.seo-details li{font-size:12px;line-height:1.5;color:#596978}.seo-details a{color:#174d70}
+@media(min-width:761px){header.exercise-header{min-height:72px;padding:8px 18px 10px}.exercise-header h1{font-size:20px}.exercise-header p{font-size:12px}}
+@media(max-width:760px){
+ body{overflow:hidden}header.exercise-header{height:74px;min-height:74px;padding:5px 12px 7px;gap:0}
+ .exercise-header .back-link{font-size:11px}.exercise-header h1{font-size:18px;line-height:1.16;margin:0}.exercise-header p{font-size:10px}
+ main{height:calc(100dvh - 74px)}main.setup{height:calc(100dvh - 62px)}main.setup aside{width:100%;margin:0}
+ .landing{padding:12px 12px 18px}.compact-hero{padding:18px 17px;border-radius:14px}
+ .compact-hero h2{font-size:28px;margin:5px 0}.compact-hero p{font-size:13px;line-height:1.35}
+ .primary-link{width:100%;margin-top:12px;padding:12px}.popular-exercises{margin:13px 0 8px}
+ .popular-exercises nav{gap:6px}.popular-exercises a{padding:8px 9px;font-size:12px}
+ .landing-controls{margin:10px 2px}.landing-controls>div:first-child{width:100%}.landing-controls select{padding:8px 10px}.landing-status{padding:4px 0}
+ .exercise-selector{position:relative;margin:10px 0}
+ .exercise-selector[open]{position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:82dvh;margin:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 35px rgba(20,45,65,.24);overflow:auto;padding-bottom:env(safe-area-inset-bottom)}
+ .exercise-selector[open]>summary{position:sticky;top:0;background:#fff;border-bottom:1px solid #e1e7ec;border-radius:18px 18px 0 0}
+ .exercise-selector .catalog-grid{grid-template-columns:1fr 1fr}.exercise-selector .exercise-card{padding:9px 10px}
+ .exercise-selector .catalog-category{margin:10px 0}.exercise-selector .catalog-heading{font-size:14px}
+ .seo-details{margin-top:10px}
+}
+button.primary-link{border:0;cursor:pointer;font:inherit}main:not(.setup){height:calc(100dvh - 72px)}@media(max-width:760px){main:not(.setup){height:calc(100dvh - 74px)}}
+
+/* SEO details stay in normal document flow after the interactive app. */
+body:has(.seo-details){overflow-y:auto}
+.seo-details{max-width:1120px;margin:12px auto 24px;padding:10px 18px 20px}
+@media(max-width:760px){body:has(.seo-details){overflow-y:auto}.seo-details{margin:8px 12px 20px;padding:8px 2px 18px}}
+
+body:has(.exercise-header) #backToSetup{display:none}
+
+@media(min-width:761px){.compact-hero{padding:clamp(28px,5vw,48px)}.compact-hero h2{font-size:clamp(30px,5vw,44px)}}

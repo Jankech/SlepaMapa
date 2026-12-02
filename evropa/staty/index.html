@@ -15,12 +15,11 @@
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-<header><h1>Státy Evropy – slepá mapa</h1><p>Vyber cvičení a typ procvičování.</p></header>
-<section class="seo-intro"><p>Procvičte si státy Evropy na interaktivní slepé mapě. Zdarma a bez registrace.</p><nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul><li><a href="/evropa/hlavni-mesta/">Hlavní města</a></li></ul></nav><p><a href="/">← Všechna cvičení</a></p></section>
+<header class="exercise-header"><a class="back-link" href="/">← Cvičení Slepá mapa</a><h1>Státy Evropy – slepá mapa</h1><p>Procvičujte zeměpis zdarma a bez registrace.</p></header>
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
-  <div class="hero-copy"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Poznáš svět bez nápovědy?</h2><p>Procvičuj státy, hlavní města, řeky i další geografii na interaktivních slepých mapách.</p></div>
+  <div class="hero-copy compact-hero"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Slepá mapa</h2><p>Procvičujte zeměpis zdarma a bez registrace.</p><button class="primary-link" id="openExerciseSelector" type="button">Vybrat cvičení</button></div>
   <div class="landing-controls"><div><div class="label">Způsob procvičování</div><select id="modeSelect" aria-label="Typ cvičení"><option value="find">Najdi položku na mapě</option><option value="identify">Klikni a pojmenuj</option></select></div><div class="landing-status" id="setupStatus">Načítám cvičení…</div></div>
   <div id="exerciseCatalog" aria-live="polite"></div>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
@@ -56,6 +55,7 @@
  </section>
 </aside>
 </main>
+<details class="seo-details"><summary>O tomto cvičení</summary><p>Procvičte si státy Evropy na interaktivní slepé mapě. Zdarma a bez registrace.</p><nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul><li><a href="/evropa/hlavni-mesta/">Hlavní města</a></li></ul></nav><p><a href="/">← Všechna cvičení</a></p></details>
 <script>window.SLEPAMAPA_EXERCISE_FILE="Evropa/zeme.json";</script>
 <script src="/assets/app.js" defer></script>
 <script src="/analytics-config.js" defer></script>

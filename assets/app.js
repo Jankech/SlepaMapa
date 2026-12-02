@@ -1,7 +1,7 @@
 (()=> {
  const APP_VERSION='v2.1.0';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
- const $=id=>document.getElementById(id);let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
+ const $=id=>document.getElementById(id);$('openExerciseSelector')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'center'});}});let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
  const mapEl=$('map');let mapStatus=null;let riverState={};
  window.__slepaExerciseContext=()=>({id:exercise?.id||$('exerciseSelect')?.value||'',title:exercise?.appTitle||$('exerciseSelect')?.selectedOptions?.[0]?.textContent||''});
  window.__slepaMapContext=()=>{if(!map)return {};const center=map.getCenter();return {center:{lng:center.lng,lat:center.lat},zoom:map.getZoom()};};$('setupVersion').textContent=APP_VERSION;$('appVersion').textContent='Slepá mapa '+APP_VERSION;
@@ -140,15 +140,17 @@
  }
  function exerciseUrl(file){return '/exercises/'+String(file).split('/').map(encodeURIComponent).join('/');}
  async function loadRegistry(){
+  const forcedFile=window.SLEPAMAPA_EXERCISE_FILE||document.documentElement.dataset.exercise||'';
+  if(forcedFile){const select=$('exerciseSelect');const option=document.createElement('option');option.value=forcedFile;option.textContent='Aktuální cvičení';select.appendChild(option);select.value=forcedFile;startExercise();return;}
   const response=await fetch('/exercises/index.json',{cache:'no-store'});
   if(!response.ok)throw new Error('Nelze načíst katalog cvičení (HTTP '+response.status+').');
   const registry=await response.json();exerciseRegistry=registry.exercises||[];
   if(!exerciseRegistry.length)throw new Error('V katalogu není žádné cvičení.');
   const select=$('exerciseSelect');select.innerHTML='<option value="">— Vyber cvičení —</option>';
-  const catalog=$('exerciseCatalog');catalog.innerHTML='';
+  const catalog=$('exerciseCatalog');const keepStaticCatalog=!!catalog.querySelector('a[href]');if(!keepStaticCatalog)catalog.innerHTML='';
   const categories=registry.categories||[];
   const byCategory=categories.length?categories.map(category=>({name:category.title||category.name||category.id,items:exerciseRegistry.filter(item=>item.category===category.id)})):Array.from(new Set(exerciseRegistry.map(item=>item.category||item.region||'Ostatní'))).map(name=>({name,items:exerciseRegistry.filter(item=>(item.category||item.region||'Ostatní')===name)}));
-  byCategory.forEach(category=>{
+  if(!keepStaticCatalog)byCategory.forEach(category=>{
    if(!category.items.length)return;
    const section=document.createElement('section');section.className='catalog-category';
    const heading=document.createElement('h3');heading.className='catalog-heading';heading.textContent=category.name;
@@ -185,8 +187,7 @@
   applyBaseMapSettings(config);
   rivers=config.items.map(item=>[item.number??'',item.name]);
   document.title=config.appTitle||'Univerzální slepá mapa';
-  document.querySelector('header h1').textContent=config.appTitle||'Slepá mapa';
-  document.querySelector('header p').textContent=config.subtitle||config.description||'Procvičování na slepé mapě';
+  if(location.pathname==='/'){document.querySelector('header h1').textContent=config.appTitle||'Slepá mapa';document.querySelector('header p').textContent=config.subtitle||config.description||'Procvičování na slepé mapě';}
   score=0;attempts=0;errors=0;target=null;answered=false;selectedOnMap=null;riverState={};resultFeatures=[];resultLabels=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;stats();renderRiverList();
   $('target').textContent='Načítám…';
   if(map?.getSource('rivers'))await initializeExerciseLayer(config);
@@ -200,22 +201,30 @@
    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
    let dataPages=[];
    try{
-    // ArcGIS may cap a single GeoJSON response. Page deterministically so
-    // southern ocean features are not silently omitted after the transfer limit.
-    const pageSize=1000;let offset=0;let previousFirstId=null;
-    while(true){
-     const params=new URLSearchParams({...query.params,f:'geojson',outSR:'4326',returnGeometry:'true',resultRecordCount:String(pageSize),resultOffset:String(offset)});
-     if(query.idField)params.set('orderByFields',query.idField+' ASC');
-     const response=await fetch(query.url+'?'+params.toString(),{signal:controller.signal,mode:'cors'});
+    if(query.format==='geojson'){
+     const response=await fetch(query.url,{signal:controller.signal,cache:'force-cache'});
      if(!response.ok)throw new Error('HTTP '+response.status+' – '+query.url);
-     const page=await response.json();
-     if(page.error)throw new Error(page.error.message||'Chyba datové služby.');
-     const pageFeatures=page.features||[];
-     if(!pageFeatures.length)break;
-     const firstId=pageFeatures[0].properties?.[query.idField]??pageFeatures[0].id??null;
-     if(offset>0&&firstId!==null&&firstId===previousFirstId)throw new Error('Datový server ignoruje stránkování výsledků.');
-     previousFirstId=firstId;dataPages.push(...pageFeatures);offset+=pageFeatures.length;
-     if(pageFeatures.length<pageSize&&!page.exceededTransferLimit)break;
+     const data=await response.json();
+     if(data.error)throw new Error(data.error.message||'Chyba lokálních geografických dat.');
+     dataPages=data.features||[];
+    }else{
+     // ArcGIS may cap a single GeoJSON response. Page deterministically so
+     // southern ocean features are not silently omitted after the transfer limit.
+     const pageSize=1000;let offset=0;let previousFirstId=null;
+     while(true){
+      const params=new URLSearchParams({...query.params,f:'geojson',outSR:'4326',returnGeometry:'true',resultRecordCount:String(pageSize),resultOffset:String(offset)});
+      if(query.idField)params.set('orderByFields',query.idField+' ASC');
+      const response=await fetch(query.url+'?'+params.toString(),{signal:controller.signal,mode:'cors'});
+      if(!response.ok)throw new Error('HTTP '+response.status+' – '+query.url);
+      const page=await response.json();
+      if(page.error)throw new Error(page.error.message||'Chyba datové služby.');
+      const pageFeatures=page.features||[];
+      if(!pageFeatures.length)break;
+      const firstId=pageFeatures[0].properties?.[query.idField]??pageFeatures[0].id??null;
+      if(offset>0&&firstId!==null&&firstId===previousFirstId)throw new Error('Datový server ignoruje stránkování výsledků.');
+      previousFirstId=firstId;dataPages.push(...pageFeatures);offset+=pageFeatures.length;
+      if(pageFeatures.length<pageSize&&!page.exceededTransferLimit)break;
+     }
     }
    }catch(error){
     console.warn('Datový zdroj není dostupný, použiji dostupné náhradní geometrie:',query.url,error);
@@ -512,7 +521,7 @@
    exercise=await response.json();if(!Array.isArray(exercise.items)||!exercise.items.length)throw new Error('Cvičení neobsahuje žádné položky.');
    rivers=exercise.items.map(item=>[item.number??'',item.name]);
    $('setupPanel').hidden=true;$('exercisePanel').hidden=false;$('map').hidden=false;$('appMain').classList.remove('setup');
-   document.querySelector('header h1').textContent=exercise.appTitle||'Slepá mapa';document.querySelector('header p').textContent=exercise.subtitle||exercise.description||'Procvičování na slepé mapě';
+   if(location.pathname==='/'){document.querySelector('header h1').textContent=exercise.appTitle||'Slepá mapa';document.querySelector('header p').textContent=exercise.subtitle||exercise.description||'Procvičování na slepé mapě';}
    if(map){map.remove();map=null;}
    if(!map){
     const baseStyle=exercise.baseMap?.style||'LIGHT';

@@ -15,13 +15,13 @@
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-<header><h1>Slepá mapa online</h1><p>Vyber cvičení a typ procvičování.</p></header>
+<header class="home-header"><h1>Slepá mapa</h1><p>Procvičujte zeměpis zdarma a bez registrace.</p></header>
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
-  <div class="hero-copy"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Poznáš svět bez nápovědy?</h2><p>Procvičuj státy, hlavní města, řeky i další geografii na interaktivních slepých mapách.</p></div>
+  <div class="hero-copy compact-hero"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Slepá mapa</h2><p>Procvičujte zeměpis zdarma a bez registrace.</p><button class="primary-link" id="openExerciseSelector" type="button">Vybrat cvičení</button></div>
   <div class="landing-controls"><div><div class="label">Způsob procvičování</div><select id="modeSelect" aria-label="Typ cvičení"><option value="find">Najdi položku na mapě</option><option value="identify">Klikni a pojmenuj</option></select></div><div class="landing-status" id="setupStatus">Načítám cvičení…</div></div>
-  <div id="exerciseCatalog" aria-live="polite"></div>
+  <section class="popular-exercises"><h2>Oblíbená cvičení</h2><nav aria-label="Oblíbená cvičení"><a href="/evropa/staty/">Státy Evropy</a><a href="/cesko/kraje/">Kraje Česka</a><a href="/svet/kontinenty/">Kontinenty</a><a href="/afrika/staty/">Státy Afriky</a></nav></section><details class="exercise-selector" id="exerciseSelector"><summary>Vybrat cvičení</summary><div id="exerciseCatalog" aria-live="polite"></div></details>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
   <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.0</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>

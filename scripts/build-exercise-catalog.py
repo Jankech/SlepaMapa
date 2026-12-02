@@ -112,11 +112,13 @@ def build():
     template = set_meta(template, r'<meta name="description"[^>]*>', '<meta name="description" content="Procvičujte zeměpis na interaktivních slepých mapách. Státy, hlavní města, kontinenty, řeky, pohoří a další. Zdarma a bez registrace.">')
     template = set_meta(template, r'<link rel="canonical"[^>]*>', '<link rel="canonical" href="https://slepa-mapa.cz/">')
     template = set_meta(template, r'<meta name="robots"[^>]*>', '<meta name="robots" content="index,follow">')
-    template = set_meta(template, r'<header><h1>.*?</h1>', '<header><h1>Slepá mapa online</h1>')
+    template = set_meta(template, r'<header[^>]*><h1>.*?</h1>', '<header class="home-header"><h1>Slepá mapa</h1>')
     homepage_path.write_text(template,encoding="utf-8")
 
     # Exercise pages use the same application shell but never carry the homepage catalog.
     exercise_template = replace_div_contents(template, "exerciseCatalog", "")
+    exercise_template = re.sub(r'<details class="exercise-selector" id="exerciseSelector">.*?</details>', '<div id="exerciseCatalog" aria-live="polite"></div>', exercise_template, count=1, flags=re.S)
+    exercise_template = re.sub(r'<section class="popular-exercises">.*?</section>', "", exercise_template, count=1, flags=re.S)
     for item in items:
         page = exercise_template
         page = set_meta(page, r'<title>.*?</title>', f'<title>{text(item["seoTitle"])}</title>')
@@ -125,8 +127,8 @@ def build():
         page = set_meta(page, r'<meta property="og:title"[^>]*>', f'<meta property="og:title" content="{text(item["seoTitle"])}">')
         page = set_meta(page, r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{text(item["seoDescription"])}">')
         page = set_meta(page, r'<meta property="og:url"[^>]*>', f'<meta property="og:url" content="{text(item["canonical"])}">')
-        page = set_meta(page, r'<header><h1>.*?</h1>', f'<header><h1>{text(item["seoH1"])}</h1>')
-        intro = f'<section class="seo-intro"><p>{text(item["seoDescription"])}</p>'
+        page = set_meta(page, r'<header[^>]*><h1>.*?</h1>', f'<header class="exercise-header"><a class="back-link" href="/">← Cvičení Slepá mapa</a><h1>{text(item["seoH1"])}</h1>')
+        intro = f'<details class="seo-details"><summary>O tomto cvičení</summary><p>{text(item["seoDescription"])}</p>'
         if item.get("recommendedGrade"):
             intro += f'<p>Doporučeno: {text(item["recommendedGrade"])}</p>'
         related = [x for x in items if x["category"] == item["category"] and x["file"] != item["file"]][:4]
@@ -134,8 +136,8 @@ def build():
             intro += '<nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul>'
             intro += "".join(f'<li><a href="{text(x["url"])}">{text(x["title"])}</a></li>' for x in related)
             intro += '</ul></nav>'
-        intro += '<p><a href="/">← Všechna cvičení</a></p></section>'
-        page = page.replace('<main id="appMain"', intro+'\n<main id="appMain"',1)
+        intro += '<p><a href="/">← Všechna cvičení</a></p></details>'
+        page = page.replace('</main>', '</main>\n'+intro,1)
         config = f'<script>window.SLEPAMAPA_EXERCISE_FILE={json.dumps(item["file"],ensure_ascii=False)};</script>\n'
         page = page.replace('<script src="/assets/app.js" defer></script>',config+'<script src="/assets/app.js" defer></script>',1)
         target = ROOT/item["url"].strip("/")/"index.html"
@@ -191,8 +193,8 @@ def build():
         url, canonical = item["url"], item["canonical"]
         if canonical != BASE + url:
             raise ValueError(f"Catalogue URL/canonical mismatch: {url}")
-        if homepage_html.count(f'href="{text(url)}"') != 1:
-            raise ValueError(f"Homepage must contain exactly one href for {url}")
+        if homepage_html.count(f'href="{text(url)}"') < 1:
+            raise ValueError(f"Homepage must contain a crawlable href for {url}")
         if sitemap_text.count(f"<loc>{text(canonical)}</loc>") != 1:
             raise ValueError(f"Sitemap must contain exactly one canonical for {url}")
         page_path = ROOT/url.strip("/")/"index.html"
@@ -205,6 +207,8 @@ def build():
             raise ValueError(f"Generated page canonical mismatch: {url}")
         if expected_config not in page:
             raise ValueError(f"Generated page config mismatch: {url}")
+        if 'class="seo-details"' not in page or 'class="seo-intro"' in page:
+            raise ValueError(f"Exercise SEO details missing or incorrectly placed: {url}")
         if '<div id="exerciseCatalog" aria-live="polite"></div>' not in page or "catalog-category" in page:
             raise ValueError(f"Exercise page must have an empty catalogue hook: {url}")
 
