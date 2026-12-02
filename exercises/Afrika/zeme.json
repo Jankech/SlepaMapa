@@ -22,14 +22,10 @@
     "style": "GREY"
   },
   "dataSource": {
-    "url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/World_Countries/FeatureServer/0/query",
-    "nameField": "COUNTRY",
-    "idField": "OBJECTID",
-    "params": {
-      "where": "CONTINENT = 'Africa'",
-      "outFields": "OBJECTID,COUNTRY,CONTINENT,ISO3"
-    },
-    "codeField": "ISO3"
+    "url": "/geodata/afrika-countries.geojson",
+    "format": "geojson",
+    "nameField": "name",
+    "codeField": "iso3"
   },
   "items": [
     {
@@ -384,7 +380,8 @@
       "number": 49,
       "name": "Tanzanie",
       "aliases": [
-        "Tanzania"
+        "Tanzania",
+        "United Republic of Tanzania"
       ]
     },
     {
