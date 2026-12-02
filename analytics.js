@@ -73,6 +73,8 @@
     if (match && Number(match[1]) > 0 && match[1] === match[2]) close("completed");
   }).observe(completedCount, { childList: true, characterData: true, subtree: true });
 
+  $("reset")?.addEventListener("click", () => { if (!session) setTimeout(begin, 0); });
+  $("modeSelect")?.addEventListener("change", () => { if (!session) setTimeout(begin, 0); });
   $("backToSetup")?.addEventListener("click", () => close("abandoned"));
   window.addEventListener("pagehide", () => close("abandoned"));
   window.addEventListener("beforeunload", () => close("abandoned"));
