@@ -12,6 +12,7 @@ EXERCISES = ROOT / "exercises"
 BASE = "https://slepa-mapa.cz"
 ORDER = ["Cesko", "Evropa", "Afrika", "Asie", "Amerika", "Svet"]
 LABELS = {"Cesko":"Česko","Evropa":"Evropa","Afrika":"Afrika","Asie":"Asie","Amerika":"Amerika","Svet":"Svět"}
+GENITIVE = {"Česko":"Česka","Česká republika":"České republiky","Evropa":"Evropy","Afrika":"Afriky","Asie":"Asie","Amerika":"Ameriky","Svět":"světa"}
 
 def slugify(value):
     value = unicodedata.normalize("NFKD", str(value))
@@ -38,8 +39,9 @@ def build():
         region = config.get("region") or LABELS.get(category, category)
         title = config.get("title") or config.get("appTitle") or path.stem.replace("-", " ").title()
         app_title = config.get("appTitle") or title
-        seo_h1 = config.get("seoTitle") or f"{title} {region} – slepá mapa"
-        seo_title = config.get("seoTitle") or f"{title} {region} – slepá mapa online | Slepá mapa"
+        region_genitive = GENITIVE.get(region, region)
+        seo_h1 = config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa"
+        seo_title = config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa online | Slepá mapa"
         description = config.get("seoDescription") or config.get("description") or f"Procvičte si {title.lower()} – {region.lower()} na interaktivní slepé mapě. Zdarma a bez registrace."
         if config.get("recommendedGrade"):
             description = description.rstrip(".") + f" Doporučeno: {config['recommendedGrade']}."
