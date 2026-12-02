@@ -344,8 +344,8 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    points.appendChild(list);row.appendChild(points);$('adminContent').appendChild(row);
   }
   $('setupStatus').textContent='Vyber kategorii a cvičení. Celkem '+exerciseRegistry.length+' cvičení.';
-  const route=decodeURIComponent(location.hash.replace(/^#\\/?/,'' )).replace(/\\/$/,'');
-  const direct=exerciseRegistry.find(item=>(item.route||'').replace(/^#\\//,'')===route||item.file.replace(/^exercises\\//,'').replace(/\\.json$/,'')===route);
+  const route=decodeURIComponent(location.hash.startsWith('#/')?location.hash.slice(2):location.hash.slice(1));
+  const direct=exerciseRegistry.find(item=>(item.route||'')===location.hash||item.file.replace(/^exercises\\//,'').replace(/\\.json$/,'')===route);
   if(direct){select.value=direct.file;startExercise();}
  }
  async function loadExercise(file){
@@ -365,8 +365,8 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   if(map?.getSource('rivers'))await initializeExerciseLayer(config);
  }
  async function initializeExerciseLayer(config){
-  const sources=config.dataSources||[config.dataSource];
-  if(!sources.length||sources.some(q=>!q?.url))throw new Error('Cvičení nemá správně nastavené zdroje mapových dat.');
+  const sources=config.dataSources||(config.dataSource?[config.dataSource]:[]);
+  if(sources.some(q=>!q?.url)||(!sources.length&&!config.items.some(item=>item.fallbackGeometry)))throw new Error('Cvičení nemá správně nastavené zdroje mapových dat ani náhradní geometrii.');
   const features=[];
   for(let sourceIndex=0;sourceIndex<sources.length;sourceIndex++){
    const query=sources[sourceIndex];
