@@ -7,7 +7,7 @@
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f3f6f8}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden}header{height:64px;padding:10px 18px;background:#173b57;color:white;position:relative;z-index:20}h1{font-size:20px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.9}
-main{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100dvh - 64px);min-height:0}main.setup{display:block}main.setup aside{width:min(520px,100%);height:auto;margin:28px auto;border:1px solid #dce2e8;border-radius:14px;box-shadow:0 8px 24px rgba(20,45,65,.08)}#exercisePanel[hidden],#map[hidden]{display:none!important}aside{padding:14px;background:#fff;border-right:1px solid #dce2e8;overflow-y:auto;min-height:0}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100dvh - 64px);min-height:0}#map{position:relative}#mapStatus{position:absolute;z-index:10;top:12px;left:12px;max-width:min(420px,calc(100% - 24px));padding:9px 13px;border-radius:9px;background:rgba(255,255,255,.94);box-shadow:0 2px 12px rgba(0,0,0,.18);font-size:12px;font-weight:650;color:#173b57;pointer-events:none;backdrop-filter:blur(5px)}#mapStatus.loading:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#d99a22;margin-right:8px;animation:pulse 1s infinite alternate}#mapStatus.ready:before{content:'✓';color:#16834a;margin-right:7px}@keyframes pulse{to{opacity:.25}}main.setup{display:block}main.setup aside{width:min(520px,100%);height:auto;margin:28px auto;border:1px solid #dce2e8;border-radius:14px;box-shadow:0 8px 24px rgba(20,45,65,.08)}#exercisePanel[hidden],#map[hidden]{display:none!important}aside{padding:14px;background:#fff;border-right:1px solid #dce2e8;overflow-y:auto;min-height:0}
 #map{height:100%;min-height:0;width:100%;min-width:0}.label{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:#5b6875;margin:15px 0 7px}
 select,input,button{width:100%;font:inherit;border-radius:9px;padding:10px 11px;border:1px solid #cbd5df;background:#fff;color:#18212b}
 button{cursor:pointer;font-weight:650;background:#174d70;color:#fff;border:0;margin-top:8px}button.secondary{background:#e9eff4;color:#173b57}
@@ -140,7 +140,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   <div id="exerciseCatalog" aria-live="polite"></div>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
-  <div class="landing-footer"><span>Slepá mapa <strong>v2.0</strong></span><time id="setupDateTime"></time></div>
+  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.0</strong></span><time id="setupDateTime"></time></div>
  </section>
  <section id="exercisePanel" hidden>
  <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
@@ -166,7 +166,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button> <button id="adminLink" class="text-button" type="button">Přehled cvičení</button></div>
  <section id="adminPanel" hidden aria-live="polite"><div class="admin-head"><strong>Přehled cvičení</strong><button id="adminClose" class="text-button" type="button">Zavřít</button></div><div id="adminContent"></div></section>
  <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
- <div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v1.3.8</span><time id="footerDateTime"></time></div>
+ <div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><time id="footerDateTime"></time></div>
 </aside>
 <div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
  </section>
@@ -174,13 +174,13 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
 </main>
 <script>
 (()=> {
- const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
+ const APP_VERSION='v2.1.0';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
  const $=id=>document.getElementById(id);let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
- const mapEl=$('map');let riverState={};
+ const mapEl=$('map');let mapStatus=null;let riverState={};$('setupVersion').textContent=APP_VERSION;$('appVersion').textContent='Slepá mapa '+APP_VERSION;
  function updateFooterClock(){const value=new Intl.DateTimeFormat('cs-CZ',{dateStyle:'short',timeStyle:'medium'}).format(new Date());['setupDateTime','footerDateTime'].forEach(id=>{const el=$(id);if(el)el.textContent=value;});}
  updateFooterClock();setInterval(updateFooterClock,30000);
- const setStatus=t=>$('status').textContent=t;
+ const setStatus=t=>{$('status').textContent=t;if(mapStatus){mapStatus.textContent=t;mapStatus.className=/Načít|Připravuji/.test(t)?'loading':'ready';}};
  const stats=()=>{$('score').textContent=score;$('attempts').textContent=attempts;$('errors').textContent=errors};
  function showFullMap(){
   if(!map)return;
@@ -702,7 +702,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    if(!map){
     const baseStyle=exercise.baseMap?.style||'LIGHT';
     // Start at world scale; initializeExerciseLayer zooms to the exercise area after loading.
-    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:0,lat:15},zoom:1.3,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');
+    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:0,lat:15},zoom:1.3,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');mapStatus=document.createElement('div');mapStatus.id='mapStatus';mapStatus.className='loading';mapStatus.textContent='Načítám geografická data…';mapEl.appendChild(mapStatus);
     map.on('load',async()=>{
      try{
       map.addSource('rivers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
