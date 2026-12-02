@@ -15,14 +15,13 @@
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-<header><h1>Oceány světa – slepá mapa</h1><p>Vyber cvičení a typ procvičování.</p></header>
-<section class="seo-intro"><p>5 oceánů – procvičování na slepé mapě.</p><nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul><li><a href="/svet/kontinenty/">Kontinenty</a></li></ul></nav><p><a href="/">← Všechna cvičení</a></p></section>
+<header class="exercise-header"><a class="back-link" href="/">← Cvičení Slepá mapa</a><h1>Oceány světa – slepá mapa</h1><p>Procvičujte zeměpis zdarma a bez registrace.</p></header>
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
-  <div class="hero-copy"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Poznáš svět bez nápovědy?</h2><p>Procvičuj státy, hlavní města, řeky i další geografii na interaktivních slepých mapách.</p></div>
+  <div class="hero-copy compact-hero"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Slepá mapa</h2><p>Procvičujte zeměpis zdarma a bez registrace.</p><button class="primary-link" id="openExerciseSelector" type="button">Vybrat cvičení</button></div>
   <div class="landing-controls"><div><div class="label">Způsob procvičování</div><select id="modeSelect" aria-label="Typ cvičení"><option value="find">Najdi položku na mapě</option><option value="identify">Klikni a pojmenuj</option></select></div><div class="landing-status" id="setupStatus">Načítám cvičení…</div></div>
-  <div id="exerciseCatalog" aria-live="polite"></div>
+  <section class="popular-exercises"><h2>Oblíbená cvičení</h2><nav aria-label="Oblíbená cvičení"><a href="/evropa/staty/">Státy Evropy</a><a href="/cesko/kraje/">Kraje Česka</a><a href="/svet/kontinenty/">Kontinenty</a><a href="/afrika/staty/">Státy Afriky</a></nav></section><div id="exerciseCatalog" aria-live="polite"></div>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
   <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.0</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
@@ -51,6 +50,7 @@
  <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button></div>
  <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
  <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
+<details class="seo-details"><summary>O tomto cvičení</summary><p>5 oceánů – procvičování na slepé mapě.</p><nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul><li><a href="/svet/kontinenty/">Kontinenty</a></li></ul></nav><p><a href="/">← Všechna cvičení</a></p></details>
 </aside>
 <div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
  </section>
