@@ -1,10 +1,10 @@
 {
   "id": "world-continents",
   "appTitle": "Slepá mapa světa – kontinenty",
-  "subtitle": "Najdi a pojmenuj sedm světadílů na mapě světa.",
-  "description": "7 kontinentů – procvičování na slepé mapě.",
+  "subtitle": "Najdi a pojmenuj kontinenty a Austrálii na mapě světa.",
+  "description": "Kontinenty a samostatně Austrálie – procvičování na slepé mapě.",
   "region": "Svět",
-  "itemCount": 7,
+  "itemCount": 8,
   "geometryType": "polygon",
   "mapBounds": [
     [
@@ -28,15 +28,6 @@
     "hideLabels": true,
     "hideWater": true,
     "style": "GREY"
-  },
-  "dataSource": {
-    "url": "https://services1.arcgis.com/7uJv7I3kgh2y7Pe0/ArcGIS/rest/services/Map_ARG_WFL1/FeatureServer/1/query",
-    "nameField": "CONTINENT",
-    "idField": "OBJECTID",
-    "params": {
-      "where": "1=1",
-      "outFields": "OBJECTID,CONTINENT"
-    }
   },
   "items": [
     {
@@ -81,16 +72,22 @@
     },
     {
       "number": 6,
-      "name": "Austrálie a Oceánie",
+      "name": "Oceánie",
       "category": "continent",
       "aliases": [
-        "Oceania",
-        "Australia",
-        "Australia and Oceania"
+        "Oceania"
       ]
     },
     {
       "number": 7,
+      "name": "Austrálie",
+      "category": "continent",
+      "aliases": [
+        "Australia"
+      ]
+    },
+    {
+      "number": 8,
       "name": "Antarktida",
       "category": "continent",
       "aliases": [
@@ -115,5 +112,25 @@
       ]
     ],
     "padding": 24
-  }
+  },
+  "dataSources": [
+    {
+      "url": "https://services1.arcgis.com/7uJv7I3kgh2y7Pe0/ArcGIS/rest/services/Map_ARG_WFL1/FeatureServer/1/query",
+      "nameField": "CONTINENT",
+      "idField": "OBJECTID",
+      "params": {
+        "where": "1=1",
+        "outFields": "OBJECTID,CONTINENT"
+      }
+    },
+    {
+      "url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/World_Countries/FeatureServer/0/query",
+      "nameField": "COUNTRY",
+      "idField": "OBJECTID",
+      "params": {
+        "where": "COUNTRY = 'Australia'",
+        "outFields": "OBJECTID,COUNTRY"
+      }
+    }
+  ]
 }
