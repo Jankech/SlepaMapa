@@ -121,6 +121,8 @@ def build():
     exercise_template = re.sub(r'<section class="popular-exercises">.*?</section>', "", exercise_template, count=1, flags=re.S)
     for item in items:
         page = exercise_template
+        if item["category"] == "Slovensko":
+            page = page.replace('<html lang="cs">', '<html lang="sk">', 1)
         page = set_meta(page, r'<title>.*?</title>', f'<title>{text(item["seoTitle"])}</title>')
         page = set_meta(page, r'<meta name="description"[^>]*>', f'<meta name="description" content="{text(item["seoDescription"])}">')
         page = set_meta(page, r'<link rel="canonical"[^>]*>', f'<link rel="canonical" href="{text(item["canonical"])}">')
