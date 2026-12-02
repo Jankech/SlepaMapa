@@ -22,13 +22,10 @@
     "style": "GREY"
   },
   "dataSource": {
-    "url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/World_Countries/FeatureServer/0/query",
-    "nameField": "COUNTRY",
-    "idField": "OBJECTID",
-    "params": {
-      "where": "CONTINENT = 'Europe'",
-      "outFields": "OBJECTID,COUNTRY,CONTINENT"
-    }
+    "url": "/geodata/evropa-countries.geojson",
+    "format": "geojson",
+    "nameField": "name",
+    "codeField": "iso3"
   },
   "items": [
     {
@@ -325,7 +322,8 @@
       "number": 42,
       "name": "Srbsko",
       "aliases": [
-        "Serbia"
+        "Serbia",
+        "Republic of Serbia"
       ]
     },
     {
@@ -391,7 +389,8 @@
       "number": 51,
       "name": "Vatikán",
       "aliases": [
-        "Vatican City"
+        "Vatican City",
+        "Vatican"
       ]
     }
   ],
