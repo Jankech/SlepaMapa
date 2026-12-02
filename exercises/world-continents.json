@@ -1,0 +1,100 @@
+{
+  "id": "world-continents",
+  "appTitle": "Slepá mapa světa – kontinenty",
+  "subtitle": "Najdi a pojmenuj sedm světadílů na mapě světa.",
+  "description": "7 kontinentů – procvičování na slepé mapě.",
+  "region": "Svět",
+  "itemCount": 7,
+  "geometryType": "polygon",
+  "mapBounds": [
+    [
+      -180,
+      -85
+    ],
+    [
+      180,
+      85
+    ]
+  ],
+  "previewColors": {
+    "continent": "#8eb6d5"
+  },
+  "baseColors": {
+    "mountains": "#8eb6d5",
+    "water": "#8eb6d5",
+    "lowlands": "#8eb6d5"
+  },
+  "baseMap": {
+    "hideLabels": true,
+    "hideWater": true,
+    "style": "GREY"
+  },
+  "dataSource": {
+    "url": "https://services2.arcgis.com/36mREuAlEs4piz7A/ArcGIS/rest/services/World_Continents/FeatureServer/0/query",
+    "nameField": "CONTINENT",
+    "idField": "OBJECTID",
+    "params": {
+      "where": "1=1",
+      "outFields": "OBJECTID,CONTINENT"
+    }
+  },
+  "items": [
+    {
+      "number": 1,
+      "name": "Severní Amerika",
+      "category": "continent",
+      "aliases": [
+        "North America"
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Jižní Amerika",
+      "category": "continent",
+      "aliases": [
+        "South America"
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Evropa",
+      "category": "continent",
+      "aliases": [
+        "Europe"
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Afrika",
+      "category": "continent",
+      "aliases": [
+        "Africa"
+      ]
+    },
+    {
+      "number": 5,
+      "name": "Asie",
+      "category": "continent",
+      "aliases": [
+        "Asia"
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Austrálie a Oceánie",
+      "category": "continent",
+      "aliases": [
+        "Oceania",
+        "Australia"
+      ]
+    },
+    {
+      "number": 7,
+      "name": "Antarktida",
+      "category": "continent",
+      "aliases": [
+        "Antarctica"
+      ]
+    }
+  ]
+}
