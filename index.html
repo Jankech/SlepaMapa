@@ -29,11 +29,6 @@ button{cursor:pointer;font-weight:650;background:#174d70;color:#fff;border:0;mar
 #dragCard.dragging{opacity:.45}#map.drop-ready{outline:4px solid #2a91c9;outline-offset:-4px}
 .admin-footer{margin-top:14px;padding-top:8px;border-top:1px solid #e1e7ec;text-align:right}
 .text-button{width:auto;background:transparent;color:#557087;padding:4px 2px;margin:0;font-size:11px;text-decoration:underline}
-#adminPanel{margin-top:8px;padding:10px;border:1px solid #dce5ec;border-radius:9px;background:#f8fafb;font-size:12px}
-.admin-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.admin-exercise{padding:8px 0;border-top:1px solid #e1e7ec}
-.admin-exercise strong{display:block;color:#173b57}
-.admin-exercise p{margin:3px 0;color:#5b6875}
 .hint,.status,.attribution{font-size:12px;line-height:1.5;color:#647282;margin-top:11px}
 
 main.setup{background:#f3f6f8;overflow-y:auto;height:calc(100dvh - 64px)}
@@ -99,11 +94,6 @@ main.setup aside{width:min(1120px,100%);height:auto;margin:0 auto;padding:0;bord
  #riverListPanel[open] #riverList{max-height:120px;overflow-y:auto}
  .admin-footer{margin-top:14px;padding-top:8px;border-top:1px solid #e1e7ec;text-align:right}
 .text-button{width:auto;background:transparent;color:#557087;padding:4px 2px;margin:0;font-size:11px;text-decoration:underline}
-#adminPanel{margin-top:8px;padding:10px;border:1px solid #dce5ec;border-radius:9px;background:#f8fafb;font-size:12px}
-.admin-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.admin-exercise{padding:8px 0;border-top:1px solid #e1e7ec}
-.admin-exercise strong{display:block;color:#173b57}
-.admin-exercise p{margin:3px 0;color:#5b6875}
 .hint,.status,.attribution{font-size:10px;margin-top:6px}
 }
 body.identify-keyboard #exercisePanel>.label,
@@ -115,7 +105,6 @@ body.identify-keyboard #riverListPanel,
 body.identify-keyboard #instructions,
 body.identify-keyboard #status,
 body.identify-keyboard .admin-footer,
-body.identify-keyboard #adminPanel,
 body.identify-keyboard .attribution{display:none!important}
 body.identify-keyboard aside{height:auto;max-height:150px;min-height:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));overflow-y:auto}
 body.identify-keyboard #answerArea{margin:0}
@@ -163,8 +152,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  </details>
  <p class="hint" id="instructions">Vyber položku a klikni na její mapový tvar. Mapu můžeš přiblížit.</p>
  <div id="status" class="status">Připravuji mapu…</div>
- <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button> <button id="adminLink" class="text-button" type="button">Přehled cvičení</button></div>
- <section id="adminPanel" hidden aria-live="polite"><div class="admin-head"><strong>Přehled cvičení</strong><button id="adminClose" class="text-button" type="button">Zavřít</button></div><div id="adminContent"></div></section>
+ <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button></div>
  <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
  <div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><time id="footerDateTime"></time></div>
 </aside>
@@ -338,23 +326,6 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    });
    section.appendChild(grid);catalog.appendChild(section);
   });
-  $('adminContent').innerHTML='';
-  for(const item of exerciseRegistry){
-   const row=document.createElement('div');row.className='admin-exercise';
-   const title=document.createElement('strong');title.textContent=item.title;row.appendChild(title);
-   const desc=document.createElement('p');desc.textContent=item.description||'Bez popisu';row.appendChild(desc);
-   const meta=document.createElement('p');meta.textContent=(item.region||'')+(item.itemCount?' · '+item.itemCount+' bodů':'');row.appendChild(meta);
-   const points=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Zobrazit body / položky';points.appendChild(summary);
-   const list=document.createElement('ol');list.style.paddingLeft='20px';list.style.margin='7px 0';
-   try{
-    const detail=await fetch(exerciseUrl(item.file),{cache:'no-store'});
-    if(!detail.ok)throw new Error('HTTP '+detail.status);
-    const config=await detail.json();
-    (config.items||[]).forEach((entry,index)=>{const li=document.createElement('li');li.textContent=(entry.number??index+1)+'. '+entry.name;list.appendChild(li);});
-    if(!list.children.length){const li=document.createElement('li');li.textContent='Žádné body';list.appendChild(li);}
-   }catch(err){const li=document.createElement('li');li.textContent='Položky se nepodařilo načíst: '+err.message;list.appendChild(li);}
-   points.appendChild(list);row.appendChild(points);$('adminContent').appendChild(row);
-  }
   $('setupStatus').textContent='Vyber kategorii a cvičení. Celkem '+exerciseRegistry.length+' cvičení.';
   const direct=exerciseRegistry.find(item=>(item.route||'')===location.hash);
   if(direct){select.value=direct.file;startExercise();}
@@ -676,7 +647,6 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   }
   return bestPolygon||(bestApproxDistance<=Math.max(tolerance,28)?bestApprox:null)||(bestDistance<=tolerance?bestLine:null);
  }
- $('adminClose').addEventListener('click',()=>{$('adminPanel').hidden=true;});
  $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
  $('modeSelect').addEventListener('change',e=>{clearTimeout(advanceTimer);advanceTimer=null;mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na položku a napiš její název.':'Najdi položku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
  $('show').addEventListener('click',revealTarget);
@@ -732,7 +702,6 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   document.querySelector('header h1').textContent='Slepá mapa';document.querySelector('header p').textContent='Vyber cvičení a typ procvičování.';
   $('setupStatus').textContent='Vyber cvičení a typ procvičování.';
  });
- $('adminLink').addEventListener('click',()=>{$('adminPanel').hidden=!$('adminPanel').hidden;});$('adminClose').addEventListener('click',()=>{$('adminPanel').hidden=true;});
  $('next').addEventListener('click',()=>{if(mode==='identify'){selectedOnMap=null;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
  $('show').addEventListener('click',revealTarget);$('back').addEventListener('click',goBack);
  $('fullPreview').addEventListener('click',previewAllItems);
