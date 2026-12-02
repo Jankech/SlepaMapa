@@ -607,7 +607,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  // Pixel-based hit testing: generous tolerance, independent of thin rendered map strokes.
  function nearestNameAtPixel(point,tolerance=36){
   if(!fc||!map)return null;
-  let bestPolygon=null,bestArea=Infinity,bestLine=null,bestDistance=Infinity;
+  let bestPolygon=null,bestArea=Infinity,bestLine=null,bestDistance=Infinity,bestApprox=null,bestApproxDistance=Infinity;
   // Project polygon rings continuously across the antimeridian. Ocean polygons
   // often cross +/-180 degrees; raw screen coordinates otherwise create a
   // false edge across the entire map and make those areas impossible to click.
@@ -642,6 +642,13 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
     for(const polygon of polygons){
      if(!polygon?.[0]?.length)continue;
      const outer=projectRing(polygon[0],point.x);
+     if(f.properties.approximate){
+      // At continent zoom, fallback capital polygons are visually tiny.
+      // Add a 28px screen-space hit radius for easier mouse and touch input.
+      const center=outer.reduce((sum,p)=>({x:sum.x+p.x/outer.length,y:sum.y+p.y/outer.length}),{x:0,y:0});
+      const distance=Math.hypot(point.x-center.x,point.y-center.y);
+      if(distance<bestApproxDistance){bestApproxDistance=distance;bestApprox=f.properties.name;}
+     }
      if(!ringContains(outer))continue;
      const inHole=polygon.slice(1).some(hole=>ringContains(projectRing(hole,point.x)));
      if(inHole)continue;
@@ -667,7 +674,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
     }
    }
   }
-  return bestPolygon|| (bestDistance<=tolerance?bestLine:null);
+  return bestPolygon||(bestApproxDistance<=Math.max(tolerance,28)?bestApprox:null)||(bestDistance<=tolerance?bestLine:null);
  }
  $('adminClose').addEventListener('click',()=>{$('adminPanel').hidden=true;});
  $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
