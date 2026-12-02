@@ -77,7 +77,8 @@
       "number": 7,
       "name": "Kapverdy",
       "aliases": [
-        "Cabo Verde"
+        "Cabo Verde",
+        "Cape Verde"
       ]
     },
     {
@@ -126,7 +127,9 @@
       "number": 14,
       "name": "Pobřeží slonoviny",
       "aliases": [
-        "Ivory Coast"
+        "Ivory Coast",
+        "Cote d'Ivoire",
+        "Côte d'Ivoire"
       ]
     },
     {
@@ -161,7 +164,8 @@
       "number": 19,
       "name": "Eswatini",
       "aliases": [
-        "Eswatini"
+        "Eswatini",
+        "Swaziland"
       ]
     },
     {
@@ -182,7 +186,8 @@
       "number": 22,
       "name": "Gambie",
       "aliases": [
-        "Gambia"
+        "Gambia",
+        "The Gambia"
       ]
     },
     {
@@ -315,7 +320,8 @@
       "number": 41,
       "name": "Svatý Tomáš a Princův ostrov",
       "aliases": [
-        "Sao Tome and Principe"
+        "Sao Tome and Principe",
+        "São Tomé and Príncipe"
       ]
     },
     {
@@ -409,5 +415,6 @@
         "Zimbabwe"
       ]
     }
-  ]
+  ],
+  "title": "Státy"
 }
