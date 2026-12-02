@@ -6,6 +6,10 @@
       "title": "Česko"
     },
     {
+      "id": "Slovensko",
+      "title": "Slovensko"
+    },
+    {
       "id": "Evropa",
       "title": "Evropa"
     },
@@ -24,10 +28,6 @@
     {
       "id": "Svet",
       "title": "Svět"
-    },
-    {
-      "id": "Slovensko",
-      "title": "Slovensko"
     }
   ],
   "exercises": [
@@ -61,7 +61,7 @@
       "canonical": "https://slepa-mapa.cz/cesko/krajska-mesta/",
       "description": "Procvičte si všech 14 krajských měst České republiky na interaktivní slepé mapě. Procvičování polohy měst, zdarma a bez registrace.",
       "seoTitle": "Krajská města České republiky – slepá mapa online | Slepá mapa",
-      "seoH1": "Krajská města České republiky – slepá mapa online | Slepá mapa",
+      "seoH1": "Krajská města České republiky – slepá mapa",
       "seoDescription": "Procvičte si všech 14 krajských měst České republiky na interaktivní slepé mapě. Procvičování polohy měst, zdarma a bez registrace.",
       "recommendedGrade": null,
       "region": "Česká republika",
@@ -79,7 +79,7 @@
       "canonical": "https://slepa-mapa.cz/cesko/okresy/",
       "description": "Procvičte si všech 77 okresů České republiky včetně Prahy na interaktivní slepé mapě.",
       "seoTitle": "Okresy České republiky – slepá mapa online | Slepá mapa",
-      "seoH1": "Okresy České republiky – slepá mapa online | Slepá mapa",
+      "seoH1": "Okresy České republiky – slepá mapa",
       "seoDescription": "Procvičte si všech 77 okresů České republiky včetně Prahy na interaktivní slepé mapě.",
       "recommendedGrade": null,
       "region": "Česká republika",
@@ -120,6 +120,60 @@
       "recommendedGrade": null,
       "region": "Česká republika",
       "itemCount": 34
+    },
+    {
+      "title": "Kraje",
+      "appTitle": "Slepá mapa Slovenska – kraje",
+      "file": "Slovensko/kraje.json",
+      "slug": "kraje",
+      "category": "Slovensko",
+      "categorySlug": "slovensko",
+      "route": "/slovensko/kraje/",
+      "url": "/slovensko/kraje/",
+      "canonical": "https://slepa-mapa.cz/slovensko/kraje/",
+      "description": "Precvičte si všetkých 8 krajov Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
+      "seoTitle": "Kraje Slovenska – slepá mapa online | Slepá mapa",
+      "seoH1": "Kraje Slovenska – slepá mapa",
+      "seoDescription": "Precvičte si všetkých 8 krajov Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
+      "recommendedGrade": null,
+      "region": "Slovensko",
+      "itemCount": 8
+    },
+    {
+      "title": "Krajské mestá",
+      "appTitle": "Slepá mapa Slovenska – krajské mestá",
+      "file": "Slovensko/krajske-mesta.json",
+      "slug": "krajske-mesta",
+      "category": "Slovensko",
+      "categorySlug": "slovensko",
+      "route": "/slovensko/krajske-mesta/",
+      "url": "/slovensko/krajske-mesta/",
+      "canonical": "https://slepa-mapa.cz/slovensko/krajske-mesta/",
+      "description": "Precvičte si všetkých 8 krajských miest Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
+      "seoTitle": "Krajské mestá Slovenska – slepá mapa online | Slepá mapa",
+      "seoH1": "Krajské mestá Slovenska – slepá mapa",
+      "seoDescription": "Precvičte si všetkých 8 krajských miest Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
+      "recommendedGrade": null,
+      "region": "Slovensko",
+      "itemCount": 8
+    },
+    {
+      "title": "Rieky",
+      "appTitle": "Slepá mapa Slovenska – rieky",
+      "file": "Slovensko/rieky.json",
+      "slug": "rieky",
+      "category": "Slovensko",
+      "categorySlug": "slovensko",
+      "route": "/slovensko/rieky/",
+      "url": "/slovensko/rieky/",
+      "canonical": "https://slepa-mapa.cz/slovensko/rieky/",
+      "description": "Precvičte si významné rieky Slovenska na interaktívnej slepej mape. Naučte sa lokalizovať Dunaj, Váh, Hron a ďalšie rieky.",
+      "seoTitle": "Rieky Slovenska – slepá mapa online | Slepá mapa",
+      "seoH1": "Rieky Slovenska – slepá mapa",
+      "seoDescription": "Precvičte si významné rieky Slovenska na interaktívnej slepej mape. Naučte sa lokalizovať Dunaj, Váh, Hron a ďalšie rieky.",
+      "recommendedGrade": null,
+      "region": "Slovensko",
+      "itemCount": 23
     },
     {
       "title": "Hlavní města",
@@ -300,60 +354,6 @@
       "recommendedGrade": null,
       "region": "Svět",
       "itemCount": 5
-    },
-    {
-      "title": "Kraje",
-      "appTitle": "Slepá mapa Slovenska – kraje",
-      "file": "Slovensko/kraje.json",
-      "slug": "kraje",
-      "category": "Slovensko",
-      "categorySlug": "slovensko",
-      "route": "/slovensko/kraje/",
-      "url": "/slovensko/kraje/",
-      "canonical": "https://slepa-mapa.cz/slovensko/kraje/",
-      "description": "Precvičte si všetkých 8 krajov Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
-      "seoTitle": "Kraje Slovenska – slepá mapa online | Slepá mapa",
-      "seoH1": "Kraje Slovenska – slepá mapa online | Slepá mapa",
-      "seoDescription": "Precvičte si všetkých 8 krajov Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
-      "recommendedGrade": null,
-      "region": "Slovensko",
-      "itemCount": 8
-    },
-    {
-      "title": "Krajské mestá",
-      "appTitle": "Slepá mapa Slovenska – krajské mestá",
-      "file": "Slovensko/krajske-mesta.json",
-      "slug": "krajske-mesta",
-      "category": "Slovensko",
-      "categorySlug": "slovensko",
-      "route": "/slovensko/krajske-mesta/",
-      "url": "/slovensko/krajske-mesta/",
-      "canonical": "https://slepa-mapa.cz/slovensko/krajske-mesta/",
-      "description": "Precvičte si všetkých 8 krajských miest Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
-      "seoTitle": "Krajské mestá Slovenska – slepá mapa online | Slepá mapa",
-      "seoH1": "Krajské mestá Slovenska – slepá mapa online | Slepá mapa",
-      "seoDescription": "Precvičte si všetkých 8 krajských miest Slovenska na interaktívnej slepej mape. Bezplatné online cvičenie zo zemepisu.",
-      "recommendedGrade": null,
-      "region": "Slovensko",
-      "itemCount": 8
-    },
-    {
-      "title": "Rieky",
-      "appTitle": "Slepá mapa Slovenska – rieky",
-      "file": "Slovensko/rieky.json",
-      "slug": "rieky",
-      "category": "Slovensko",
-      "categorySlug": "slovensko",
-      "route": "/slovensko/rieky/",
-      "url": "/slovensko/rieky/",
-      "canonical": "https://slepa-mapa.cz/slovensko/rieky/",
-      "description": "Precvičte si významné rieky Slovenska na interaktívnej slepej mape. Naučte sa lokalizovať Dunaj, Váh, Hron a ďalšie rieky.",
-      "seoTitle": "Rieky Slovenska – slepá mapa online | Slepá mapa",
-      "seoH1": "Rieky Slovenska – slepá mapa online | Slepá mapa",
-      "seoDescription": "Precvičte si významné rieky Slovenska na interaktívnej slepej mape. Naučte sa lokalizovať Dunaj, Váh, Hron a ďalšie rieky.",
-      "recommendedGrade": null,
-      "region": "Slovensko",
-      "itemCount": 23
     }
   ]
 }
