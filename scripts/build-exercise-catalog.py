@@ -148,9 +148,11 @@ def build():
             raise ValueError(f"Missing generated exercise page: {url}")
     for source in [homepage_path] + [p for p in generated.values()]:
         html = source.read_text(encoding="utf-8")
-        for href in re.findall(r'<a\b[^>]*class=["\'][^"\']*exercise-card[^"\']*["\'][^>]*href=["\']([^"\']+)', html):
-            if href not in urls:
-                raise ValueError(f"Stale/broken exercise card link in {source}: {href}")
+        for href in re.findall(r'<a\b[^>]*href=["\']([^"\']+)', html):
+            if href.startswith(("/cesko/", "/evropa/", "/afrika/", "/asie/", "/amerika/", "/svet/")) and href not in urls:
+                raise ValueError(f"Stale/broken exercise link in {source}: {href}")
+        if source != homepage_path and "catalog-category" in html:
+            raise ValueError(f"Exercise page contains homepage catalog: {source}")
         if source != homepage_path:
             canonical = re.search(r'<link rel="canonical" href="([^"]+)"', html)
             if not canonical or canonical.group(1) != BASE + next(u for u,p in generated.items() if p == source):
