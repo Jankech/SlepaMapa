@@ -169,3 +169,18 @@ body:has(.seo-details){overflow-y:auto}
 body:has(.exercise-header) #backToSetup{display:none}
 
 @media(min-width:761px){.compact-hero{padding:clamp(28px,5vw,48px)}.compact-hero h2{font-size:clamp(30px,5vw,44px)}}
+
+
+/* Simplified mobile landing header */
+.home-header{height:56px;min-height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-header h1{font-size:20px;line-height:1;margin:0}
+.home-menu-button{width:42px;height:42px;flex:0 0 42px;margin:0;padding:9px;border:0;border-radius:9px;background:transparent;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.home-menu-button span{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
+main.setup{height:calc(100dvh - 56px)}
+@media(max-width:760px){
+ main.setup{height:calc(100dvh - 56px);overflow-y:auto}
+ main.setup aside{position:static;left:auto;right:auto;bottom:auto;width:100%;height:auto;max-height:none;min-height:0;margin:0;padding:0 12px 20px;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent}
+ .landing{padding:12px 0 18px}
+ .landing-controls{margin:8px 2px 14px}
+ .popular-exercises{margin:14px 0 8px}
+}
