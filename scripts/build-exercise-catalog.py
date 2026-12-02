@@ -181,6 +181,38 @@ def build():
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(f"  <url><loc>{text(url)}</loc></url>\n" for url in sitemap_urls) + "</urlset>\n"
     (ROOT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
+
+    # Final cross-artifact validation against the written catalogue.
+    written = json.loads((EXERCISES/"index.json").read_text(encoding="utf-8"))["exercises"]
+    sitemap_text = (ROOT/"sitemap.xml").read_text(encoding="utf-8")
+    homepage_html = homepage_path.read_text(encoding="utf-8")
+    stale_routes = ("/regions/", "/natural-regions/", "/rivers/", "/continents/", "/oceans/", "/zeme/")
+    for item in written:
+        url, canonical = item["url"], item["canonical"]
+        if canonical != BASE + url:
+            raise ValueError(f"Catalogue URL/canonical mismatch: {url}")
+        if homepage_html.count(f'href="{text(url)}"') != 1:
+            raise ValueError(f"Homepage must contain exactly one href for {url}")
+        if sitemap_text.count(f"<loc>{text(canonical)}</loc>") != 1:
+            raise ValueError(f"Sitemap must contain exactly one canonical for {url}")
+        page_path = ROOT/url.strip("/")/"index.html"
+        if not page_path.is_file():
+            raise ValueError(f"Missing physical page for {url}")
+        page = page_path.read_text(encoding="utf-8")
+        canonical_match = re.search(r'<link rel="canonical" href="([^"]+)"', page)
+        expected_config = "window.SLEPAMAPA_EXERCISE_FILE=" + json.dumps(item["file"], ensure_ascii=False)
+        if not canonical_match or canonical_match.group(1) != canonical:
+            raise ValueError(f"Generated page canonical mismatch: {url}")
+        if expected_config not in page:
+            raise ValueError(f"Generated page config mismatch: {url}")
+        if '<div id="exerciseCatalog" aria-live="polite"></div>' not in page or "catalog-category" in page:
+            raise ValueError(f"Exercise page must have an empty catalogue hook: {url}")
+
+    for output in [homepage_path] + list(generated.values()):
+        html = output.read_text(encoding="utf-8")
+        for stale in stale_routes:
+            if stale in html:
+                raise ValueError(f"Forbidden stale route {stale} in {output}")
     (ROOT/"robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: https://slepa-mapa.cz/sitemap.xml\n",encoding="utf-8")
     (ROOT/"404.html").write_text('''<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stránka nenalezena | Slepá mapa</title><meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/assets/styles.css"></head><body><header><h1>Slepá mapa</h1></header><main class="setup"><aside><section class="landing"><div class="hero-copy"><h2>Stránka nebyla nalezena</h2><p>Požadované cvičení nebo stránka neexistuje.</p><p><a href="/" style="color:white">← Zpět na všechna cvičení</a></p></div></section></aside></main></body></html>''',encoding="utf-8")
     print(f"Built {len(items)} exercise pages, sitemap ({len(sitemap_urls)} URLs), robots.txt and 404.html")
