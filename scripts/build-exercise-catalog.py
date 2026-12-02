@@ -11,9 +11,9 @@ EXERCISES = ROOT / "exercises"
 BASE = "https://slepa-mapa.cz"
 START = "<!-- EXERCISE_CATALOG_START -->"
 END = "<!-- EXERCISE_CATALOG_END -->"
-ORDER = ["Cesko", "Evropa", "Afrika", "Asie", "Amerika", "Svet"]
-LABELS = {"Cesko":"Česko","Evropa":"Evropa","Afrika":"Afrika","Asie":"Asie","Amerika":"Amerika","Svet":"Svět"}
-GENITIVE = {"Česko":"Česka","Česká republika":"České republiky","Evropa":"Evropy","Afrika":"Afriky","Asie":"Asie","Amerika":"Ameriky","Svět":"světa"}
+ORDER = ["Cesko", "Slovensko", "Evropa", "Afrika", "Asie", "Amerika", "Svet"]
+LABELS = {"Cesko":"Česko","Slovensko":"Slovensko","Evropa":"Evropa","Afrika":"Afrika","Asie":"Asie","Amerika":"Amerika","Svet":"Svět"}
+GENITIVE = {"Česko":"Česka","Česká republika":"České republiky","Evropa":"Evropy","Afrika":"Afriky","Asie":"Asie","Amerika":"Ameriky","Slovensko":"Slovenska","Svět":"světa"}
 
 def slugify(value):
     value = unicodedata.normalize("NFKD", str(value))
@@ -58,7 +58,7 @@ def build():
         category_slug = slugify(category)
         url_path = f"/{category_slug}/{slug}/"
         seo_title = config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa online | Slepá mapa"
-        seo_h1 = config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa"
+        seo_h1 = config.get("seoH1") or config.get("seoTitle") or f"{title} {region_genitive} – slepá mapa"
         # Always generate natural Czech for countries/capitals; legacy JSON
         # descriptions must not override the SEO wording.
         if title.casefold() == "státy":
