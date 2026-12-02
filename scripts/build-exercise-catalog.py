@@ -141,8 +141,15 @@ def build():
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_text(page,encoding="utf-8")
 
-    # Fail the build on stale links, missing pages or inconsistent canonical paths.
+    # Remove obsolete generated exercise URLs left behind by previous slugs.
     generated = {x["url"]: ROOT/x["url"].strip("/")/"index.html" for x in items}
+    for region_dir in ROOT.iterdir():
+        if region_dir.is_dir() and region_dir.name in {x["categorySlug"] for x in items}:
+            for candidate in region_dir.glob("*/index.html"):
+                if candidate not in generated.values():
+                    candidate.unlink()
+
+    # Fail the build on stale links, missing pages or inconsistent canonical paths.
     for url, target in generated.items():
         if not target.is_file():
             raise ValueError(f"Missing generated exercise page: {url}")
