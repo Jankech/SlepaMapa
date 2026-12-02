@@ -321,7 +321,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
     const title=document.createElement('strong');title.textContent=item.title;card.appendChild(title);
     const desc=document.createElement('span');desc.textContent=item.description||'Procvičování na slepé mapě.';card.appendChild(desc);
     const meta=document.createElement('small');meta.textContent=(item.itemCount||'')+' položek · Otevřít cvičení →';card.appendChild(meta);
-    card.addEventListener('click',()=>{select.value=item.file;if(item.route)history.replaceState(null,'',item.route);startExercise();});
+    card.addEventListener('click',()=>{select.value=item.file;if(item.route)window.history.replaceState(null,'',item.route);startExercise();});
     grid.appendChild(card);
    });
    section.appendChild(grid);catalog.appendChild(section);
