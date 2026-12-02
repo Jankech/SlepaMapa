@@ -29,21 +29,18 @@
     "hideLabels": true,
     "hideWater": true
   },
-  "dataSource": {
-    "url": "https://example.org/arcgis/rest/services/Example/FeatureServer/0/query",
-    "nameField": "NAME",
-    "idField": "OBJECTID",
-    "params": {
-      "where": "1=1",
-      "outFields": "OBJECTID,NAME"
-    }
-  },
   "items": [
     {
       "number": 1,
       "name": "První oblast",
       "aliases": [
         "First area"
+      ],
+      "matchBounds": [
+        5,
+        45,
+        25,
+        55
       ]
     },
     {
@@ -52,6 +49,17 @@
       "aliases": [
         "Second area"
       ]
+    }
+  ],
+  "dataSources": [
+    {
+      "url": "https://example.org/arcgis/rest/services/Example/FeatureServer/0/query",
+      "nameField": "NAME",
+      "idField": "OBJECTID",
+      "params": {
+        "where": "1=1",
+        "outFields": "OBJECTID,NAME"
+      }
     }
   ]
 }
