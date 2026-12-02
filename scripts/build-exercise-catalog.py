@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build catalog, crawlable exercise pages, sitemap and robots for GitHub Pages."""
+"""Build catalog, crawlable exercise pages, sitemap and robots for GitHub Pages.\n\nEvery exercise JSON becomes a physical /region/slug/index.html file.\n"""
 import json
 import re
 import unicodedata
