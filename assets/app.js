@@ -185,8 +185,7 @@
   applyBaseMapSettings(config);
   rivers=config.items.map(item=>[item.number??'',item.name]);
   document.title=config.appTitle||'Univerzální slepá mapa';
-  document.querySelector('header h1').textContent=config.appTitle||'Slepá mapa';
-  document.querySelector('header p').textContent=config.subtitle||config.description||'Procvičování na slepé mapě';
+  if(location.pathname==='/'){document.querySelector('header h1').textContent=config.appTitle||'Slepá mapa';document.querySelector('header p').textContent=config.subtitle||config.description||'Procvičování na slepé mapě';}
   score=0;attempts=0;errors=0;target=null;answered=false;selectedOnMap=null;riverState={};resultFeatures=[];resultLabels=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;stats();renderRiverList();
   $('target').textContent='Načítám…';
   if(map?.getSource('rivers'))await initializeExerciseLayer(config);
