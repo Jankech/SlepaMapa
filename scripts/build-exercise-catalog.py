@@ -90,9 +90,12 @@ def build():
     (EXERCISES/"index.json").write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
     homepage_path = ROOT/"index.html"
-    template = homepage_path.read_text(encoding="utf-8")
-    # Remove any previous generated block, regardless of its contents.
-    template = re.sub(re.escape(START)+r"[\s\S]*?"+re.escape(END), "", template)
+    template_path = ROOT/"templates"/"index.html"
+    if not template_path.is_file():
+        raise FileNotFoundError(f"Clean source template is missing: {template_path}")
+    # Never use generated index.html as an input: every output starts from this
+    # immutable, catalogue-free source template.
+    template = template_path.read_text(encoding="utf-8")
     template = replace_div_contents(template, "exerciseCatalog", "")
     cards = []
     for category in catalog["categories"]:
@@ -150,14 +153,21 @@ def build():
                     candidate.unlink()
 
     # Fail the build on stale links, missing pages or inconsistent canonical paths.
+    stale_patterns = ("/regions/", "/natural-regions/", "/rivers/", "/continents/", "/oceans/", "/zeme/")
     for url, target in generated.items():
         if not target.is_file():
             raise ValueError(f"Missing generated exercise page: {url}")
     for source in [homepage_path] + [p for p in generated.values()]:
         html = source.read_text(encoding="utf-8")
         for href in re.findall(r'<a\b[^>]*href=["\']([^"\']+)', html):
-            if href.startswith(("/cesko/", "/evropa/", "/afrika/", "/asie/", "/amerika/", "/svet/")) and href not in urls:
-                raise ValueError(f"Stale/broken exercise link in {source}: {href}")
+            if any(stale in href for stale in stale_patterns):
+                raise ValueError(f"Forbidden stale URL in generated navigation ({source}): {href}")
+            if href.startswith(("/cesko/", "/evropa/", "/afrika/", "/asie/", "/amerika/", "/svet/")):
+                if href not in urls:
+                    raise ValueError(f"Exercise href is not present in exercises/index.json ({source}): {href}")
+                target_for_href = generated.get(href)
+                if target_for_href is None or not target_for_href.is_file():
+                    raise ValueError(f"Exercise href has no physical generated index.html ({source}): {href}")
         if source != homepage_path and "catalog-category" in html:
             raise ValueError(f"Exercise page contains homepage catalog: {source}")
         if source != homepage_path:
