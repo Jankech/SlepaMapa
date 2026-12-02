@@ -166,7 +166,7 @@
    section.appendChild(grid);catalog.appendChild(section);
   });
   $('setupStatus').textContent='Vyber kategorii a cvičení. Celkem '+exerciseRegistry.length+' cvičení.';
-  const legacy=location.hash.match(/^#\\/([^/]+)\\/([^/?]+)/);
+  const legacy=location.hash.match(/^#\/([^/]+)\/([^/?]+)/);
   if(legacy){
    const oldItem=exerciseRegistry.find(item=>item.file.toLowerCase()===((legacy[1]+'/'+legacy[2])+'.json').toLowerCase());
    if(oldItem){window.history.replaceState(null,'',oldItem.url);return;}
