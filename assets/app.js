@@ -166,7 +166,13 @@
    section.appendChild(grid);catalog.appendChild(section);
   });
   $('setupStatus').textContent='Vyber kategorii a cvičení. Celkem '+exerciseRegistry.length+' cvičení.';
-  const direct=exerciseRegistry.find(item=>(item.route||'')===location.hash);
+  const legacy=location.hash.match(/^#\\/([^/]+)\\/([^/?]+)/);
+  if(legacy){
+   const oldItem=exerciseRegistry.find(item=>item.file.toLowerCase()===((legacy[1]+'/'+legacy[2])+'.json').toLowerCase());
+   if(oldItem){window.history.replaceState(null,'',oldItem.url);return;}
+  }
+  const forced=window.SLEPAMAPA_EXERCISE_FILE||document.documentElement.dataset.exercise||'';
+  const direct=exerciseRegistry.find(item=>item.file===forced)||exerciseRegistry.find(item=>item.url===location.pathname);
   if(direct){select.value=direct.file;startExercise();}
  }
  async function loadExercise(file){
@@ -536,7 +542,7 @@
   }catch(e){$('setupStatus').textContent='Chyba: '+e.message;}
  }
  $('startButton').addEventListener('click',startExercise);
- $('backToSetup').addEventListener('click',()=>{
+ $('backToSetup').addEventListener('click',()=>{if(location.pathname!=='/') {location.href='/';return;}
   $('exercisePanel').hidden=true;$('map').hidden=true;$('setupPanel').hidden=false;$('appMain').classList.add('setup');
   document.querySelector('header h1').textContent='Slepá mapa';document.querySelector('header p').textContent='Vyber cvičení a typ procvičování.';
   $('setupStatus').textContent='Vyber cvičení a typ procvičování.';
