@@ -1,0 +1,350 @@
+{
+  "id": "asie-countries",
+  "appTitle": "Slepá mapa – státy: Asie",
+  "subtitle": "Najdi a pojmenuj státy Asie.",
+  "description": "Státy Asie – procvičování na slepé mapě.",
+  "region": "Asie",
+  "itemCount": 45,
+  "geometryType": "polygon",
+  "mapBounds": [
+    [
+      25,
+      -12
+    ],
+    [
+      180,
+      82
+    ]
+  ],
+  "baseMap": {
+    "hideLabels": true,
+    "hideWater": true,
+    "style": "GREY"
+  },
+  "dataSource": {
+    "url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/World_Countries/FeatureServer/0/query",
+    "nameField": "COUNTRY",
+    "idField": "OBJECTID",
+    "params": {
+      "where": "CONTINENT = 'Asia'",
+      "outFields": "OBJECTID,COUNTRY,CONTINENT"
+    }
+  },
+  "items": [
+    {
+      "number": 1,
+      "name": "Afghánistán",
+      "aliases": [
+        "Afghanistan"
+      ]
+    },
+    {
+      "number": 2,
+      "name": "Bahrajn",
+      "aliases": [
+        "Bahrain"
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Bangladéš",
+      "aliases": [
+        "Bangladesh"
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Bhútán",
+      "aliases": [
+        "Bhutan"
+      ]
+    },
+    {
+      "number": 5,
+      "name": "Brunej",
+      "aliases": [
+        "Brunei"
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Kambodža",
+      "aliases": [
+        "Cambodia"
+      ]
+    },
+    {
+      "number": 7,
+      "name": "Čína",
+      "aliases": [
+        "China"
+      ]
+    },
+    {
+      "number": 8,
+      "name": "Kypr",
+      "aliases": [
+        "Cyprus"
+      ]
+    },
+    {
+      "number": 9,
+      "name": "Indie",
+      "aliases": [
+        "India"
+      ]
+    },
+    {
+      "number": 10,
+      "name": "Indonésie",
+      "aliases": [
+        "Indonesia"
+      ]
+    },
+    {
+      "number": 11,
+      "name": "Írán",
+      "aliases": [
+        "Iran"
+      ]
+    },
+    {
+      "number": 12,
+      "name": "Irák",
+      "aliases": [
+        "Iraq"
+      ]
+    },
+    {
+      "number": 13,
+      "name": "Izrael",
+      "aliases": [
+        "Israel"
+      ]
+    },
+    {
+      "number": 14,
+      "name": "Japonsko",
+      "aliases": [
+        "Japan"
+      ]
+    },
+    {
+      "number": 15,
+      "name": "Jordánsko",
+      "aliases": [
+        "Jordan"
+      ]
+    },
+    {
+      "number": 16,
+      "name": "Kazachstán",
+      "aliases": [
+        "Kazakhstan"
+      ]
+    },
+    {
+      "number": 17,
+      "name": "Kuvajt",
+      "aliases": [
+        "Kuwait"
+      ]
+    },
+    {
+      "number": 18,
+      "name": "Kyrgyzstán",
+      "aliases": [
+        "Kyrgyzstan"
+      ]
+    },
+    {
+      "number": 19,
+      "name": "Laos",
+      "aliases": [
+        "Laos"
+      ]
+    },
+    {
+      "number": 20,
+      "name": "Libanon",
+      "aliases": [
+        "Lebanon"
+      ]
+    },
+    {
+      "number": 21,
+      "name": "Malajsie",
+      "aliases": [
+        "Malaysia"
+      ]
+    },
+    {
+      "number": 22,
+      "name": "Maledivy",
+      "aliases": [
+        "Maldives"
+      ]
+    },
+    {
+      "number": 23,
+      "name": "Mongolsko",
+      "aliases": [
+        "Mongolia"
+      ]
+    },
+    {
+      "number": 24,
+      "name": "Myanmar",
+      "aliases": [
+        "Myanmar"
+      ]
+    },
+    {
+      "number": 25,
+      "name": "Nepál",
+      "aliases": [
+        "Nepal"
+      ]
+    },
+    {
+      "number": 26,
+      "name": "Severní Korea",
+      "aliases": [
+        "North Korea"
+      ]
+    },
+    {
+      "number": 27,
+      "name": "Omán",
+      "aliases": [
+        "Oman"
+      ]
+    },
+    {
+      "number": 28,
+      "name": "Pákistán",
+      "aliases": [
+        "Pakistan"
+      ]
+    },
+    {
+      "number": 29,
+      "name": "Palestina",
+      "aliases": [
+        "Palestine"
+      ]
+    },
+    {
+      "number": 30,
+      "name": "Filipíny",
+      "aliases": [
+        "Philippines"
+      ]
+    },
+    {
+      "number": 31,
+      "name": "Katar",
+      "aliases": [
+        "Qatar"
+      ]
+    },
+    {
+      "number": 32,
+      "name": "Saúdská Arábie",
+      "aliases": [
+        "Saudi Arabia"
+      ]
+    },
+    {
+      "number": 33,
+      "name": "Singapur",
+      "aliases": [
+        "Singapore"
+      ]
+    },
+    {
+      "number": 34,
+      "name": "Jižní Korea",
+      "aliases": [
+        "South Korea"
+      ]
+    },
+    {
+      "number": 35,
+      "name": "Srí Lanka",
+      "aliases": [
+        "Sri Lanka"
+      ]
+    },
+    {
+      "number": 36,
+      "name": "Sýrie",
+      "aliases": [
+        "Syria"
+      ]
+    },
+    {
+      "number": 37,
+      "name": "Tádžikistán",
+      "aliases": [
+        "Tajikistan"
+      ]
+    },
+    {
+      "number": 38,
+      "name": "Thajsko",
+      "aliases": [
+        "Thailand"
+      ]
+    },
+    {
+      "number": 39,
+      "name": "Východní Timor",
+      "aliases": [
+        "Timor-Leste"
+      ]
+    },
+    {
+      "number": 40,
+      "name": "Turecko",
+      "aliases": [
+        "Turkey"
+      ]
+    },
+    {
+      "number": 41,
+      "name": "Turkmenistán",
+      "aliases": [
+        "Turkmenistan"
+      ]
+    },
+    {
+      "number": 42,
+      "name": "Spojené arabské emiráty",
+      "aliases": [
+        "United Arab Emirates"
+      ]
+    },
+    {
+      "number": 43,
+      "name": "Uzbekistán",
+      "aliases": [
+        "Uzbekistan"
+      ]
+    },
+    {
+      "number": 44,
+      "name": "Vietnam",
+      "aliases": [
+        "Vietnam"
+      ]
+    },
+    {
+      "number": 45,
+      "name": "Jemen",
+      "aliases": [
+        "Yemen"
+      ]
+    }
+  ]
+}
