@@ -196,7 +196,8 @@
       "number": 24,
       "name": "Myanmar",
       "aliases": [
-        "Myanmar"
+        "Myanmar",
+        "Burma"
       ]
     },
     {
@@ -210,7 +211,8 @@
       "number": 26,
       "name": "Severní Korea",
       "aliases": [
-        "North Korea"
+        "North Korea",
+        "Democratic People's Republic of Korea"
       ]
     },
     {
@@ -266,7 +268,8 @@
       "number": 34,
       "name": "Jižní Korea",
       "aliases": [
-        "South Korea"
+        "South Korea",
+        "Republic of Korea"
       ]
     },
     {
@@ -301,14 +304,16 @@
       "number": 39,
       "name": "Východní Timor",
       "aliases": [
-        "Timor-Leste"
+        "Timor-Leste",
+        "East Timor"
       ]
     },
     {
       "number": 40,
       "name": "Turecko",
       "aliases": [
-        "Turkey"
+        "Turkey",
+        "Türkiye"
       ]
     },
     {
@@ -336,7 +341,8 @@
       "number": 44,
       "name": "Vietnam",
       "aliases": [
-        "Vietnam"
+        "Vietnam",
+        "Viet Nam"
       ]
     },
     {
@@ -346,5 +352,6 @@
         "Yemen"
       ]
     }
-  ]
+  ],
+  "title": "Státy"
 }
