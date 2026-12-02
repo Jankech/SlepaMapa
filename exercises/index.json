@@ -354,6 +354,24 @@
       "recommendedGrade": null,
       "region": "Svět",
       "itemCount": 5
+    },
+    {
+      "title": "Státy USA",
+      "appTitle": "Slepá mapa USA – 50 států",
+      "file": "Amerika/staty-usa.json",
+      "slug": "staty-usa",
+      "category": "Amerika",
+      "categorySlug": "amerika",
+      "route": "/amerika/staty-usa/",
+      "url": "/amerika/staty-usa/",
+      "canonical": "https://slepa-mapa.cz/amerika/staty-usa/",
+      "description": "Procvičte si všech 50 států USA na interaktivní slepé mapě. Zdarma a bez registrace.",
+      "seoTitle": "Státy USA – slepá mapa online | Slepá mapa",
+      "seoH1": "Státy USA – slepá mapa",
+      "seoDescription": "Procvičte si všech 50 států USA na interaktivní slepé mapě. Zdarma a bez registrace.",
+      "recommendedGrade": null,
+      "region": "Amerika",
+      "itemCount": 50
     }
   ]
 }
