@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Státy Evropa – slepá mapa online | Slepá mapa</title>
+<meta name="description" content="Státy Evropa – procvičování na slepé mapě.">
+<link rel="canonical" href="https://slepa-mapa.cz/evropa/zeme/">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Státy Evropa – slepá mapa online | Slepá mapa">
+<meta property="og:description" content="Státy Evropa – procvičování na slepé mapě.">
+<meta property="og:url" content="https://slepa-mapa.cz/evropa/zeme/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Slepá mapa">
+<script src="https://cdn.smartmaps.cloud/packages/smartmaps/smartmaps-gl/v2/umd/smartmaps-gl.min.js"></script>
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<header><h1>Státy Evropa – slepá mapa</h1><p>Vyber cvičení a typ procvičování.</p></header>
+<section class="seo-intro"><p>Státy Evropa – procvičování na slepé mapě.</p><p><a href="/">← Všechna cvičení</a></p></section>
+<main id="appMain" class="setup">
+<aside>
+ <section id="setupPanel" class="landing">
+  <div class="hero-copy"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Poznáš svět bez nápovědy?</h2><p>Procvičuj státy, hlavní města, řeky i další geografii na interaktivních slepých mapách.</p></div>
+  <div class="landing-controls"><div><div class="label">Způsob procvičování</div><select id="modeSelect" aria-label="Typ cvičení"><option value="find">Najdi položku na mapě</option><option value="identify">Klikni a pojmenuj</option></select></div><div class="landing-status" id="setupStatus">Načítám cvičení…</div></div>
+  <div id="exerciseCatalog" aria-live="polite"><section class='catalog-category'><h2 class='catalog-heading'>Česko <small>3 cvičení</small></h2><div class='catalog-grid'><a class='exercise-card' href='/cesko/regions/'><strong>Kraje</strong><span>14 krajů České republiky – pojmenování na slepé mapě.</span><small>14 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/cesko/natural-regions/'><strong>Přírodní oblasti</strong><span>28 přírodních oblastí rozdělených do tří skupin.</span><small>28 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/cesko/rivers/'><strong>Řeky a vodní plochy</strong><span>31 řek a 3 významné vodní plochy – procvičování na slepé mapě.</span><small>34 položek · Otevřít cvičení →</small></a></div></section><section class='catalog-category'><h2 class='catalog-heading'>Evropa <small>2 cvičení</small></h2><div class='catalog-grid'><a class='exercise-card' href='/evropa/hlavni-mesta/'><strong>Hlavní města</strong><span>Hlavní města Evropy – 51 měst.</span><small>51 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/evropa/zeme/'><strong>Státy</strong><span>Státy Evropa – procvičování na slepé mapě.</span><small>51 položek · Otevřít cvičení →</small></a></div></section><section class='catalog-category'><h2 class='catalog-heading'>Afrika <small>2 cvičení</small></h2><div class='catalog-grid'><a class='exercise-card' href='/afrika/hlavni-mesta/'><strong>Hlavní města</strong><span>Hlavní města Afrika – 54 měst.</span><small>54 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/afrika/zeme/'><strong>Státy</strong><span>Státy Afrika – procvičování na slepé mapě.</span><small>54 položek · Otevřít cvičení →</small></a></div></section><section class='catalog-category'><h2 class='catalog-heading'>Asie <small>2 cvičení</small></h2><div class='catalog-grid'><a class='exercise-card' href='/asie/hlavni-mesta/'><strong>Hlavní města</strong><span>Hlavní města Asie – 45 měst.</span><small>45 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/asie/zeme/'><strong>Státy</strong><span>Státy Asie – procvičování na slepé mapě.</span><small>45 položek · Otevřít cvičení →</small></a></div></section><section class='catalog-category'><h2 class='catalog-heading'>Amerika <small>2 cvičení</small></h2><div class='catalog-grid'><a class='exercise-card' href='/amerika/hlavni-mesta/'><strong>Hlavní města</strong><span>Hlavní města Amerika – 35 měst.</span><small>35 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/amerika/zeme/'><strong>Státy</strong><span>Státy Amerika – procvičování na slepé mapě.</span><small>35 položek · Otevřít cvičení →</small></a></div></section><section class='catalog-category'><h2 class='catalog-heading'>Svět <small>2 cvičení</small></h2><div class='catalog-grid'><a class='exercise-card' href='/svet/continents/'><strong>Kontinenty</strong><span>Kontinenty – procvičování na přehledové mapě celého světa.</span><small>8 položek · Otevřít cvičení →</small></a><a class='exercise-card' href='/svet/oceans/'><strong>Oceány</strong><span>5 oceánů – procvičování na slepé mapě.</span><small>5 položek · Otevřít cvičení →</small></a></div></section></div>
+  <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
+  <button id="startButton" hidden>Spustit cvičení</button>
+  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.0</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
+ </section>
+ <section id="exercisePanel" hidden>
+ <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
+ <div class="label">Procvičování</div>
+ <div class="label" id="taskLabel">Položka k nalezení</div>
+ <div id="target"></div>
+ <div class="control-buttons">
+  <button id="show" class="secondary">Ukázat položku</button>
+  <button id="next">Další náhodná</button>
+  <button id="back" class="secondary">Předchozí otázka</button>
+ </div>
+ <div class="stats"><div class="stat"><strong id="score">0</strong>Správně</div><div class="stat"><strong id="attempts">0</strong>Pokusy</div><div class="stat"><strong id="errors">0</strong>Chyby</div></div>
+ <div id="answerArea"></div>
+ <div id="feedback" role="status">Načítám mapu a říční data…</div>
+ <button id="reset" class="secondary">Vynulovat skóre</button>
+ <details id="riverListPanel">
+  <summary>Seznam položek – hotovo <span id="completedCount">0/30</span> (zobrazit / skrýt)</summary>
+  <button id="fullPreview" class="secondary" type="button" style="width:100%;margin:7px 0">Plný náhled – zobrazit všechny položky</button>
+  <div id="riverList" aria-live="polite"></div>
+ </details>
+ <p class="hint" id="instructions">Vyber položku a klikni na její mapový tvar. Mapu můžeš přiblížit.</p>
+ <div id="status" class="status">Připravuji mapu…</div>
+ <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button></div>
+ <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
+ <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
+</aside>
+<div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
+ </section>
+</aside>
+</main>
+<script>window.SLEPAMAPA_EXERCISE_FILE="Evropa/zeme.json";</script>
+<script src="/assets/app.js" defer></script>
+<script src="/analytics-config.js" defer></script>
+<script src="/analytics.js" defer></script>
+<script src="/leaderboard.js" defer></script>
+
+</body></html>
