@@ -102,7 +102,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  <section id="setupPanel">
   <div class="label">Vyber cvičení</div><select id="exerciseSelect" aria-label="Vyber cvičení"></select>
   <div class="label">Typ cvičení</div><select id="modeSelect" aria-label="Typ cvičení"><option value="find">1 – Najdi položku na mapě</option><option value="identify">2 – Klikni a pojmenuj</option></select>
-  <button id="startButton">Spustit cvičení</button><p class="hint">Mapa a ovládací prvky se zobrazí až po výběru cvičení a typu.</p><div id="setupStatus" class="status">Načítám seznam cvičení…</div><div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px;margin-top:12px"><span>Slepá mapa <strong>v1.3.7</strong></span><time id="setupDateTime"></time></div>
+  <button id="startButton">Spustit cvičení</button><p class="hint">Mapa a ovládací prvky se zobrazí až po výběru cvičení a typu.</p><div id="setupStatus" class="status">Načítám seznam cvičení…</div><div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px;margin-top:12px"><span>Slepá mapa <strong>v1.3.8</strong></span><time id="setupDateTime"></time></div>
  </section>
  <section id="exercisePanel" hidden>
  <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
@@ -128,7 +128,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button> <button id="adminLink" class="text-button" type="button">Přehled cvičení</button></div>
  <section id="adminPanel" hidden aria-live="polite"><div class="admin-head"><strong>Přehled cvičení</strong><button id="adminClose" class="text-button" type="button">Zavřít</button></div><div id="adminContent"></div></section>
  <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
- <div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v1.3.7</span><time id="footerDateTime"></time></div>
+ <div class="attribution" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v1.3.8</span><time id="footerDateTime"></time></div>
 </aside>
 <div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
  </section>
@@ -309,19 +309,31 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   const features=[];
   for(let sourceIndex=0;sourceIndex<sources.length;sourceIndex++){
    const query=sources[sourceIndex];
-   const params=new URLSearchParams({...query.params,f:'geojson',outSR:'4326',returnGeometry:'true'});
-   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),45000);
-   let data;
+   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
+   let dataPages=[];
    try{
-    const response=await fetch(query.url+'?'+params.toString(),{signal:controller.signal,mode:'cors'});
-    if(!response.ok)throw new Error('HTTP '+response.status+' – '+query.url);
-    data=await response.json();
-    if(data.error)throw new Error(data.error.message||'Chyba datové služby.');
+    // ArcGIS may cap a single GeoJSON response. Page deterministically so
+    // southern ocean features are not silently omitted after the transfer limit.
+    const pageSize=1000;let offset=0;let previousFirstId=null;
+    while(true){
+     const params=new URLSearchParams({...query.params,f:'geojson',outSR:'4326',returnGeometry:'true',resultRecordCount:String(pageSize),resultOffset:String(offset)});
+     if(query.idField)params.set('orderByFields',query.idField+' ASC');
+     const response=await fetch(query.url+'?'+params.toString(),{signal:controller.signal,mode:'cors'});
+     if(!response.ok)throw new Error('HTTP '+response.status+' – '+query.url);
+     const page=await response.json();
+     if(page.error)throw new Error(page.error.message||'Chyba datové služby.');
+     const pageFeatures=page.features||[];
+     if(!pageFeatures.length)break;
+     const firstId=pageFeatures[0].properties?.[query.idField]??pageFeatures[0].id??null;
+     if(offset>0&&firstId!==null&&firstId===previousFirstId)throw new Error('Datový server ignoruje stránkování výsledků.');
+     previousFirstId=firstId;dataPages.push(...pageFeatures);offset+=pageFeatures.length;
+     if(pageFeatures.length<pageSize&&!page.exceededTransferLimit)break;
+    }
    }catch(error){
     console.warn('Datový zdroj není dostupný, použiji dostupné náhradní geometrie:',query.url,error);
     continue;
    }finally{clearTimeout(timer);}
-   for(const feature of data.features||[]){
+   for(const feature of dataPages){
     const rawName=feature.properties?.[query.nameField];if(!feature.geometry||!rawName)continue;
     const sourceNames=[rawName,feature.properties?.NAZEV_ASCII].filter(Boolean);
     const rawCode=query.codeField?String(feature.properties?.[query.codeField]??'').trim():'';
