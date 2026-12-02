@@ -217,7 +217,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   }catch(error){result.textContent="Mazání se nepodařilo: "+error.message;}
   finally{button.disabled=false;}
  });
- $("refresh").addEventListener("click",load);load();
+ $("refresh").addEventListener("click",load);loadExerciseOverview();load();
 })();
 </script>
 </body>
