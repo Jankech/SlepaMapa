@@ -184,3 +184,30 @@ main.setup{height:calc(100dvh - 56px)}
  .landing-controls{margin:8px 2px 14px}
  .popular-exercises{margin:14px 0 8px}
 }
+
+
+/* Complete mobile landing-page reset: normal document flow, no viewport-sized panel. */
+@media(max-width:760px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ body{min-height:100dvh;overflow-y:auto}
+ .home-header{position:relative;height:58px;min-height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+ .home-header h1{margin:0;font-size:21px}
+ .home-header .home-menu-button,
+ #homeMenuButton{display:flex!important;position:static!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:9px!important;flex:0 0 42px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ #homeMenuButton span{width:22px;height:2px;background:#fff;border-radius:2px;display:block}
+ main.setup{display:block!important;position:static!important;width:100%;height:auto!important;min-height:calc(100dvh - 58px);max-height:none;overflow:visible!important;margin:0;padding:0}
+ main.setup aside{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 16px 22px!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+ #setupPanel,.landing{display:block!important;width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:14px 0 20px!important}
+ .landing-controls{display:block!important;margin:0 0 14px!important;padding:0!important}
+ .landing-controls>div:first-child{width:100%!important}
+ .landing-controls .label{margin:0 0 6px!important}
+ .landing-controls select{display:block;width:100%;min-height:48px;margin:0}
+ .landing-status{display:block;margin:7px 0 0;padding:0!important;font-size:13px;line-height:1.35}
+ .popular-exercises{display:block;margin:18px 0 14px!important;padding:0}
+ .popular-exercises h2{margin:0 0 10px;font-size:19px}
+ .popular-exercises nav{display:flex;flex-wrap:wrap;gap:8px}
+ .popular-exercises a{padding:10px 12px;font-size:14px}
+ .exercise-selector{display:block;margin:14px 0 18px!important}
+ .exercise-selector>summary{min-height:54px;padding:15px 16px;font-size:17px}
+ .landing-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 0;padding:12px 0 0;font-size:11px}
+}
