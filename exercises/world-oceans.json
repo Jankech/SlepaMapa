@@ -34,7 +34,7 @@
     "nameField": "name",
     "idField": "FID",
     "params": {
-      "where": "name LIKE '%Ocean%'",
+      "where": "1=1",
       "outFields": "FID,name"
     }
   },
@@ -44,9 +44,9 @@
       "name": "Tichý oceán",
       "category": "ocean",
       "aliases": [
+        "Pacific Ocean",
         "North Pacific Ocean",
-        "South Pacific Ocean",
-        "Pacific Ocean"
+        "South Pacific Ocean"
       ]
     },
     {
@@ -54,9 +54,9 @@
       "name": "Atlantský oceán",
       "category": "ocean",
       "aliases": [
+        "Atlantic Ocean",
         "North Atlantic Ocean",
-        "South Atlantic Ocean",
-        "Atlantic Ocean"
+        "South Atlantic Ocean"
       ]
     },
     {
@@ -83,5 +83,23 @@
         "Southern Ocean"
       ]
     }
-  ]
+  ],
+  "map": {
+    "center": [
+      0,
+      5
+    ],
+    "zoom": 1.2,
+    "bounds": [
+      [
+        -180,
+        -85
+      ],
+      [
+        180,
+        85
+      ]
+    ],
+    "padding": 24
+  }
 }
