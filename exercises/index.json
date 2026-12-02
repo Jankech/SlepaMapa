@@ -1,36 +1,158 @@
 {
-  "exercises": [
+  "version": 1,
+  "categories": [
     {
-      "title": "Česká republika – řeky a vodní plochy",
-      "file": "czech-rivers.json",
-      "description": "31 řek a 3 vodní plochy – procvičování na slepé mapě.",
-      "region": "Česká republika",
-      "itemCount": 34
+      "id": "Cesko",
+      "title": "Česko"
     },
     {
-      "title": "Česká republika – kraje",
-      "file": "czech-regions.json",
-      "description": "14 krajů České republiky – procvičování na slepé mapě.",
+      "id": "Evropa",
+      "title": "Evropa"
+    },
+    {
+      "id": "Afrika",
+      "title": "Afrika"
+    },
+    {
+      "id": "Asie",
+      "title": "Asie"
+    },
+    {
+      "id": "Amerika",
+      "title": "Amerika"
+    },
+    {
+      "id": "Svet",
+      "title": "Svět"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Kraje",
+      "file": "Cesko/regions.json",
+      "route": "#/Cesko/regions",
+      "slug": "regions",
+      "category": "Cesko",
+      "description": "14 krajů České republiky – pojmenování na slepé mapě.",
       "region": "Česká republika",
       "itemCount": 14
     },
     {
-      "title": "Česká republika – přírodní oblasti",
-      "file": "czech-natural-regions.json",
-      "description": "28 pohoří, vodních ploch a nížin rozdělených do skupin.",
+      "title": "Přírodní oblasti",
+      "file": "Cesko/natural-regions.json",
+      "route": "#/Cesko/natural-regions",
+      "slug": "natural-regions",
+      "category": "Cesko",
+      "description": "28 přírodních oblastí rozdělených do tří skupin.",
       "region": "Česká republika",
       "itemCount": 28
     },
     {
-      "title": "Svět – kontinenty",
-      "file": "world-continents.json",
-      "description": "7 kontinentů – procvičování na slepé mapě.",
-      "region": "Svět",
-      "itemCount": 7
+      "title": "Řeky a vodní plochy",
+      "file": "Cesko/rivers.json",
+      "route": "#/Cesko/rivers",
+      "slug": "rivers",
+      "category": "Cesko",
+      "description": "31 řek a 3 významné vodní plochy – procvičování na slepé mapě.",
+      "region": "Česká republika",
+      "itemCount": 34
     },
     {
-      "title": "Svět – oceány",
-      "file": "world-oceans.json",
+      "title": "Hlavní města",
+      "file": "Evropa/hlavni-mesta.json",
+      "route": "#/Evropa/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Evropa",
+      "description": "Hlavní města Evropy – 51 měst.",
+      "region": "Evropa",
+      "itemCount": 51
+    },
+    {
+      "title": "Státy",
+      "file": "Evropa/zeme.json",
+      "route": "#/Evropa/zeme",
+      "slug": "zeme",
+      "category": "Evropa",
+      "description": "Státy Evropa – procvičování na slepé mapě.",
+      "region": "Evropa",
+      "itemCount": 51
+    },
+    {
+      "title": "Hlavní města",
+      "file": "Afrika/hlavni-mesta.json",
+      "route": "#/Afrika/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Afrika",
+      "description": "Hlavní města Afrika – 54 měst.",
+      "region": "Afrika",
+      "itemCount": 54
+    },
+    {
+      "title": "Státy",
+      "file": "Afrika/zeme.json",
+      "route": "#/Afrika/zeme",
+      "slug": "zeme",
+      "category": "Afrika",
+      "description": "Státy Afrika – procvičování na slepé mapě.",
+      "region": "Afrika",
+      "itemCount": 54
+    },
+    {
+      "title": "Hlavní města",
+      "file": "Asie/hlavni-mesta.json",
+      "route": "#/Asie/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Asie",
+      "description": "Hlavní města Asie – 45 měst.",
+      "region": "Asie",
+      "itemCount": 45
+    },
+    {
+      "title": "Státy",
+      "file": "Asie/zeme.json",
+      "route": "#/Asie/zeme",
+      "slug": "zeme",
+      "category": "Asie",
+      "description": "Státy Asie – procvičování na slepé mapě.",
+      "region": "Asie",
+      "itemCount": 45
+    },
+    {
+      "title": "Hlavní města",
+      "file": "Amerika/hlavni-mesta.json",
+      "route": "#/Amerika/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Amerika",
+      "description": "Hlavní města Amerika – 35 měst.",
+      "region": "Amerika",
+      "itemCount": 35
+    },
+    {
+      "title": "Státy",
+      "file": "Amerika/zeme.json",
+      "route": "#/Amerika/zeme",
+      "slug": "zeme",
+      "category": "Amerika",
+      "description": "Státy Amerika – procvičování na slepé mapě.",
+      "region": "Amerika",
+      "itemCount": 35
+    },
+    {
+      "title": "Kontinenty",
+      "file": "Svet/continents.json",
+      "route": "#/Svet/continents",
+      "slug": "continents",
+      "category": "Svet",
+      "description": "Kontinenty – procvičování na přehledové mapě celého světa.",
+      "region": "Svět",
+      "itemCount": 8
+    },
+    {
+      "title": "Oceány",
+      "file": "Svet/oceans.json",
+      "route": "#/Svet/oceans",
+      "slug": "oceans",
+      "category": "Svet",
       "description": "5 oceánů – procvičování na slepé mapě.",
       "region": "Svět",
       "itemCount": 5

@@ -1,15 +1,42 @@
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const allowed = env.ALLOWED_ORIGIN || "";
-    const headers = { "Access-Control-Allow-Origin": origin === allowed ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token", "Vary": "Origin" };
+    const allowed = (env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
+    const headers = { "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : "null", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token", "Vary": "Origin" };
     try {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (origin !== allowed) return json({ error: "Origin not allowed" }, 403, headers);
+    if (!allowed.includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     const url = new URL(request.url);
+    if (["/feedback", "/issue", "/request"].includes(url.pathname) && request.method === "POST") {
+      let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
+      const message = typeof b?.message === "string" ? b.message.trim() : "";
+      const kind = url.pathname === "/issue" ? "issue" : url.pathname === "/request" ? "request" : "feedback";
+      if (!message || message.length > 2000) return json({ error: "Message must contain 1–2000 characters" }, 400, headers);
+      const id = crypto.randomUUID();
+      const ip = request.headers.get("CF-Connecting-IP") || "";
+      const month = new Date().toISOString().slice(0,7);
+      let ip_hash = null;
+      if (ip && env.IP_HASH_SECRET) {
+        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.IP_HASH_SECRET), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+        const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(month + ":" + ip));
+        ip_hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+      }
+      const record = {
+        id, type: kind, message,
+        exercise_id: typeof b?.exercise_id === "string" ? b.exercise_id.slice(0,160) : "",
+        exercise_title: typeof b?.exercise_title === "string" ? b.exercise_title.slice(0,160) : "",
+        mode: ["find","identify"].includes(b?.mode) ? b.mode : "",
+        version: typeof b?.version === "string" ? b.version.slice(0,40) : "",
+        map_center: b.map_center && Number.isFinite(b?.map_center?.lng) && Number.isFinite(b?.map_center?.lat) ? {lng:b.map_center.lng,lat:b.map_center.lat} : null,
+        map_zoom: Number.isFinite(b?.map_zoom) ? Math.max(0,Math.min(24,b.map_zoom)) : null,
+        created_at: new Date().toISOString(), ip_hash, ip_hash_month: month
+      };
+      await env.SESSIONS.put(kind + ":" + id, JSON.stringify(record), {expirationTtl:15552000});
+      return json({ok:true,id},201,headers);
+    }
     if (url.pathname === "/session" && request.method === "POST") {
       let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
-      const valid = b && /^[a-f0-9-]{36}$/i.test(b.session_id || "") && typeof b.exercise_id === "string" && b.exercise_id.length <= 160 && typeof b.exercise_title === "string" && b.exercise_title.length <= 160 && ["find","identify"].includes(b.mode) && ["in_progress","completed"].includes(b.status) && ["started_at","updated_at"].every(k => typeof b[k] === "string") && ["answered","correct","errors","attempts","duration_seconds"].every(k => Number.isInteger(b[k]) && b[k] >= 0 && b[k] <= 100000);
+      const valid = b && /^[a-f0-9-]{36}$/i.test(b.session_id || "") && typeof b.exercise_id === "string" && b.exercise_id.length <= 160 && typeof b.exercise_title === "string" && b.exercise_title.length <= 160 && ["find","identify"].includes(b.mode) && ["in_progress","completed","abandoned"].includes(b.status) && ["started_at","updated_at"].every(k => typeof b[k] === "string") && ["answered","correct","errors","attempts","duration_seconds"].every(k => Number.isInteger(b[k]) && b[k] >= 0 && b[k] <= 100000);
       if (!valid || b.correct > b.attempts || b.errors > b.attempts) return json({ error: "Invalid session" }, 400, headers);
       const ip = request.headers.get("CF-Connecting-IP") || "";
       const month = new Date().toISOString().slice(0,7);
@@ -19,7 +46,7 @@ export default {
         const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(month + ":" + ip));
         ip_hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
       }
-      const record = { session_id:b.session_id, exercise_id:b.exercise_id, exercise_title:b.exercise_title, mode:b.mode, started_at:b.started_at, updated_at:b.updated_at, finished_at:b.status==="completed"?b.updated_at:null, status:b.status, answered:b.answered, correct:b.correct, errors:b.errors, attempts:b.attempts, duration_seconds:b.duration_seconds, ip_hash, ip_hash_month:month };
+      const record = { session_id:b.session_id, exercise_id:b.exercise_id, exercise_title:b.exercise_title, mode:b.mode, started_at:b.started_at, updated_at:b.updated_at, finished_at:b.status!=="in_progress"?b.updated_at:null, status:b.status, answered:b.answered, correct:b.correct, errors:b.errors, attempts:b.attempts, duration_seconds:b.duration_seconds, ip_hash, ip_hash_month:month };
       await env.SESSIONS.put("session:"+b.session_id, JSON.stringify(record), {expirationTtl:15552000});
       return json({ok:true},200,headers);
     }
@@ -97,12 +124,12 @@ export default {
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
       const hourParts = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Amsterdam", hour:"2-digit", hourCycle:"h23" });
-      let sessions=0, completed=0, inProgress=0, cursor;
+      let sessions=0, completed=0, inProgress=0, abandoned=0, cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
         for (const k of page.keys) {
           const v=await env.SESSIONS.get(k.name,"json"); if(!v) continue;
-          sessions++; if(v.status==="completed") completed++; else inProgress++;
+          sessions++; if(v.status==="completed") completed++; else if(v.status==="abandoned") abandoned++; else inProgress++;
           if(v.ip_hash && v.ip_hash_month === currentMonth) unique.add(v.ip_hash);
           const started = new Date(v.started_at);
           if (!Number.isNaN(started.getTime())) {
@@ -121,8 +148,8 @@ export default {
               }
             }
           }
-          const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,attempts:0,correct:0,errors:0};
-          a.sessions++; a[v.status==="completed"?"completed":"in_progress"]++; a.attempts+=v.attempts; a.correct+=v.correct; a.errors+=v.errors; by.set(v.exercise_id,a);
+          const a=by.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,in_progress:0,abandoned:0,attempts:0,correct:0,errors:0};
+          a.sessions++; a[v.status==="completed"?"completed":v.status==="abandoned"?"abandoned":"in_progress"]++; a.attempts+=v.attempts; a.correct+=v.correct; a.errors+=v.errors; by.set(v.exercise_id,a);
         }
         cursor=page.cursor;
       } while(cursor);
@@ -135,7 +162,7 @@ export default {
         const toVisitors = map => [...map].map(([id,count])=>({id,count})).sort((a,b)=>a.id.localeCompare(b.id));
         return {date:key,count:byDay.get(key)||0,visitors:toVisitors(byDayVisitors.get(key)||new Map()),hourly:hourlyMaps.map(toVisitors)};
       });
-      return json({sessions,completed,in_progress:inProgress,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
+      return json({sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
     }
     return json({error:"Not found"},404,headers);
     } catch (error) {

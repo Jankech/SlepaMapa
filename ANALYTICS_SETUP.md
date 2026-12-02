@@ -1,14 +1,19 @@
 # Analytika a žebříček SlepéMapy
 
-Analytické relace neobsahují jméno ani surovou IP adresu. Worker vytvoří měsíčně rotovaný HMAC otisk IP a uloží pouze otisk u relace. Jedna relace se aktualizuje po změně počítadel; jednotlivé odpovědi se samostatně neukládají. Přezdívka se posílá pouze při dobrovolném uložení výsledku do TOP 10 a ukládá se odděleně od analytických relací.
+Analytické relace neobsahují jméno ani surovou IP adresu. Worker vytvoří měsíčně rotovaný HMAC otisk IP a uloží pouze otisk u relace. Každá relace vytvoří nejvýše dva zápisy: začátek při spuštění a závěrečný souhrn při dokončení nebo opuštění. Jednotlivé odpovědi se samostatně neukládají. Přezdívka se posílá pouze při dobrovolném uložení výsledku do TOP 10 a ukládá se odděleně od analytických relací.
 
 ## Nasazení
 1. V Cloudflare vytvoř Worker a KV namespace.
-2. V worker/wrangler.toml nastav skutečné KV namespace ID a přesnou URL veřejného webu v ALLOWED_ORIGIN.
+2. V worker/wrangler.toml nastav skutečné KV namespace ID a přesnou URL veřejného webu v ALLOWED_ORIGINS (povolené domény oddělené čárkou).
 3. Nastav tajný klíč příkazem: npx wrangler secret put IP_HASH_SECRET. Použij dlouhý náhodný klíč, neukládej ho do repozitáře.
 4. Z adresáře worker nasaď: npx wrangler deploy.
 5. Do analytics-config.js vlož URL Workeru do SLEPAMAPA_ANALYTICS_URL.
-6. Otestuj na preview větvi usage-analytics. Produkční main se nemění.
+6. Worker se nasazuje workflowem z větve `main`; změny na `develop` je nutné nejprve ověřit na preview a poté nasadit samostatně.
+
+## Zpětná vazba a hlášení problémů
+- Tlačítko Zpětná vazba v patičce ukládá zprávu do Cloudflare KV pod klíčem `feedback:`.
+- Tlačítko Nahlásit problém na mapě ukládá zprávu, cvičení a souřadnice/stupeň přiblížení mapy pod klíčem `issue:`.
+- Hlášení se uchovávají 180 dní; nevyžadují jméno ani e-mail. IP se neukládá surově, pouze měsíčně rotovaný HMAC otisk.
 
 ## Žebříček TOP 10
 - Po dokončení cvičení se načte TOP 10 pro konkrétní cvičení a režim (Najdi položku / Klikni a pojmenuj).
@@ -26,4 +31,4 @@ Analytické relace neobsahují jméno ani surovou IP adresu. Worker vytvoří m�
 - Panel statistik zůstává veřejný stejně jako současný panel Přehled cvičení. Pro neveřejný přístup je potřeba autentizace, například Cloudflare Access.
 
 ## Omezení
-Počítadla se posílají při změně hodnot. Nedokončené relace zůstávají in_progress. Dokončení se automaticky rozpozná u režimu Najdi položku na mapě. Dokončení se rozpoznává v obou režimech. U režimu Klikni a pojmenuj se dokončení spustí po správném pojmenování všech položek.
+Počítadla se posílají pouze v závěrečném souhrnu. Nedokončené relace se při opuštění označí jako abandoned. Dokončení se automaticky rozpozná u režimu Najdi položku na mapě. Dokončení se rozpoznává v obou režimech. U režimu Klikni a pojmenuj se dokončení spustí po správném pojmenování všech položek.
