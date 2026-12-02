@@ -112,7 +112,8 @@
       "number": 12,
       "name": "Česko",
       "aliases": [
-        "Czechia"
+        "Czechia",
+        "Czech Republic"
       ]
     },
     {
@@ -245,7 +246,8 @@
       "number": 31,
       "name": "Moldavsko",
       "aliases": [
-        "Moldova"
+        "Moldova",
+        "Republic of Moldova"
       ]
     },
     {
@@ -308,7 +310,8 @@
       "number": 40,
       "name": "Rusko",
       "aliases": [
-        "Russia"
+        "Russia",
+        "Russian Federation"
       ]
     },
     {
@@ -364,7 +367,8 @@
       "number": 48,
       "name": "Turecko",
       "aliases": [
-        "Turkey"
+        "Turkey",
+        "Türkiye"
       ]
     },
     {
@@ -378,7 +382,9 @@
       "number": 50,
       "name": "Spojené království",
       "aliases": [
-        "United Kingdom"
+        "United Kingdom",
+        "UK",
+        "Great Britain"
       ]
     },
     {
@@ -388,5 +394,6 @@
         "Vatican City"
       ]
     }
-  ]
+  ],
+  "title": "Státy"
 }
