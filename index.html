@@ -57,7 +57,7 @@ main.setup aside{width:min(1120px,100%);height:auto;margin:0 auto;padding:0;bord
 .exercise-card small{margin-top:auto;padding-top:12px;color:#286487;font-size:11px;font-weight:750}
 .landing-footer{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #dce4ea;padding-top:12px;margin-top:34px;color:#74818d;font-size:11px}
 @media(max-width:760px){
- main.setup{height:calc(100dvh - 56px)}
+ main.setup{height:calc(100dvh - 56px)}\n main.setup aside{position:relative;left:auto;right:auto;bottom:auto;height:auto;max-height:none;min-height:0;overflow:visible;box-shadow:none;border:0;border-radius:0}
  .landing{padding:14px 12px 24px}
  .hero-copy{border-radius:16px;padding:25px 21px}
  .hero-copy h2{font-size:31px}
@@ -227,7 +227,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   $('target').innerHTML='<div style="font-size:18px;font-weight:750;color:#173b57"></div>';
   $('target').firstElementChild.textContent=target||'Všechny položky jsou hotové!';
   $('answerArea').innerHTML='';
-  $('taskLabel').textContent=mode==='identify'?'Pojmenuj vybranou řeku':'Položka k nalezení';
+  $('taskLabel').textContent=mode==='identify'?'Pojmenuj vybranou položku':'Položka k nalezení';
   $('instructions').textContent=mode==='identify'?'Klikni na libovolnou položku na mapě. Potom napiš její název.':'Najdi na mapě položku uvedenou nahoře a klikni na ni.';
   $('show').hidden=mode==='identify';
   $('next').textContent=mode==='identify'?'Zrušit výběr':'Další náhodná';
@@ -657,7 +657,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  }
  $('adminClose').addEventListener('click',()=>{$('adminPanel').hidden=true;});
  $('next').addEventListener('click',()=>{if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
- $('modeSelect').addEventListener('change',e=>{mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na řeku a napiš její název.':'Najdi řeku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
+ $('modeSelect').addEventListener('change',e=>{mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na položku a napiš její název.':'Najdi položku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
  $('show').addEventListener('click',revealTarget);
  $('back').addEventListener('click',goBack);
  window.addEventListener('resize',()=>{if(map)requestAnimationFrame(()=>map.resize());});
@@ -666,7 +666,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   const file=$('exerciseSelect').value;if(!file){$('setupStatus').textContent='Nejdřív vyber cvičení.';return;}
   mode=$('modeSelect').value;
   try{
-   const response=await fetch('./exercises/'+encodeURIComponent(file),{cache:'no-store'});if(!response.ok)throw new Error('Nelze načíst cvičení (HTTP '+response.status+').');
+   const response=await fetch(exerciseUrl(file),{cache:'no-store'});if(!response.ok)throw new Error('Nelze načíst cvičení (HTTP '+response.status+').');
    exercise=await response.json();if(!Array.isArray(exercise.items)||!exercise.items.length)throw new Error('Cvičení neobsahuje žádné položky.');
    rivers=exercise.items.map(item=>[item.number??'',item.name]);
    $('setupPanel').hidden=true;$('exercisePanel').hidden=false;$('map').hidden=false;$('appMain').classList.remove('setup');
