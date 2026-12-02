@@ -27,8 +27,9 @@
     "idField": "OBJECTID",
     "params": {
       "where": "CONTINENT = 'Africa'",
-      "outFields": "OBJECTID,COUNTRY,CONTINENT"
-    }
+      "outFields": "OBJECTID,COUNTRY,CONTINENT,ISO3"
+    },
+    "codeField": "ISO3"
   },
   "items": [
     {
@@ -120,8 +121,14 @@
       "number": 13,
       "name": "Demokratická republika Kongo",
       "aliases": [
-        "Democratic Republic of the Congo"
-      ]
+        "Democratic Republic of the Congo",
+        "Dem. Rep. Congo",
+        "Democratic Republic of Congo",
+        "DR Congo",
+        "DRC",
+        "Congo, The Democratic Republic of the"
+      ],
+      "code": "COD"
     },
     {
       "number": 14,
