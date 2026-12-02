@@ -191,13 +191,13 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    const visit=value=>{if(!Array.isArray(value))return;if(typeof value[0]==='number'&&typeof value[1]==='number')coords.push(value);else value.forEach(visit);};
    visit(feature?.geometry?.coordinates);
    if(coords.length){
-    const lons=coords.map(point=>point[0]),lats=coords.map(point=>point[1]);
-    bounds=[[Math.min(...lons),Math.min(...lats)],[Math.max(...lons),Math.max(...lats)]];
+    const extent=coords.reduce((box,point)=>({west:Math.min(box.west,point[0]),east:Math.max(box.east,point[0]),south:Math.min(box.south,point[1]),north:Math.max(box.north,point[1])}),{west:Infinity,east:-Infinity,south:Infinity,north:-Infinity});
+    bounds=[[extent.west,extent.south],[extent.east,extent.north]];
    }
   }
   const padding=exercise?.zoomToTarget?48:(exercise?.map?.padding??35);
   map.resize();
-  requestAnimationFrame(()=>{if(map){map.resize();map.fitBounds(bounds,{padding,duration:650,maxZoom:exercise?.zoomToTarget?5.5:undefined});}});
+  requestAnimationFrame(()=>{if(map){map.resize();const options={padding,duration:650};if(exercise?.zoomToTarget)options.maxZoom=5.5;map.fitBounds(bounds,options);}});
  }
  function setTarget(name,addHistory=true){
   target=name;answered=false;
