@@ -113,7 +113,7 @@
       "route": "#/Svet/continents",
       "slug": "continents",
       "category": "Svet",
-      "description": "Kontinenty a samostatně Austrálie – procvičování na slepé mapě.",
+      "description": "Kontinenty – po každé otázce se mapa přiblíží na právě hledaný kontinent.",
       "region": "Svět",
       "itemCount": 8
     },
