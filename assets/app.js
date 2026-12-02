@@ -506,7 +506,7 @@
     }
    }
   }
-  const capitalHitRadius=Math.max(20,Math.min(34,map.getContainer().clientWidth*0.035));
+  const mobile=window.matchMedia('(max-width:760px)').matches;const capitalHitRadius=mobile?Math.max(28,Math.min(48,map.getContainer().clientWidth*0.07)):Math.max(20,Math.min(34,map.getContainer().clientWidth*0.035));
   return (bestApproxDistance<=capitalHitRadius?bestApprox:null)||bestPolygon||(bestDistance<=tolerance?bestLine:null);
  }
  $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
