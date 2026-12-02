@@ -76,7 +76,17 @@ def build():
     for category in catalog["categories"]:
         group = [x for x in items if x["category"] == category["id"]]
         if not group: continue
-        static_catalog.append(f'<section class="catalog-category"><h2 class="catalog-heading">{text(category["title"])} <small>{len(group)} cvičení</small></h2><div class="catalog-grid">{"".join(next(c for c in cards if f\'href="{text(x["url"])}"\' in c) for x in group)}</div></section>')
+        group_cards = []
+        for item in group:
+            group_cards.append(
+                f"<a class='exercise-card' href='{text(item['url'])}'>"
+                f"<strong>{text(item['title'])}</strong><span>{text(item['description'])}</span>"
+                f"<small>{text(item['itemCount'])} položek · Otevřít cvičení →</small></a>"
+            )
+        static_catalog.append(
+            f"<section class='catalog-category'><h2 class='catalog-heading'>{text(category['title'])} "
+            f"<small>{len(group)} cvičení</small></h2><div class='catalog-grid'>{''.join(group_cards)}</div></section>"
+        )
     template = re.sub(r'<div id="exerciseCatalog"[^>]*></div>', '<div id="exerciseCatalog" aria-live="polite">'+"".join(static_catalog)+'</div>', template)
     template = re.sub(r'<title>.*?</title>', '<title>Slepá mapa online – zeměpisná cvičení zdarma | Slepá mapa</title>', template, count=1, flags=re.S)
     template = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Procvičujte zeměpis na interaktivních slepých mapách. Státy, hlavní města, kontinenty, řeky, pohoří a další. Zdarma a bez registrace.">', template, count=1)
