@@ -43,13 +43,10 @@
   },
   "dataSources": [
     {
-      "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query",
+      "url": "/geodata/usa-states.geojson",
+      "format": "geojson",
       "nameField": "NAME",
       "idField": "STATE",
-      "params": {
-        "where": "STATE NOT IN ('11','60','66','69','72','78')",
-        "outFields": "STATE,NAME"
-      },
       "codeField": "STATE"
     }
   ],
