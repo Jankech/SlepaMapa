@@ -20,6 +20,20 @@
       "description": "28 pohoří, vodních ploch a nížin rozdělených do skupin.",
       "region": "Česká republika",
       "itemCount": 28
+    },
+    {
+      "title": "Svět – kontinenty",
+      "file": "world-continents.json",
+      "description": "7 kontinentů – procvičování na slepé mapě.",
+      "region": "Svět",
+      "itemCount": 7
+    },
+    {
+      "title": "Svět – oceány",
+      "file": "world-oceans.json",
+      "description": "5 oceánů – procvičování na slepé mapě.",
+      "region": "Svět",
+      "itemCount": 5
     }
   ]
 }
