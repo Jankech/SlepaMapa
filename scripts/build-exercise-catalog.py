@@ -110,6 +110,11 @@ def build():
         intro = f'<section class="seo-intro"><p>{text(item["seoDescription"])}</p>'
         if item.get("recommendedGrade"):
             intro += f'<p>Doporučeno: {text(item["recommendedGrade"])}</p>'
+        related = [x for x in items if x["category"] == item["category"] and x["file"] != item["file"]][:4]
+        if related:
+            intro += '<nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul>'
+            intro += "".join(f'<li><a href="{text(x["url"])}">{text(x["title"])}</a></li>' for x in related)
+            intro += '</ul></nav>'
         intro += '<p><a href="/">← Všechna cvičení</a></p></section>'
         page = page.replace('<main id="appMain"', intro+'\n<main id="appMain"',1)
         config = f'<script>window.SLEPAMAPA_EXERCISE_FILE={json.dumps(item["file"],ensure_ascii=False)};</script>\n'
