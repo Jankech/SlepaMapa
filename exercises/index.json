@@ -28,16 +28,6 @@
   ],
   "exercises": [
     {
-      "title": "Řeky a vodní plochy",
-      "file": "Cesko/rivers.json",
-      "route": "#/Cesko/rivers",
-      "slug": "rivers",
-      "category": "Cesko",
-      "description": "31 řek a 3 významné vodní plochy – procvičování na slepé mapě.",
-      "region": "Česká republika",
-      "itemCount": 34
-    },
-    {
       "title": "Kraje",
       "file": "Cesko/regions.json",
       "route": "#/Cesko/regions",
@@ -56,6 +46,16 @@
       "description": "28 přírodních oblastí rozdělených do tří skupin.",
       "region": "Česká republika",
       "itemCount": 28
+    },
+    {
+      "title": "Řeky a vodní plochy",
+      "file": "Cesko/rivers.json",
+      "route": "#/Cesko/rivers",
+      "slug": "rivers",
+      "category": "Cesko",
+      "description": "31 řek a 3 významné vodní plochy – procvičování na slepé mapě.",
+      "region": "Česká republika",
+      "itemCount": 34
     },
     {
       "title": "Hlavní města",
