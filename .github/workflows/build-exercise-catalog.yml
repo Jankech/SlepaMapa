@@ -39,6 +39,10 @@ jobs:
             git reset --hard origin/develop
             python scripts/build-exercise-catalog.py
             git add -A
+            # A second consecutive build must not modify any generated output.
+            python scripts/build-exercise-catalog.py
+            git diff --exit-code
+            git add -A
             if git diff --cached --quiet; then
               echo "Catalog is already up to date."
               exit 0
