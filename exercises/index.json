@@ -28,7 +28,7 @@
   ],
   "exercises": [
     {
-      "title": "Slepá mapa ČR – kraje",
+      "title": "Kraje",
       "file": "Cesko/regions.json",
       "route": "#/Cesko/regions",
       "slug": "regions",
@@ -38,7 +38,7 @@
       "itemCount": 14
     },
     {
-      "title": "Slepá mapa ČR – přírodní oblasti",
+      "title": "Přírodní oblasti",
       "file": "Cesko/natural-regions.json",
       "route": "#/Cesko/natural-regions",
       "slug": "natural-regions",
@@ -48,7 +48,7 @@
       "itemCount": 28
     },
     {
-      "title": "Slepá mapa ČR – řeky a vodní plochy",
+      "title": "Řeky a vodní plochy",
       "file": "Cesko/rivers.json",
       "route": "#/Cesko/rivers",
       "slug": "rivers",
