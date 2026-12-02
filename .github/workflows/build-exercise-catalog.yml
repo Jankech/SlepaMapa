@@ -28,7 +28,7 @@ jobs:
           python-version: "3.x"
       - name: Validate build scripts
         run: |
-          python -m py_compile scripts/build-exercise-catalog.py
+          python -c "import ast; ast.parse(open('scripts/build-exercise-catalog.py', encoding='utf-8').read())"
           node --check assets/app.js
       - name: Generate and commit catalog
         run: |
