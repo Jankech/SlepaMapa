@@ -176,7 +176,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
 (()=> {
  const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
- const $=id=>document.getElementById(id);let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find';let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
+ const $=id=>document.getElementById(id);let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
  const mapEl=$('map');let riverState={};
  function updateFooterClock(){const value=new Intl.DateTimeFormat('cs-CZ',{dateStyle:'short',timeStyle:'medium'}).format(new Date());['setupDateTime','footerDateTime'].forEach(id=>{const el=$(id);if(el)el.textContent=value;});}
  updateFooterClock();setInterval(updateFooterClock,30000);
@@ -184,8 +184,20 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  const stats=()=>{$('score').textContent=score;$('attempts').textContent=attempts;$('errors').textContent=errors};
  function showFullMap(){
   if(!map)return;
-  const bounds=exercise?.map?.bounds||exercise?.mapBounds||[[12.0,48.4],[18.9,51.2]];
-  map.fitBounds(bounds,{padding:exercise?.map?.padding??35,duration:650});
+  let bounds=exercise?.map?.bounds||exercise?.mapBounds||[[12.0,48.4],[18.9,51.2]];
+  if(exercise?.zoomToTarget&&target){
+   const feature=fc?.features.find(item=>item.properties?.name===target);
+   const coords=[];
+   const visit=value=>{if(!Array.isArray(value))return;if(typeof value[0]==='number'&&typeof value[1]==='number')coords.push(value);else value.forEach(visit);};
+   visit(feature?.geometry?.coordinates);
+   if(coords.length){
+    const lons=coords.map(point=>point[0]),lats=coords.map(point=>point[1]);
+    bounds=[[Math.min(...lons),Math.min(...lats)],[Math.max(...lons),Math.max(...lats)]];
+   }
+  }
+  const padding=exercise?.zoomToTarget?48:(exercise?.map?.padding??35);
+  map.resize();
+  requestAnimationFrame(()=>{if(map){map.resize();map.fitBounds(bounds,{padding,duration:650,maxZoom:exercise?.zoomToTarget?5.5:undefined});}});
  }
  function setTarget(name,addHistory=true){
   target=name;answered=false;
@@ -514,8 +526,10 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    }
   }
   stats();renderRiverList();updateResultLayers();
-  $('feedback').textContent=ok?'Správně! '+name+'.':'Nesprávně. Červeně je tvoje volba, žlutě hledaná položka. Klikni na „Další náhodná“ pro pokračování.';
+  $('feedback').textContent=ok?'Správně! '+name+'.':'Nesprávně. Červeně je tvoje volba, žlutě hledaná položka.';
+  clearTimeout(advanceTimer);advanceTimer=null;
   if(ok)randomTarget();
+  else advanceTimer=setTimeout(()=>{advanceTimer=null;randomTarget();},1300);
  }
  function revealTarget(){
   if(!target||answered)return;
@@ -585,8 +599,9 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   }else{
    errors++;stats();
    if(feature){tempFeatures=[{...feature,properties:{...feature.properties,color:'#d97706'}}];tempLabels=[];updateResultLayers();}
-   $('feedback').textContent='To není správně. Zkus název napsat znovu. Diakritika a velikost písmen se neřeší; drobný překlep se toleruje.';
+   $('feedback').textContent='Nesprávně. Za okamžik můžeš pokračovat další položkou.';
    input.select();
+   clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{advanceTimer=null;document.body.classList.remove('identify-keyboard');selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Vyber další položku na mapě.';},1300);
   }
  }
  // Pixel-based hit testing: generous tolerance, independent of thin rendered map strokes.
@@ -655,12 +670,12 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
   return bestPolygon|| (bestDistance<=tolerance?bestLine:null);
  }
  $('adminClose').addEventListener('click',()=>{$('adminPanel').hidden=true;});
- $('next').addEventListener('click',()=>{if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
- $('modeSelect').addEventListener('change',e=>{mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na položku a napiš její název.':'Najdi položku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
+ $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
+ $('modeSelect').addEventListener('change',e=>{clearTimeout(advanceTimer);advanceTimer=null;mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na položku a napiš její název.':'Najdi položku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
  $('show').addEventListener('click',revealTarget);
  $('back').addEventListener('click',goBack);
  window.addEventListener('resize',()=>{if(map)requestAnimationFrame(()=>map.resize());});
- $('reset').addEventListener('click',()=>{score=0;attempts=0;errors=0;riverState={};resultLabels=[];resultFeatures=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:[]});map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:[]});clearTemporary();stats();renderRiverList();randomTarget()});
+ $('reset').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;score=0;attempts=0;errors=0;riverState={};resultLabels=[];resultFeatures=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:[]});map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:[]});clearTemporary();stats();renderRiverList();randomTarget()});
  async function startExercise(){
   const file=$('exerciseSelect').value;if(!file){$('setupStatus').textContent='Nejdřív vyber cvičení.';return;}
   mode=$('modeSelect').value;
