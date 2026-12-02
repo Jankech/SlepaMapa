@@ -246,6 +246,14 @@
   if(!features.length)throw new Error('Datové zdroje nevrátily žádnou položku cvičení. Zkontroluj názvy v datech.');
   fc={type:'FeatureCollection',features};
   map.getSource('rivers').setData(fc);
+  const capitalMarkers=features.filter(f=>f.properties?.category==='capital'&&(f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon')).map(f=>{
+   const polygon=f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates[0];
+   const ring=polygon?.[0]||[];
+   if(!ring.length)return null;
+   const center=ring.reduce((sum,c)=>({lng:sum.lng+c[0]/ring.length,lat:sum.lat+c[1]/ring.length}),{lng:0,lat:0});
+   return {type:'Feature',properties:{name:f.properties.name},geometry:{type:'Point',coordinates:[center.lng,center.lat]}};
+  }).filter(Boolean);
+  map.getSource('capital-markers')?.setData({type:'FeatureCollection',features:capitalMarkers});
   const polygon=config.geometryType==='polygon';
   const line=config.geometryType!=='polygon';
   if(map.getLayer('rivers-outline')){
@@ -467,9 +475,8 @@
     for(const polygon of polygons){
      if(!polygon?.[0]?.length)continue;
      const outer=projectRing(polygon[0],point.x);
-     if(f.properties.approximate){
-      // At continent zoom, fallback capital polygons are visually tiny.
-      // Add a 28px screen-space hit radius for easier mouse and touch input.
+     if(f.properties.category==='capital'){
+      // Percentage of map width, clamped to remain usable on both phones and desktops.
       const center=outer.reduce((sum,p)=>({x:sum.x+p.x/outer.length,y:sum.y+p.y/outer.length}),{x:0,y:0});
       const distance=Math.hypot(point.x-center.x,point.y-center.y);
       if(distance<bestApproxDistance){bestApproxDistance=distance;bestApprox=f.properties.name;}
@@ -499,7 +506,8 @@
     }
    }
   }
-  return bestPolygon||(bestApproxDistance<=Math.max(tolerance,28)?bestApprox:null)||(bestDistance<=tolerance?bestLine:null);
+  const capitalHitRadius=Math.max(28,Math.min(56,map.getContainer().clientWidth*0.07));
+  return (bestApproxDistance<=capitalHitRadius?bestApprox:null)||bestPolygon||(bestDistance<=tolerance?bestLine:null);
  }
  $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
  $('modeSelect').addEventListener('change',e=>{clearTimeout(advanceTimer);advanceTimer=null;mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na položku a napiš její název.':'Najdi položku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
@@ -530,6 +538,8 @@
     map.on('load',async()=>{
      try{
       map.addSource('rivers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+      map.addSource('capital-markers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+      map.addLayer({id:'capital-markers-layer',type:'circle',source:'capital-markers',paint:{'circle-radius':['interpolate',['linear'],['zoom'],2,4.5,5,5.5,8,6.5],'circle-color':'#c93632','circle-stroke-color':'#ffffff','circle-stroke-width':2,'circle-opacity':1}});
       map.addLayer({id:'rivers-fill',type:'fill',source:'rivers',layout:{visibility:'none'},paint:{'fill-color':'#8bd3ee','fill-opacity':0.32}});
       map.addLayer({id:'rivers-outline',type:'line',source:'rivers',filter:['==',['get','item_type'],'region'],layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','category'],'mountains','#527b45','water','#2477a8','lowlands','#9b7416','#536779'],'line-width':['interpolate',['linear'],['zoom'],5,0.8,7,1.3,10,2],'line-opacity':0.98}});
       map.addLayer({id:'rivers-corridor',type:'line',source:'rivers',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],5,0.8,8,1.1,12,1.5],'line-opacity':0.9}});
