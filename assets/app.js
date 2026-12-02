@@ -200,22 +200,30 @@
    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
    let dataPages=[];
    try{
-    // ArcGIS may cap a single GeoJSON response. Page deterministically so
-    // southern ocean features are not silently omitted after the transfer limit.
-    const pageSize=1000;let offset=0;let previousFirstId=null;
-    while(true){
-     const params=new URLSearchParams({...query.params,f:'geojson',outSR:'4326',returnGeometry:'true',resultRecordCount:String(pageSize),resultOffset:String(offset)});
-     if(query.idField)params.set('orderByFields',query.idField+' ASC');
-     const response=await fetch(query.url+'?'+params.toString(),{signal:controller.signal,mode:'cors'});
+    if(query.format==='geojson'){
+     const response=await fetch(query.url,{signal:controller.signal,cache:'force-cache'});
      if(!response.ok)throw new Error('HTTP '+response.status+' – '+query.url);
-     const page=await response.json();
-     if(page.error)throw new Error(page.error.message||'Chyba datové služby.');
-     const pageFeatures=page.features||[];
-     if(!pageFeatures.length)break;
-     const firstId=pageFeatures[0].properties?.[query.idField]??pageFeatures[0].id??null;
-     if(offset>0&&firstId!==null&&firstId===previousFirstId)throw new Error('Datový server ignoruje stránkování výsledků.');
-     previousFirstId=firstId;dataPages.push(...pageFeatures);offset+=pageFeatures.length;
-     if(pageFeatures.length<pageSize&&!page.exceededTransferLimit)break;
+     const data=await response.json();
+     if(data.error)throw new Error(data.error.message||'Chyba lokálních geografických dat.');
+     dataPages=data.features||[];
+    }else{
+     // ArcGIS may cap a single GeoJSON response. Page deterministically so
+     // southern ocean features are not silently omitted after the transfer limit.
+     const pageSize=1000;let offset=0;let previousFirstId=null;
+     while(true){
+      const params=new URLSearchParams({...query.params,f:'geojson',outSR:'4326',returnGeometry:'true',resultRecordCount:String(pageSize),resultOffset:String(offset)});
+      if(query.idField)params.set('orderByFields',query.idField+' ASC');
+      const response=await fetch(query.url+'?'+params.toString(),{signal:controller.signal,mode:'cors'});
+      if(!response.ok)throw new Error('HTTP '+response.status+' – '+query.url);
+      const page=await response.json();
+      if(page.error)throw new Error(page.error.message||'Chyba datové služby.');
+      const pageFeatures=page.features||[];
+      if(!pageFeatures.length)break;
+      const firstId=pageFeatures[0].properties?.[query.idField]??pageFeatures[0].id??null;
+      if(offset>0&&firstId!==null&&firstId===previousFirstId)throw new Error('Datový server ignoruje stránkování výsledků.');
+      previousFirstId=firstId;dataPages.push(...pageFeatures);offset+=pageFeatures.length;
+      if(pageFeatures.length<pageSize&&!page.exceededTransferLimit)break;
+     }
     }
    }catch(error){
     console.warn('Datový zdroj není dostupný, použiji dostupné náhradní geometrie:',query.url,error);
