@@ -4,13 +4,18 @@ Analytické relace neobsahují jméno ani surovou IP adresu. Worker vytvoří m�
 
 ## Nasazení
 1. V Cloudflare vytvoř Worker a KV namespace.
-2. V worker/wrangler.toml nastav skutečné KV namespace ID a přesnou URL veřejného webu v ALLOWED_ORIGIN.
+2. V worker/wrangler.toml nastav skutečné KV namespace ID a přesnou URL veřejného webu v ALLOWED_ORIGINS (povolené domény oddělené čárkou).
 3. Nastav tajný klíč příkazem: npx wrangler secret put IP_HASH_SECRET. Použij dlouhý náhodný klíč, neukládej ho do repozitáře.
 4. Z adresáře worker nasaď: npx wrangler deploy.
 5. Do analytics-config.js vlož URL Workeru do SLEPAMAPA_ANALYTICS_URL.
-6. Otestuj na preview větvi usage-analytics. Produkční main se nemění.
+6. Worker se nasazuje workflowem z větve `main`; změny na `develop` je nutné nejprve ověřit na preview a poté nasadit samostatně.
 
-## Zpětná vazba a hlášení problémů\n- Tlačítko Zpětná vazba v patičce ukládá zprávu do Cloudflare KV pod klíčem `feedback:`.\n- Tlačítko Nahlásit problém na mapě ukládá zprávu, cvičení a souřadnice/stupeň přiblížení mapy pod klíčem `issue:`.\n- Hlášení se uchovávají 180 dní; nevyžadují jméno ani e-mail. IP se neukládá surově, pouze měsíčně rotovaný HMAC otisk.\n\n## Žebříček TOP 10
+## Zpětná vazba a hlášení problémů
+- Tlačítko Zpětná vazba v patičce ukládá zprávu do Cloudflare KV pod klíčem `feedback:`.
+- Tlačítko Nahlásit problém na mapě ukládá zprávu, cvičení a souřadnice/stupeň přiblížení mapy pod klíčem `issue:`.
+- Hlášení se uchovávají 180 dní; nevyžadují jméno ani e-mail. IP se neukládá surově, pouze měsíčně rotovaný HMAC otisk.
+
+## Žebříček TOP 10
 - Po dokončení cvičení se načte TOP 10 pro konkrétní cvičení a režim (Najdi položku / Klikni a pojmenuj).
 - Pokud výsledek splňuje hranici TOP 10, aplikace požádá o přezdívku (max. 16 znaků).
 - Pořadí: nejméně chyb, při shodě nejkratší čas. Čas se zastaví v okamžiku dokončení, nezapočítává zadávání přezdívky.
