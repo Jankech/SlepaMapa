@@ -4,7 +4,7 @@
   "subtitle": "Najdi a pojmenuj státy Asie.",
   "description": "Státy Asie – procvičování na slepé mapě.",
   "region": "Asie",
-  "itemCount": 45,
+  "itemCount": 48,
   "geometryType": "polygon",
   "mapBounds": [
     [
@@ -393,6 +393,30 @@
         "Yemen"
       ],
       "code": "YEM"
+    },
+    {
+      "number": 46,
+      "name": "Arménie",
+      "aliases": [
+        "Armenia"
+      ],
+      "code": "ARM"
+    },
+    {
+      "number": 47,
+      "name": "Ázerbájdžán",
+      "aliases": [
+        "Azerbaijan"
+      ],
+      "code": "AZE"
+    },
+    {
+      "number": 48,
+      "name": "Gruzie",
+      "aliases": [
+        "Georgia"
+      ],
+      "code": "GEO"
     }
   ],
   "title": "Státy",
