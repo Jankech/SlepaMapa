@@ -78,6 +78,16 @@
       "itemCount": 51
     },
     {
+      "title": "Hlavní města",
+      "file": "Afrika/hlavni-mesta.json",
+      "route": "#/Afrika/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Afrika",
+      "description": "Hlavní města Afrika – 54 měst.",
+      "region": "Afrika",
+      "itemCount": 54
+    },
+    {
       "title": "Státy",
       "file": "Afrika/zeme.json",
       "route": "#/Afrika/zeme",
@@ -88,6 +98,16 @@
       "itemCount": 54
     },
     {
+      "title": "Hlavní města",
+      "file": "Asie/hlavni-mesta.json",
+      "route": "#/Asie/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Asie",
+      "description": "Hlavní města Asie – 45 měst.",
+      "region": "Asie",
+      "itemCount": 45
+    },
+    {
       "title": "Státy",
       "file": "Asie/zeme.json",
       "route": "#/Asie/zeme",
@@ -96,6 +116,16 @@
       "description": "Státy Asie – procvičování na slepé mapě.",
       "region": "Asie",
       "itemCount": 45
+    },
+    {
+      "title": "Hlavní města",
+      "file": "Amerika/hlavni-mesta.json",
+      "route": "#/Amerika/hlavni-mesta",
+      "slug": "hlavni-mesta",
+      "category": "Amerika",
+      "description": "Hlavní města Amerika – 35 měst.",
+      "region": "Amerika",
+      "itemCount": 35
     },
     {
       "title": "Státy",
@@ -113,7 +143,7 @@
       "route": "#/Svet/continents",
       "slug": "continents",
       "category": "Svet",
-      "description": "Kontinenty – po každé otázce se mapa přiblíží na právě hledaný kontinent.",
+      "description": "Kontinenty – procvičování na přehledové mapě celého světa.",
       "region": "Svět",
       "itemCount": 8
     },
