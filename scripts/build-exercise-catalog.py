@@ -49,7 +49,7 @@ def build():
         items.append({
             "title": title, "appTitle": app_title, "file": rel,
             "slug": slug, "category": category, "categorySlug": category_slug,
-            "route": "#/" + category + "/" + path.stem, "url": url_path,
+            "route": url_path, "url": url_path,
             "canonical": BASE + url_path, "description": config.get("description", description),
             "seoTitle": seo_title, "seoH1": seo_h1, "seoDescription": description,
             "recommendedGrade": config.get("recommendedGrade"),
