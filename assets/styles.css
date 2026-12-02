@@ -159,3 +159,4 @@ main.setup{height:calc(100dvh - 62px);overflow-y:auto}
  .exercise-selector .catalog-category{margin:10px 0}.exercise-selector .catalog-heading{font-size:14px}
  .seo-details{margin-top:10px}
 }
+button.primary-link{border:0;cursor:pointer;font:inherit}main:not(.setup){height:calc(100dvh - 72px)}@media(max-width:760px){main:not(.setup){height:calc(100dvh - 74px)}}
