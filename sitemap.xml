@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://slepa-mapa.cz/</loc></url>
-  <url><loc>https://slepa-mapa.cz/cesko/regions/</loc></url>
+  <url><loc>https://slepa-mapa.cz/cesko/kraje/</loc></url>
   <url><loc>https://slepa-mapa.cz/cesko/natural-regions/</loc></url>
   <url><loc>https://slepa-mapa.cz/cesko/rivers/</loc></url>
   <url><loc>https://slepa-mapa.cz/evropa/hlavni-mesta/</loc></url>
@@ -12,6 +12,6 @@
   <url><loc>https://slepa-mapa.cz/asie/zeme/</loc></url>
   <url><loc>https://slepa-mapa.cz/amerika/hlavni-mesta/</loc></url>
   <url><loc>https://slepa-mapa.cz/amerika/zeme/</loc></url>
-  <url><loc>https://slepa-mapa.cz/svet/continents/</loc></url>
-  <url><loc>https://slepa-mapa.cz/svet/oceans/</loc></url>
+  <url><loc>https://slepa-mapa.cz/svet/kontinenty/</loc></url>
+  <url><loc>https://slepa-mapa.cz/svet/oceany/</loc></url>
 </urlset>
