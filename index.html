@@ -686,6 +686,12 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  async function startExercise(){
   const file=$('exerciseSelect').value;if(!file){$('setupStatus').textContent='Nejdřív vyber cvičení.';return;}
   mode=$('modeSelect').value;
+  // Reset immediately so the previous exercise is never shown while the next one loads.
+  clearTimeout(advanceTimer);advanceTimer=null;clearTimeout(listPreviewTimer);listPreviewTimer=null;activePreview=null;
+  rivers=[];exercise=null;fc=null;score=0;attempts=0;errors=0;target=null;answered=false;selectedOnMap=null;riverState={};resultFeatures=[];resultLabels=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;hintLevel=0;
+  stats();$('riverList').innerHTML='';$('completedCount').textContent='0/0';$('riverListPanel').open=false;
+  $('fullPreview').textContent='Plný náhled – zobrazit všechny položky';$('target').textContent='Načítám nové cvičení…';$('answerArea').innerHTML='';$('feedback').textContent='Připravuji novou mapu…';
+  if(map){map.getSource('rivers')?.setData({type:'FeatureCollection',features:[]});map.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:[]});map.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:[]});map.getSource('river-temp-line')?.setData({type:'FeatureCollection',features:[]});map.getSource('river-temp-label')?.setData({type:'FeatureCollection',features:[]});map.jumpTo({center:{lng:0,lat:15},zoom:1.3});}
   try{
    const response=await fetch(exerciseUrl(file),{cache:'no-store'});if(!response.ok)throw new Error('Nelze načíst cvičení (HTTP '+response.status+').');
    exercise=await response.json();if(!Array.isArray(exercise.items)||!exercise.items.length)throw new Error('Cvičení neobsahuje žádné položky.');
@@ -695,9 +701,8 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    if(map){map.remove();map=null;}
    if(!map){
     const baseStyle=exercise.baseMap?.style||'LIGHT';
-    const view=exercise.map||{};
-    const center=view.center||[15.5,49.8];
-    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:center[0],lat:center[1]},zoom:view.zoom??6.6,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');
+    // Start at world scale; initializeExerciseLayer zooms to the exercise area after loading.
+    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:0,lat:15},zoom:1.3,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');
     map.on('load',async()=>{
      try{
       map.addSource('rivers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
