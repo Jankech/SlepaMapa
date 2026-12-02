@@ -7,10 +7,10 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (!allowed.includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     const url = new URL(request.url);
-    if (["/feedback", "/issue"].includes(url.pathname) && request.method === "POST") {
+    if (["/feedback", "/issue", "/request"].includes(url.pathname) && request.method === "POST") {
       let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
       const message = typeof b?.message === "string" ? b.message.trim() : "";
-      const kind = url.pathname === "/issue" ? "issue" : "feedback";
+      const kind = url.pathname === "/issue" ? "issue" : url.pathname === "/request" ? "request" : "feedback";
       if (!message || message.length > 2000) return json({ error: "Message must contain 1–2000 characters" }, 400, headers);
       const id = crypto.randomUUID();
       const ip = request.headers.get("CF-Connecting-IP") || "";
