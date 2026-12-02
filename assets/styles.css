@@ -190,6 +190,8 @@ main.setup{height:calc(100dvh - 56px)}
 @media(max-width:760px){
  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
  body{min-height:100dvh;overflow-y:auto}
+ body:has(main.setup) #setupPanel:not([hidden]){display:block!important}
+ #setupPanel[hidden],#exercisePanel[hidden],#map[hidden],[hidden]{display:none!important}
  .home-header{position:relative;height:58px;min-height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
  .home-header h1{margin:0;font-size:21px}
  .home-header .home-menu-button,
@@ -197,7 +199,7 @@ main.setup{height:calc(100dvh - 56px)}
  #homeMenuButton span{width:22px;height:2px;background:#fff;border-radius:2px;display:block}
  main.setup{display:block!important;position:static!important;width:100%;height:auto!important;min-height:calc(100dvh - 58px);max-height:none;overflow:visible!important;margin:0;padding:0}
  main.setup aside{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 16px 22px!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
- #setupPanel,.landing{display:block!important;width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:14px 0 20px!important}
+ #setupPanel:not([hidden]),.landing{display:block!important;width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:14px 0 20px!important}
  .landing-controls{display:block!important;margin:0 0 14px!important;padding:0!important}
  .landing-controls>div:first-child{width:100%!important}
  .landing-controls .label{margin:0 0 6px!important}
