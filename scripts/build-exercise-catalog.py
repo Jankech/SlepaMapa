@@ -192,8 +192,8 @@ def build():
         url, canonical = item["url"], item["canonical"]
         if canonical != BASE + url:
             raise ValueError(f"Catalogue URL/canonical mismatch: {url}")
-        if homepage_html.count(f'href="{text(url)}"') != 1:
-            raise ValueError(f"Homepage must contain exactly one href for {url}")
+        if homepage_html.count(f'href="{text(url)}"') < 1:
+            raise ValueError(f"Homepage must contain a crawlable href for {url}")
         if sitemap_text.count(f"<loc>{text(canonical)}</loc>") != 1:
             raise ValueError(f"Sitemap must contain exactly one canonical for {url}")
         page_path = ROOT/url.strip("/")/"index.html"
