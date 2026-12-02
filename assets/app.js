@@ -1,5 +1,5 @@
 (()=> {
- const APP_VERSION='v2.1.0';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
+ const APP_VERSION='v2.1.1';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
  const $=id=>document.getElementById(id);$('openExerciseSelector')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'center'});}});let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
  const mapEl=$('map');let mapStatus=null;let riverState={};
@@ -234,7 +234,7 @@
     const rawName=feature.properties?.[query.nameField];if(!feature.geometry||!rawName)continue;
     const sourceNames=[rawName,feature.properties?.NAZEV_ASCII].filter(Boolean);
     const rawCode=query.codeField?String(feature.properties?.[query.codeField]??'').trim():'';
-    const item=config.items.find(entry=>(entry.code&&rawCode&&String(entry.code).trim()===rawCode)||([entry.name,...(entry.aliases||[])].some(alias=>sourceNames.some(sourceName=>normalized(alias)===normalized(sourceName)))&&featureMatchesBounds(feature,entry.matchBounds)));
+    const item=config.items.find(entry=>(entry.code&&rawCode&&String(entry.code).trim()===rawCode)||([entry.name,...(entry.aliases||[])].some(alias=>sourceNames.some(sourceName=>normalizedName(alias)===normalizedName(sourceName)))&&featureMatchesBounds(feature,entry.matchBounds)));
     if(item)features.push({type:'Feature',properties:{name:item.name,category:item.category||null,previewColor:config.previewColors?.[item.category]||null,item_id:feature.properties[query.idField]??feature.properties.OBJECTID,item_type:config.geometryType==='polygon'?'region':(sourceIndex===0?'river':'waterbody')},geometry:feature.geometry});
    }
   }
@@ -258,11 +258,11 @@
   const line=config.geometryType!=='polygon';
   if(map.getLayer('rivers-outline')){
    map.setLayoutProperty('rivers-outline','visibility',polygon?'visible':'none');
-   map.setFilter('rivers-outline',['==',['get','item_type'],'region']);
+   map.setFilter('rivers-outline',['all',['==',['get','item_type'],'region'],['!=',['get','category'],'capital']]);
   }
   if(map.getLayer('rivers-fill')){
    map.setLayoutProperty('rivers-fill','visibility',polygon?'visible':'none');
-   map.setFilter('rivers-fill',['==',['get','item_type'],'region']);
+   map.setFilter('rivers-fill',['all',['==',['get','item_type'],'region'],['!=',['get','category'],'capital']]);
    map.setPaintProperty('rivers-fill','fill-color',config.baseColors?['match',['get','category'],'mountains',config.baseColors.mountains||'#c8dfbd','water',config.baseColors.water||'#f1c0c0','lowlands',config.baseColors.lowlands||'#e3edb5','#8bd3ee']:'#8bd3ee');
    map.setPaintProperty('rivers-fill','fill-opacity',polygon?0.55:0);
   }
@@ -506,7 +506,7 @@
     }
    }
   }
-  const capitalHitRadius=Math.max(28,Math.min(56,map.getContainer().clientWidth*0.07));
+  const capitalHitRadius=Math.max(20,Math.min(34,map.getContainer().clientWidth*0.035));
   return (bestApproxDistance<=capitalHitRadius?bestApprox:null)||bestPolygon||(bestDistance<=tolerance?bestLine:null);
  }
  $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
@@ -539,7 +539,7 @@
      try{
       map.addSource('rivers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
       map.addSource('capital-markers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-      map.addLayer({id:'capital-markers-layer',type:'circle',source:'capital-markers',paint:{'circle-radius':['interpolate',['linear'],['zoom'],2,4.5,5,5.5,8,6.5],'circle-color':'#c93632','circle-stroke-color':'#ffffff','circle-stroke-width':2,'circle-opacity':1}});
+      map.addLayer({id:'capital-markers-layer',type:'circle',source:'capital-markers',paint:{'circle-radius':['interpolate',['linear'],['zoom'],2,3,5,3.5,8,4.2],'circle-color':'#c93632','circle-stroke-color':'#ffffff','circle-stroke-width':1.25,'circle-opacity':1}});
       map.addLayer({id:'rivers-fill',type:'fill',source:'rivers',layout:{visibility:'none'},paint:{'fill-color':'#8bd3ee','fill-opacity':0.32}});
       map.addLayer({id:'rivers-outline',type:'line',source:'rivers',filter:['==',['get','item_type'],'region'],layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','category'],'mountains','#527b45','water','#2477a8','lowlands','#9b7416','#536779'],'line-width':['interpolate',['linear'],['zoom'],5,0.8,7,1.3,10,2],'line-opacity':0.98}});
       map.addLayer({id:'rivers-corridor',type:'line',source:'rivers',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],5,0.8,8,1.1,12,1.5],'line-opacity':0.9}});
