@@ -12,6 +12,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 h1{font-size:25px;margin:0;color:#173b57}header p{margin:4px 0 0;color:#647282;font-size:13px}
 a,.button{display:inline-block;border:0;border-radius:9px;padding:10px 14px;background:#174d70;color:white;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
 #status{padding:12px 14px;background:#fff;border:1px solid #dce5ec;border-radius:10px;color:#526170;margin-bottom:16px}
+.exercise-category{border-top:1px solid #e8edf1;padding:12px 0}.exercise-category:first-child{border-top:0;padding-top:0}.exercise-category h3{margin:0 0 8px;color:#173b57;font-size:15px}.exercise-admin-item{padding:9px 0;border-top:1px solid #eef1f4}.exercise-admin-item:first-child{border-top:0}.exercise-admin-item strong{display:block;color:#173b57}.exercise-admin-item p{margin:3px 0;color:#647282;font-size:12px}.exercise-admin-item details{margin-top:5px;font-size:12px;color:#526170}.exercise-admin-item ol{margin:6px 0;padding-left:22px;columns:2}.exercise-admin-item li{padding:2px 0;break-inside:avoid}@media(max-width:600px){.exercise-admin-item ol{columns:1}}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .card{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;min-width:0}
 .card span{display:block;color:#647282;font-size:12px}.card strong{display:block;color:#173b57;font-size:28px;margin-top:5px;font-variant-numeric:tabular-nums}
@@ -47,6 +48,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 </header>
 <div class="muted" style="margin:-12px 0 16px">Slepá mapa · verze 1.3.6</div>
 <div id="status" role="status">Načítám statistiky…</div>
+<section>
+ <h2>Přehled cvičení</h2>
+ <p class="muted" style="margin:-4px 0 12px">Interní přehled všech cvičení, jejich popisů a položek v datových souborech.</p>
+ <div id="exerciseOverview" class="muted">Načítám přehled cvičení…</div>
+</section>
 <div class="cards">
  <div class="card"><span>Celkem relací</span><strong id="sessions">—</strong></div>
  <div class="card"><span>Dokončená cvičení</span><strong id="completed">—</strong></div>
@@ -91,6 +97,42 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
+ async function loadExerciseOverview(){
+  const host=$("exerciseOverview");
+  try{
+   const response=await fetch("./exercises/index.json",{cache:"no-store"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const catalog=await response.json();host.replaceChildren();
+   for(const category of catalog.categories||[]){
+    const items=(catalog.exercises||[]).filter(item=>item.category===category.id);
+    if(!items.length)continue;
+    const group=document.createElement("div");group.className="exercise-category";
+    const heading=document.createElement("h3");heading.textContent=category.title+" · "+items.length+" cvičení";group.appendChild(heading);
+    for(const item of items){
+     const row=document.createElement("div");row.className="exercise-admin-item";
+     const title=document.createElement("strong");title.textContent=item.title;row.appendChild(title);
+     const desc=document.createElement("p");desc.textContent=item.description||"Bez popisu";row.appendChild(desc);
+     const meta=document.createElement("p");meta.textContent=(item.region||category.title)+(item.itemCount?" · "+item.itemCount+" položek":"");row.appendChild(meta);
+     const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Zobrazit položky";details.appendChild(summary);
+     details.addEventListener("toggle",async()=>{
+      if(!details.open||details.dataset.loaded)return;
+      details.dataset.loaded="loading";const list=document.createElement("ol");
+      try{
+       const dataResponse=await fetch("./exercises/"+item.file,{cache:"no-store"});
+       if(!dataResponse.ok)throw new Error("HTTP "+dataResponse.status);
+       const config=await dataResponse.json();
+       (config.items||[]).forEach((entry,index)=>{const li=document.createElement("li");li.textContent=(entry.number??index+1)+". "+entry.name;list.appendChild(li);});
+       if(!list.children.length){const li=document.createElement("li");li.textContent="Žádné položky";list.appendChild(li);}
+      }catch(error){const li=document.createElement("li");li.textContent="Položky se nepodařilo načíst: "+error.message;list.appendChild(li);}
+      details.appendChild(list);details.dataset.loaded="true";
+     });
+     row.appendChild(details);group.appendChild(row);
+    }
+    host.appendChild(group);
+   }
+   if(!host.children.length)host.textContent="V katalogu nejsou žádná cvičení.";
+  }catch(error){host.textContent="Přehled cvičení se nepodařilo načíst: "+error.message;}
+ }
  const endpoint=(window.SLEPAMAPA_ANALYTICS_URL||"").replace(/\/$/,"");
  const number=n=>new Intl.NumberFormat("cs-CZ").format(Number(n)||0);
  const percent=(a,b)=>b?Math.round(a/b*100)+" %":"—";
