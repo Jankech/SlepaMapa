@@ -59,13 +59,13 @@
       "route": "/cesko/krajska-mesta/",
       "url": "/cesko/krajska-mesta/",
       "canonical": "https://slepa-mapa.cz/cesko/krajska-mesta/",
-      "description": "Procvičte si všech 14 krajských měst České republiky na interaktivní slepé mapě. Procvičování polohy měst, zdarma a bez registrace.",
+      "description": "Procvičte si krajská města všech 14 krajů České republiky na interaktivní slepé mapě. Praha je sídlem hlavního města i Středočeského kraje, proto jde o 13 různých měst.",
       "seoTitle": "Krajská města České republiky – slepá mapa online | Slepá mapa",
       "seoH1": "Krajská města České republiky – slepá mapa",
-      "seoDescription": "Procvičte si všech 14 krajských měst České republiky na interaktivní slepé mapě. Procvičování polohy měst, zdarma a bez registrace.",
+      "seoDescription": "Procvičte si krajská města všech 14 krajů České republiky na interaktivní slepé mapě. Praha je sídlem hlavního města i Středočeského kraje, proto jde o 13 různých měst.",
       "recommendedGrade": null,
       "region": "Česká republika",
-      "itemCount": 14
+      "itemCount": 13
     },
     {
       "title": "Okresy",
