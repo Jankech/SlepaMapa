@@ -9,7 +9,6 @@ on:
       - "index.html"
       - "assets/**"
       - ".github/workflows/build-exercise-catalog.yml"
-      - ".github/workflows/build-exercise-catalog.yml"
   workflow_dispatch:
 permissions:
   contents: write
@@ -34,7 +33,6 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin develop
             git reset --hard origin/develop
-            python -m json.tool exercises/index.json >/dev/null 2>&1 || true
             python scripts/build-exercise-catalog.py
             git add -A
             if git diff --cached --quiet; then
