@@ -28,22 +28,12 @@
   ],
   "exercises": [
     {
-      "title": "Slepá mapa ČR – řeky a vodní plochy",
-      "file": "Cesko/rivers.json",
-      "route": "#/Cesko/rivers",
-      "slug": "rivers",
-      "category": "Cesko",
-      "description": "31 řek a 3 vodní plochy – procvičování na slepé mapě.",
-      "region": "Česká republika",
-      "itemCount": 34
-    },
-    {
       "title": "Slepá mapa ČR – kraje",
       "file": "Cesko/regions.json",
       "route": "#/Cesko/regions",
       "slug": "regions",
       "category": "Cesko",
-      "description": "14 krajů České republiky – procvičování na slepé mapě.",
+      "description": "14 krajů České republiky – pojmenování na slepé mapě.",
       "region": "Česká republika",
       "itemCount": 14
     },
@@ -53,9 +43,19 @@
       "route": "#/Cesko/natural-regions",
       "slug": "natural-regions",
       "category": "Cesko",
-      "description": "28 pohoří, vodních ploch a nížin rozdělených do skupin.",
+      "description": "28 přírodních oblastí rozdělených do tří skupin.",
       "region": "Česká republika",
       "itemCount": 28
+    },
+    {
+      "title": "Slepá mapa ČR – řeky a vodní plochy",
+      "file": "Cesko/rivers.json",
+      "route": "#/Cesko/rivers",
+      "slug": "rivers",
+      "category": "Cesko",
+      "description": "31 řek a 3 významné vodní plochy – procvičování na slepé mapě.",
+      "region": "Česká republika",
+      "itemCount": 34
     },
     {
       "title": "Slepá mapa Evropy – hlavní města",
@@ -63,9 +63,9 @@
       "route": "#/Evropa/hlavni-mesta",
       "slug": "hlavni-mesta",
       "category": "Evropa",
-      "description": "Hlavní města Evropy – procvičování na slepé mapě.",
+      "description": "Hlavní města Evropy – 42 měst.",
       "region": "Evropa",
-      "itemCount": 42
+      "itemCount": 43
     },
     {
       "title": "Slepá mapa – státy: Evropa",
@@ -73,7 +73,7 @@
       "route": "#/Evropa/zeme",
       "slug": "zeme",
       "category": "Evropa",
-      "description": "Státy Evropy – procvičování na slepé mapě.",
+      "description": "Státy Evropa – procvičování na slepé mapě.",
       "region": "Evropa",
       "itemCount": 51
     },
@@ -83,7 +83,7 @@
       "route": "#/Afrika/zeme",
       "slug": "zeme",
       "category": "Afrika",
-      "description": "Státy Afriky – procvičování na slepé mapě.",
+      "description": "Státy Afrika – procvičování na slepé mapě.",
       "region": "Afrika",
       "itemCount": 54
     },
@@ -103,7 +103,7 @@
       "route": "#/Amerika/zeme",
       "slug": "zeme",
       "category": "Amerika",
-      "description": "Státy Severní a Jižní Ameriky – procvičování na slepé mapě.",
+      "description": "Státy Amerika – procvičování na slepé mapě.",
       "region": "Amerika",
       "itemCount": 35
     },
