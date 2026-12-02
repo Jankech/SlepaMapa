@@ -30,7 +30,7 @@
     "style": "GREY"
   },
   "dataSource": {
-    "url": "https://services2.arcgis.com/36mREuAlEs4piz7A/ArcGIS/rest/services/World_Continents/FeatureServer/0/query",
+    "url": "https://services1.arcgis.com/7uJv7I3kgh2y7Pe0/ArcGIS/rest/services/Map_ARG_WFL1/FeatureServer/1/query",
     "nameField": "CONTINENT",
     "idField": "OBJECTID",
     "params": {
@@ -85,7 +85,8 @@
       "category": "continent",
       "aliases": [
         "Oceania",
-        "Australia"
+        "Australia",
+        "Australia and Oceania"
       ]
     },
     {
@@ -96,5 +97,23 @@
         "Antarctica"
       ]
     }
-  ]
+  ],
+  "map": {
+    "center": [
+      0,
+      20
+    ],
+    "zoom": 1.35,
+    "bounds": [
+      [
+        -180,
+        -85
+      ],
+      [
+        180,
+        85
+      ]
+    ],
+    "padding": 24
+  }
 }
