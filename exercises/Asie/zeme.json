@@ -22,14 +22,14 @@
     "style": "GREY"
   },
   "dataSource": {
-    "url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/World_Countries/FeatureServer/0/query",
+    "url": "https://services7.arcgis.com/5pKbptIoe9eadvgQ/ArcGIS/rest/services/World_Countries/FeatureServer/0/query",
     "nameField": "COUNTRY",
-    "idField": "OBJECTID",
+    "idField": "FID",
     "params": {
       "where": "CONTINENT = 'Asia'",
-      "outFields": "OBJECTID,COUNTRY,CONTINENT,ISO3"
+      "outFields": "FID,COUNTRY,CONTINENT,ISO_CC"
     },
-    "codeField": "ISO3"
+    "codeField": "ISO_CC"
   },
   "items": [
     {
