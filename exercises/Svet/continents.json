@@ -2,7 +2,7 @@
   "id": "world-continents",
   "appTitle": "Slepá mapa světa – kontinenty",
   "subtitle": "Najdi a pojmenuj kontinenty a Austrálii na mapě světa.",
-  "description": "Kontinenty – po každé otázce se mapa přiblíží na právě hledaný kontinent.",
+  "description": "Kontinenty – procvičování na přehledové mapě celého světa.",
   "region": "Svět",
   "itemCount": 8,
   "geometryType": "polygon",
@@ -134,5 +134,4 @@
     }
   ],
   "title": "Kontinenty",
-  "zoomToTarget": true
 }
