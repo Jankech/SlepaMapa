@@ -321,7 +321,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
     const title=document.createElement('strong');title.textContent=item.title;card.appendChild(title);
     const desc=document.createElement('span');desc.textContent=item.description||'Procvičování na slepé mapě.';card.appendChild(desc);
     const meta=document.createElement('small');meta.textContent=(item.itemCount||'')+' položek · Otevřít cvičení →';card.appendChild(meta);
-    card.addEventListener('click',()=>{select.value=item.file;history.replaceState(null,'',item.route||('#/'+item.file.replace(/^exercises\\//,'').replace(/\\.json$/,'')));startExercise();});
+    card.addEventListener('click',()=>{select.value=item.file;if(item.route)history.replaceState(null,'',item.route);startExercise();});
     grid.appendChild(card);
    });
    section.appendChild(grid);catalog.appendChild(section);
@@ -344,8 +344,7 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
    points.appendChild(list);row.appendChild(points);$('adminContent').appendChild(row);
   }
   $('setupStatus').textContent='Vyber kategorii a cvičení. Celkem '+exerciseRegistry.length+' cvičení.';
-  const route=decodeURIComponent(location.hash.startsWith('#/')?location.hash.slice(2):location.hash.slice(1));
-  const direct=exerciseRegistry.find(item=>(item.route||'')===location.hash||item.file.replace(/^exercises\\//,'').replace(/\\.json$/,'')===route);
+  const direct=exerciseRegistry.find(item=>(item.route||'')===location.hash);
   if(direct){select.value=direct.file;startExercise();}
  }
  async function loadExercise(file){
