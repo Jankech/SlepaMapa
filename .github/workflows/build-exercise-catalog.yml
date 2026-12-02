@@ -6,6 +6,9 @@ on:
     paths:
       - "exercises/**/*.json"
       - "scripts/build-exercise-catalog.py"
+      - "index.html"
+      - "assets/**"
+      - ".github/workflows/build-exercise-catalog.yml"
       - ".github/workflows/build-exercise-catalog.yml"
   workflow_dispatch:
 permissions:
@@ -31,8 +34,9 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin develop
             git reset --hard origin/develop
+            python -m json.tool exercises/index.json >/dev/null 2>&1 || true
             python scripts/build-exercise-catalog.py
-            git add exercises/index.json
+            git add -A
             if git diff --cached --quiet; then
               echo "Catalog is already up to date."
               exit 0
