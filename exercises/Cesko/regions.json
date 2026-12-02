@@ -103,5 +103,6 @@
     "style": "GREY",
     "hideWater": true
   },
-  "title": "Kraje"
+  "title": "Kraje",
+  "slug": "kraje"
 }
