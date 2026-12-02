@@ -521,6 +521,21 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
  function nearestNameAtPixel(point,tolerance=36){
   if(!fc||!map)return null;
   let bestPolygon=null,bestArea=Infinity,bestLine=null,bestDistance=Infinity;
+  // Project polygon rings continuously across the antimeridian. Ocean polygons
+  // often cross +/-180 degrees; raw screen coordinates otherwise create a
+  // false edge across the entire map and make those areas impossible to click.
+  const worldWidth=512*Math.pow(2,map.getZoom());
+  const projectRing=(coordinates,referenceX)=>{
+   const projected=coordinates.map(c=>map.project(c));
+   for(let i=1;i<projected.length;i++){
+    const dx=projected[i].x-projected[i-1].x;
+    if(dx>worldWidth/2)projected[i].x-=worldWidth;
+    else if(dx< -worldWidth/2)projected[i].x+=worldWidth;
+   }
+   const center=projected.reduce((sum,p)=>sum+p.x,0)/projected.length;
+   const shift=Math.round((referenceX-center)/worldWidth)*worldWidth;
+   return projected.map(p=>({x:p.x+shift,y:p.y}));
+  };
   const ringContains=(ring)=>{
    let inside=false;
    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -539,9 +554,9 @@ body.identify-keyboard #feedback{margin-top:5px;min-height:0}
     const polygons=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
     for(const polygon of polygons){
      if(!polygon?.[0]?.length)continue;
-     const outer=polygon[0].map(c=>map.project(c));
+     const outer=projectRing(polygon[0],point.x);
      if(!ringContains(outer))continue;
-     const inHole=polygon.slice(1).some(hole=>ringContains(hole.map(c=>map.project(c))));
+     const inHole=polygon.slice(1).some(hole=>ringContains(projectRing(hole,point.x)));
      if(inHole)continue;
      const area=ringArea(outer);
      if(area<bestArea){bestArea=area;bestPolygon=f.properties.name;}
