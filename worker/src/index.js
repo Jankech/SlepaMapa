@@ -23,12 +23,12 @@ export default {
       }
       const record = {
         id, type: kind, message,
-        exercise_id: typeof b.exercise_id === "string" ? b.exercise_id.slice(0,160) : "",
-        exercise_title: typeof b.exercise_title === "string" ? b.exercise_title.slice(0,160) : "",
-        mode: ["find","identify"].includes(b.mode) ? b.mode : "",
-        version: typeof b.version === "string" ? b.version.slice(0,40) : "",
-        map_center: b.map_center && Number.isFinite(b.map_center.lng) && Number.isFinite(b.map_center.lat) ? {lng:b.map_center.lng,lat:b.map_center.lat} : null,
-        map_zoom: Number.isFinite(b.map_zoom) ? Math.max(0,Math.min(24,b.map_zoom)) : null,
+        exercise_id: typeof b?.exercise_id === "string" ? b.exercise_id.slice(0,160) : "",
+        exercise_title: typeof b?.exercise_title === "string" ? b.exercise_title.slice(0,160) : "",
+        mode: ["find","identify"].includes(b?.mode) ? b.mode : "",
+        version: typeof b?.version === "string" ? b.version.slice(0,40) : "",
+        map_center: b.map_center && Number.isFinite(b?.map_center?.lng) && Number.isFinite(b?.map_center?.lat) ? {lng:b.map_center.lng,lat:b.map_center.lat} : null,
+        map_zoom: Number.isFinite(b?.map_zoom) ? Math.max(0,Math.min(24,b.map_zoom)) : null,
         created_at: new Date().toISOString(), ip_hash, ip_hash_month: month
       };
       await env.SESSIONS.put(kind + ":" + id, JSON.stringify(record), {expirationTtl:15552000});
