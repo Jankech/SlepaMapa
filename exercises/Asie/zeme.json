@@ -26,7 +26,6 @@
     "nameField": "COUNTRY",
     "idField": "OBJECTID",
     "params": {
-      "where": "CONTINENT = 'Asia'",
       "outFields": "OBJECTID,COUNTRY,CONTINENT,ISO3"
     },
     "codeField": "ISO3"
