@@ -49,7 +49,8 @@
       "number": 3,
       "name": "Bahamy",
       "aliases": [
-        "Bahamas"
+        "Bahamas",
+        "The Bahamas"
       ]
     },
     {
@@ -70,7 +71,8 @@
       "number": 6,
       "name": "Bolívie",
       "aliases": [
-        "Bolivia"
+        "Bolivia",
+        "Plurinational State of Bolivia"
       ]
     },
     {
@@ -259,7 +261,9 @@
       "number": 33,
       "name": "Spojené státy americké",
       "aliases": [
-        "United States"
+        "United States",
+        "United States of America",
+        "USA"
       ]
     },
     {
@@ -273,8 +277,10 @@
       "number": 35,
       "name": "Venezuela",
       "aliases": [
-        "Venezuela"
+        "Venezuela",
+        "Venezuela, Bolivarian Republic of"
       ]
     }
-  ]
+  ],
+  "title": "Státy"
 }
