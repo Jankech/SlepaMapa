@@ -167,3 +167,5 @@ body:has(.seo-details){overflow-y:auto}
 @media(max-width:760px){body:has(.seo-details){overflow-y:auto}.seo-details{margin:8px 12px 20px;padding:8px 2px 18px}}
 
 body:has(.exercise-header) #backToSetup{display:none}
+
+@media(min-width:761px){.compact-hero{padding:clamp(28px,5vw,48px)}.compact-hero h2{font-size:clamp(30px,5vw,44px)}}
