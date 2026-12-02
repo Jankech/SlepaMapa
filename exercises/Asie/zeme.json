@@ -26,7 +26,7 @@
     "nameField": "COUNTRY",
     "idField": "FID",
     "params": {
-      "where": "CONTINENT = 'Asia'",
+      "where": "1=1",
       "outFields": "FID,COUNTRY,CONTINENT,ISO_CC"
     },
     "codeField": "ISO_CC"
