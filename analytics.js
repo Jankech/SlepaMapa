@@ -1,5 +1,6 @@
 (() => {
-  const endpoint = (window.SLEPAMAPA_ANALYTICS_URL || "").replace(/\\/$/, "");
+  const rawEndpoint = window.SLEPAMAPA_ANALYTICS_URL || "";
+  const endpoint = rawEndpoint.endsWith("/") ? rawEndpoint.slice(0, -1) : rawEndpoint;
   if (!endpoint) return;
   const $ = id => document.getElementById(id);
   let session = null;
@@ -60,6 +61,17 @@
   if (panel) new MutationObserver(() => {
     if (!panel.hidden) begin();
   }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+
+  const feedback = $("feedback");
+  if (feedback) new MutationObserver(() => {
+    if (/Výborně! Všechny položky/.test(feedback.textContent || "")) close("completed");
+  }).observe(feedback, { childList: true, characterData: true, subtree: true });
+
+  const completedCount = $("completedCount");
+  if (completedCount) new MutationObserver(() => {
+    const match = (completedCount.textContent || "").match(/(\d+)\s*\/\s*(\d+)/);
+    if (match && Number(match[1]) > 0 && match[1] === match[2]) close("completed");
+  }).observe(completedCount, { childList: true, characterData: true, subtree: true });
 
   $("backToSetup")?.addEventListener("click", () => close("abandoned"));
   window.addEventListener("pagehide", () => close("abandoned"));
