@@ -58,14 +58,14 @@
       "itemCount": 34
     },
     {
-      "title": "Slepá mapa Evropy – hlavní města",
+      "title": "Hlavní města",
       "file": "Evropa/hlavni-mesta.json",
       "route": "#/Evropa/hlavni-mesta",
       "slug": "hlavni-mesta",
       "category": "Evropa",
-      "description": "Hlavní města Evropy – 42 měst.",
+      "description": "Hlavní města Evropy – 51 měst.",
       "region": "Evropa",
-      "itemCount": 43
+      "itemCount": 51
     },
     {
       "title": "Státy",
@@ -78,7 +78,7 @@
       "itemCount": 51
     },
     {
-      "title": "Slepá mapa – státy: Afrika",
+      "title": "Státy",
       "file": "Afrika/zeme.json",
       "route": "#/Afrika/zeme",
       "slug": "zeme",
@@ -88,7 +88,7 @@
       "itemCount": 54
     },
     {
-      "title": "Slepá mapa – státy: Asie",
+      "title": "Státy",
       "file": "Asie/zeme.json",
       "route": "#/Asie/zeme",
       "slug": "zeme",
@@ -98,7 +98,7 @@
       "itemCount": 45
     },
     {
-      "title": "Slepá mapa – státy: Amerika",
+      "title": "Státy",
       "file": "Amerika/zeme.json",
       "route": "#/Amerika/zeme",
       "slug": "zeme",
@@ -108,7 +108,7 @@
       "itemCount": 35
     },
     {
-      "title": "Slepá mapa světa – kontinenty",
+      "title": "Kontinenty",
       "file": "Svet/continents.json",
       "route": "#/Svet/continents",
       "slug": "continents",
@@ -118,7 +118,7 @@
       "itemCount": 8
     },
     {
-      "title": "Slepá mapa světa – oceány",
+      "title": "Oceány",
       "file": "Svet/oceans.json",
       "route": "#/Svet/oceans",
       "slug": "oceans",
