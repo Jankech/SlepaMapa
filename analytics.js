@@ -95,6 +95,15 @@
     post(path, data).then(() => {});
   }
 
+  $("requestExerciseButton")?.addEventListener("click", () => {
+    const message = window.prompt("Jaké nové cvičení bys chtěl(a) přidat? Napiš oblast a konkrétní typ (např. řeky Asie, pohoří Evropy):");
+    if (message?.trim()) post("/request", {
+      message: message.trim().slice(0, 2000),
+      created_at: new Date().toISOString(),
+      version: $("setupVersion")?.textContent || ""
+    });
+  });
+
   $("feedbackButton")?.addEventListener("click", () => {
     const message = window.prompt("Co bys chtěl(a) zlepšit? Zpětná vazba (max. 2000 znaků):");
     if (message?.trim()) sendReport("/feedback", message.trim().slice(0, 2000));
