@@ -98,13 +98,14 @@ Používané proměnné a secrets v Cloudflare Worker environment:
 | `EMAIL_TO` | Variable | Cílová adresa pro notifikace |
 | `RESEND_API_KEY` | Secret | API klíč služby Resend |
 | `IP_HASH_SECRET` | Secret | Tajný klíč pro HMAC hash IP adres |
+| `ADMIN_TOKEN` | Secret | Ověření administrátorského mazání dat přes endpoint `/delete` |
 | `SESSIONS` | KV binding | Ukládání analytiky, žebříčku a zpráv |
 
 Názvy proměnných jsou citlivé na velikost písmen. V kódu používejte přesně `env.EMAIL_TO`, `env.EMAIL_FROM` a `env.RESEND_API_KEY`.
 
 Worker obsluhuje ukládání zpětné vazby, hlášení chyb a návrhů, ukládání průběhu cvičení, žebříček, administrátorské mazání a souhrnnou analytiku. E-mailová notifikace je best-effort: chyba poskytovatele e-mailu nezruší již uloženou zprávu; detail chyby je zaznamenán v Cloudflare Worker logs.
 
-Konfigurace nasazení je v `worker/wrangler.toml`. Tajné hodnoty nikdy neukládejte do repozitáře ani do klientského JavaScriptu.
+Konfigurace nasazení je v `worker/wrangler.toml`. Tajné hodnoty nikdy neukládejte do repozitáře ani do klientského JavaScriptu.\n\n**Bezpečnostní poznámka:** endpoint `/delete` ověřuje `ADMIN_TOKEN`, ale endpoint `/summary` v aktuální implementaci autentizaci nevyžaduje. CORS a skrytá URL administrace nejsou autentizace; souhrnná analytická data a pseudonymní identifikátory návštěvníků proto nelze považovat za neveřejná. Před rozšířením analytiky doporučujeme chránit také `/summary` a zadávání tokenu v administraci. Worker také nemá aplikační rate limit pro veřejné odesílání zpráv.
 
 ## GitHub Actions
 
