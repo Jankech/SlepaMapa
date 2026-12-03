@@ -1,0 +1,41 @@
+name: Download and localize exercise geodata
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - "exercises/**/*.json"
+      - "scripts/download-exercise-geodata.py"
+      - ".github/workflows/download-exercise-geodata.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exercise-geodata-develop
+  cancel-in-progress: false
+jobs:
+  geodata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Download and validate remote sources
+        run: |
+          python -c "import ast; ast.parse(open('scripts/download-exercise-geodata.py', encoding='utf-8').read())"
+          python scripts/download-exercise-geodata.py
+      - name: Commit local GeoJSON and updated exercise configs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "All exercise data sources are already local."
+            exit 0
+          fi
+          git add geodata exercises
+          git commit -m "Localize exercise geodata"
+          git push origin develop
