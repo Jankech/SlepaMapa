@@ -22,14 +22,11 @@
     ]
   ],
   "dataSource": {
-    "url": "https://services5.arcgis.com/xLgsg0kCC5lIjsBX/ArcGIS/rest/services/ZBGIS_Administrativne_hranice_S_JTSK_GKU/FeatureServer/1/query",
-    "nameField": "NUTS3",
-    "idField": "OBJECTID",
-    "codeField": "NUTS3_CODE",
-    "params": {
-      "where": "1=1",
-      "outFields": "OBJECTID,NUTS3,NUTS3_CODE"
-    }
+    "url": "../../geodata/slovakia-regions.geojson",
+    "format": "geojson",
+    "nameField": "name",
+    "idField": "code",
+    "codeField": "code"
   },
   "items": [
     {
