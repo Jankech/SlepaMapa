@@ -115,9 +115,9 @@ Workflow soubory jsou v `.github/workflows/`:
 | `build-exercise-catalog.yml` | Kontrola a generování katalogu a SEO stránek na `develop` |
 | `download-exercise-geodata.yml` | Stažení/lokalizace českých geografických dat na `develop` |
 | `download-slovakia-rivers.yml` | Stažení lokální geometrie slovenských řek na `develop` |
-| `deploy-worker.yml` | Nasazení Cloudflare Workeru z `develop` |
+| `deploy-worker.yml` | Produkční nasazení Cloudflare Workeru z `main` při vydání verze |
 
-Worker deployment vyžaduje GitHub Actions secrets `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. E-mailové a KV proměnné se spravují v Cloudflare, nikoliv v GitHub Actions.
+Webové změny se ověřují na Preview z `develop`. Samostatné Preview prostředí pro Worker zatím není nakonfigurované (chybí oddělený Worker a KV namespace), proto se Worker z bezpečnostních důvodů automaticky nenasazuje z `develop`; jeho produkční nasazení zůstává navázané na vydání z `main`.\n\nWorker deployment vyžaduje GitHub Actions secrets `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. E-mailové a KV proměnné se spravují v Cloudflare, nikoliv v GitHub Actions.
 
 Workflow lze podle jejich konfigurace spustit také ručně přes `workflow_dispatch`.
 
