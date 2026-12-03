@@ -32,3 +32,11 @@ Analytické relace neobsahují jméno ani surovou IP adresu. Worker vytvoří m�
 
 ## Omezení
 Počítadla se posílají pouze v závěrečném souhrnu. Nedokončené relace se při opuštění označí jako abandoned. Dokončení se automaticky rozpozná u režimu Najdi položku na mapě. Dokončení se rozpoznává v obou režimech. U režimu Klikni a pojmenuj se dokončení spustí po správném pojmenování všech položek.
+
+
+## E-mailová upozornění
+- Příjemce upozornění se nastavuje pouze v Cloudflare Worker jako proměnná prostředí s přesným názvem `email_to`.
+- V Cloudflare Dashboard otevři Workers & Pages → `slepamapa-analytics` → Settings → Variables and Secrets a přidej `email_to` jako textovou proměnnou s cílovou e-mailovou adresou.
+- `RESEND_API_KEY` nastav jako Secret a `EMAIL_FROM` jako proměnnou nebo Secret podle konfigurace odesílací domény.
+- Adresa příjemce není součástí HTML, JavaScriptu webu ani zdrojového kódu Workeru. Pokud `email_to` není nastaveno, zprávy se dál uloží do KV, ale e-mailové upozornění se přeskočí.
+- Wrangler konfigurace používá `keep_vars = true`, aby nasazení zachovalo proměnné nastavené přímo v Cloudflare Dashboardu.
