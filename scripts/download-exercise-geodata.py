@@ -2,6 +2,7 @@
 """Download and localize one exercise source at a time; currently Czech regions only."""
 import http.client
 import json
+import os
 import re
 import socket
 import time
@@ -45,8 +46,11 @@ def request_json(url, params):
 def main():
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     source = config["dataSource"]
-    if source.get("format") == "geojson" and str(source.get("url", "")).startswith("/geodata/"):
-        print("Czech regions are already local.")
+    if (os.environ.get("FORCE_GEODATA_REFRESH") != "1"
+            and source.get("format") == "geojson"
+            and str(source.get("url", "")).startswith("/geodata/")
+            and (GEODATA / Path(source["url"]).name).is_file()):
+        print("Czech regions are already local; set FORCE_GEODATA_REFRESH=1 to download again.")
         return
     remote = source.get("sourceUrl") or source["url"]
     print(f"Downloading Czech regions from {remote}", flush=True)
