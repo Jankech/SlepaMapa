@@ -11,6 +11,9 @@
   "region": "Slovensko",
   "itemCount": 8,
   "geometryType": "polygon",
+  "baseMap": {
+    "hideLabels": true
+  },
   "mapBounds": [
     [
       16.8,
