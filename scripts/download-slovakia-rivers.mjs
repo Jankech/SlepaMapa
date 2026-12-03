@@ -1,53 +1,74 @@
 import fs from 'node:fs/promises';
 
 const config = JSON.parse(await fs.readFile('exercises/Slovensko/rieky.json', 'utf8'));
-const source = 'https://ags.geology.sk/arcgis/rest/services/Podklady/Podklad3/MapServer/35/query';
-const pageSize = 1000;
-const all = [];
-for (let offset = 0; ; offset += pageSize) {
-  const url = new URL(source);
-  for (const [key, value] of Object.entries({
-    where: '1=1',
-    outFields: 'objectid,nazov',
-    returnGeometry: 'true',
-    outSR: '4326',
-    f: 'geojson',
-    resultRecordCount: String(pageSize),
-    resultOffset: String(offset)
-  })) url.searchParams.set(key, value);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`ArcGIS HTTP ${response.status}`);
-  const page = await response.json();
-  if (page.error) throw new Error(page.error.message || 'ArcGIS query failed');
-  const features = page.features || [];
-  all.push(...features);
-  if (features.length < pageSize && !page.exceededTransferLimit) break;
-  if (offset > 100000) throw new Error('Unexpectedly large ArcGIS result');
-}
-const normalize = value => String(value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const items = config.items;
-const output = [];
-const matched = new Set();
-for (const feature of all) {
-  if (!feature.geometry) continue;
-  const sourceName = feature.properties?.nazov;
-  const item = items.find(entry => [entry.name, ...(entry.aliases || [])].some(alias => normalize(alias) === normalize(sourceName)));
-  if (!item) continue;
-  matched.add(item.name);
-  output.push({
-    type: 'Feature',
-    properties: { name: item.name, objectid: feature.properties?.objectid, source: 'ŠGÚDŠ – Podklady/Podklad3, vrstva Rieky (35)' },
-    geometry: feature.geometry
-  });
+const bbox = '(47.7,16.8,49.7,22.6)';
+const query = `[out:json][timeout:180];way["waterway"="river"]${bbox};out tags geom;`;
+const endpoints = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter'
+];
+let data, lastError;
+for (const endpoint of endpoints) {
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({ data: query }),
+      signal: AbortSignal.timeout(210000)
+    });
+    if (!response.ok) throw new Error(`${endpoint}: HTTP ${response.status}`);
+    const result = await response.json();
+    if (!Array.isArray(result.elements)) throw new Error(`${endpoint}: invalid Overpass response`);
+    data = result;
+    console.log(`Downloaded ${data.elements.length} river segments from ${endpoint}`);
+    break;
+  } catch (error) {
+    lastError = error;
+    console.warn(String(error));
+  }
 }
-if (matched.size < 10) throw new Error(`Only ${matched.size}/${items.length} exercise rivers matched. Source fields: ${[...new Set(all.map(f => f.properties?.nazov).filter(Boolean))].slice(0, 40).join(', ')}`);
+if (!data) throw new Error(`All Overpass endpoints failed: ${lastError}`);
+
+const normalize = value => String(value || '').normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const aliases = new Map(items.map(item => [normalize(item.name), item.name]));
+aliases.set(normalize('Tisza'), 'Tisa');
+aliases.set(normalize('Ipoly'), 'Ipeľ');
+aliases.set(normalize('Hernád'), 'Hornád');
+aliases.set(normalize('Sajó'), 'Slaná');
+
+const grouped = new Map();
+for (const element of data.elements) {
+  if (element.type !== 'way' || !Array.isArray(element.geometry) || element.geometry.length < 2) continue;
+  const tags = element.tags || {};
+  const tagNames = [tags.name, tags['name:sk'], tags.official_name, tags.alt_name, tags['name:hu']].filter(Boolean);
+  const matchedName = tagNames.map(value => aliases.get(normalize(value))).find(Boolean);
+  if (!matchedName) continue;
+  const coordinates = element.geometry.map(point => [point.lon, point.lat]);
+  if (!grouped.has(matchedName)) grouped.set(matchedName, []);
+  grouped.get(matchedName).push(coordinates);
+}
+const missing = items.map(item => item.name).filter(name => !grouped.has(name));
+if (missing.length) {
+  throw new Error(`OSM did not return geometry for ${missing.length}/${items.length} rivers: ${missing.join(', ')}. No incomplete file was written.`);
+}
+const features = items.map(item => {
+  const lines = grouped.get(item.name);
+  return {
+    type: 'Feature',
+    properties: { name: item.name, objectid: item.number, source: '© OpenStreetMap contributors' },
+    geometry: lines.length === 1
+      ? { type: 'LineString', coordinates: lines[0] }
+      : { type: 'MultiLineString', coordinates: lines }
+  };
+});
 const collection = {
   type: 'FeatureCollection',
-  name: 'Slovakia rivers – ŠGÚDŠ',
-  attribution: 'Zdroj geometrie: ŠGÚDŠ, služba Podklady/Podklad3, vrstva Rieky (35).',
-  features: output
+  name: 'Slovakia rivers',
+  attribution: '© OpenStreetMap contributors',
+  features
 };
 await fs.mkdir('geodata', { recursive: true });
 await fs.writeFile('geodata/slovakia-rivers.geojson', JSON.stringify(collection));
-console.log(`Saved ${output.length} river geometries for ${matched.size}/${items.length} named rivers.`);
-console.log('Matched:', [...matched].join(', '));
+console.log(`Saved local geometry for all ${features.length} rivers; ${data.elements.length} OSM river segments processed.`);
