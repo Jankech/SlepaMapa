@@ -2,6 +2,7 @@
 """Download and localize all 77 Czech district polygons."""
 import http.client
 import json
+import os
 import re
 import socket
 import time
@@ -46,8 +47,12 @@ def request_json(url,params):
 def main():
     config=json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     source=config["dataSource"]
-    if source.get("format")=="geojson" and str(source.get("url","")).startswith("/geodata/"):
-        print("Czech districts are already local.")
+    local_file=GEODATA/"cesko-okresy-1.geojson"
+    if (os.environ.get("FORCE_GEODATA_REFRESH") != "1"
+            and source.get("format")=="geojson"
+            and str(source.get("url","")).startswith("/geodata/")
+            and local_file.is_file()):
+        print("Czech districts are already local; set FORCE_GEODATA_REFRESH=1 to download again.")
         return
     remote=source.get("sourceUrl") or source["url"]
     print(f"Downloading 77 Czech district polygons: {remote}",flush=True)
