@@ -42,7 +42,7 @@ def set_meta(html, pattern, replacement):
     return result
 
 def replace_header(html, replacement):
-    result, count = re.subn(r'<header\\b[^>]*>.*?</header>', replacement, html, count=1, flags=re.S)
+    result, count = re.subn(r'<header\b[^>]*>.*?</header>', replacement, html, count=1, flags=re.S)
     if count != 1:
         raise ValueError("Expected exactly one header element")
     return result
