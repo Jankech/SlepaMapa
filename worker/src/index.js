@@ -181,9 +181,9 @@ export default {
 function json(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 
 async function notifyNewMessage(env, record) {
-  const recipient = typeof env.email_to === "string" ? env.email_to.trim() : "";
+  const recipient = typeof env.EMAIL_TO === "string" ? env.EMAIL_TO.trim() : "";
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM || !recipient) {
-    console.warn("Email notification skipped: configure RESEND_API_KEY, EMAIL_FROM and the Cloudflare email_to variable.");
+    console.warn("Email notification skipped: configure RESEND_API_KEY, EMAIL_FROM and EMAIL_TO in Cloudflare Worker variables.");
     return;
   }
   const typeLabels = { feedback: "Zpětná vazba", issue: "Nahlášení chyby", request: "Návrh" };
