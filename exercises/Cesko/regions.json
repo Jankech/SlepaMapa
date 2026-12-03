@@ -17,14 +17,16 @@
     ]
   ],
   "dataSource": {
-    "url": "https://gis.nature.cz/arcgis/rest/services/Aplikace/SpravCleneni/MapServer/0/query",
+    "url": "/geodata/cesko-regions-1.geojson",
     "nameField": "NAZEV_NUTS",
     "idField": "KOD_NUTS3",
     "params": {
       "where": "1=1",
       "outFields": "KOD_NUTS3,NAZEV_NUTS"
     },
-    "codeField": "KOD_NUTS3"
+    "codeField": "KOD_NUTS3",
+    "sourceUrl": "https://gis.nature.cz/arcgis/rest/services/Aplikace/SpravCleneni/MapServer/0/query",
+    "format": "geojson"
   },
   "items": [
     {
