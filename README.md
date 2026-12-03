@@ -76,7 +76,7 @@ Generátor:
 
 ### Geografická data
 
-Lokální soubory GeoJSON jsou ve složce `geodata/`. Stahovací skripty jsou určeny pro konkrétní zdroje a cvičení; nejsou univerzálním downloaderem pro libovolnou novou konfiguraci.
+Lokální soubory GeoJSON jsou ve složce `geodata/`. Stahovací skripty jsou určeny pro konkrétní zdroje a cvičení; nejsou univerzálním downloaderem pro libovolnou novou konfiguraci. Již stažené soubory se znovu nestahují. Pro vynucené obnovení nastavte při lokálním spuštění `FORCE_GEODATA_REFRESH=1`.
 
 - `download-exercise-geodata.py`: české kraje
 - `localize-czech-rivers.py`: české řeky a vodní plochy
