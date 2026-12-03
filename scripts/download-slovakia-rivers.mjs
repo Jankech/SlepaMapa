@@ -24,7 +24,7 @@ for (let offset = 0; ; offset += pageSize) {
   if (features.length < pageSize && !page.exceededTransferLimit) break;
   if (offset > 100000) throw new Error('Unexpectedly large ArcGIS result');
 }
-const normalize = value => String(value || '').normalize('NFD').replace(/\\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const normalize = value => String(value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const items = config.items;
 const output = [];
 const matched = new Set();
