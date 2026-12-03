@@ -31,7 +31,7 @@ for (const endpoint of endpoints) {
 }
 if (!data) throw new Error(`All Overpass endpoints failed: ${lastError}`);
 
-const normalize = value => String(value || '').normalize('NFD').replace(/\\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const normalize = value => String(value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const aliases = new Map(items.map(item => [normalize(item.name), item.name]));
 aliases.set(normalize('Tisza'), 'Tisa');
 aliases.set(normalize('Ipoly'), 'Ipeľ');
