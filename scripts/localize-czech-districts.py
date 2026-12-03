@@ -88,6 +88,24 @@ def main():
                 "item_type":"region"
             },"geometry":feature["geometry"]})
         matched.add(item["name"])
+    # The source service exposes only 76 LAU1 districts: Prague is represented
+    # separately as the CZ010 region. Reuse the already-local official region
+    # geometry for the Prague district instead of silently omitting it.
+    if "Praha" not in matched:
+        regions_path=GEODATA/"cesko-regions-1.geojson"
+        if not regions_path.exists():
+            raise RuntimeError("Praha is absent from the district service and local region geometry is unavailable.")
+        regions=json.loads(regions_path.read_text(encoding="utf-8"))
+        prague=next((feature for feature in regions.get("features",[])
+                     if (feature.get("properties") or {}).get("KOD_NUTS3")=="CZ010"
+                     and feature.get("geometry")),None)
+        if not prague:
+            raise RuntimeError("Could not find CZ010 Prague geometry in local regions GeoJSON.")
+        output.append({"type":"Feature","properties":{
+            "name":"Praha","item_id":"CZ010","item_type":"region"
+        },"geometry":prague["geometry"]})
+        matched.add("Praha")
+        print("  Added Praha from official CZ010 region geometry.",flush=True)
     missing=[item["name"] for item in config["items"] if item["name"] not in matched]
     if missing:
         raise RuntimeError("Missing district geometry for: "+", ".join(missing))
