@@ -6,6 +6,8 @@ on:
     paths:
       - "exercises/**/*.json"
       - "scripts/download-exercise-geodata.py"
+      - "scripts/localize-czech-rivers.py"
+      - "scripts/localize-czech-districts.py"
       - ".github/workflows/download-exercise-geodata.yml"
   workflow_dispatch:
 permissions:
