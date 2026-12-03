@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Download every remote ArcGIS exercise source into local GeoJSON before publishing."""
+"""Download and localize one exercise source at a time; currently Czech regions only."""
+import http.client
 import json
 import re
+import socket
 import time
 import unicodedata
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-from urllib.error import URLError, HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
-EXERCISES = ROOT / "exercises"
+CONFIG_PATH = ROOT / "exercises" / "Cesko" / "regions.json"
 GEODATA = ROOT / "geodata"
-PAGE_SIZE = 1000
-USER_AGENT = "SlepaMapa-geodata-builder/1.0 (GitHub Actions)"
+PAGE_SIZE = 100
+USER_AGENT = "SlepaMapa-geodata-builder/1.1"
 
 def norm(value):
     value = unicodedata.normalize("NFKD", str(value or ""))
@@ -23,101 +25,74 @@ def norm(value):
 def request_json(url, params):
     full_url = url + "?" + urlencode(params)
     req = Request(full_url, headers={"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json"})
-    for attempt in range(5):
+    for attempt in range(6):
         try:
-            with urlopen(req, timeout=90) as response:
-                data = json.loads(response.read().decode("utf-8"))
+            with urlopen(req, timeout=120) as response:
+                raw = response.read()
+            data = json.loads(raw.decode("utf-8"))
             if data.get("error"):
                 raise RuntimeError(f"ArcGIS error: {data['error']}")
             return data
-        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
-            if attempt == 4:
-                raise RuntimeError(f"Download failed: {full_url}: {exc}") from exc
-            time.sleep(2 ** attempt)
+        except (HTTPError, URLError, TimeoutError, socket.timeout, ConnectionError,
+                http.client.IncompleteRead, http.client.RemoteDisconnected,
+                json.JSONDecodeError, OSError) as exc:
+            if attempt == 5:
+                raise RuntimeError(f"Download failed after 6 attempts: {exc}") from exc
+            delay = min(2 ** attempt, 20)
+            print(f"  Retry {attempt + 1}/5 in {delay}s: {type(exc).__name__}: {exc}", flush=True)
+            time.sleep(delay)
 
-def download(source):
+def main():
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    source = config["dataSource"]
     if source.get("format") == "geojson" and str(source.get("url", "")).startswith("/geodata/"):
-        return None
-    remote = source.get("sourceUrl") or source.get("url")
-    if not remote or not remote.startswith("http"):
-        raise RuntimeError(f"Unsupported geodata URL: {remote}")
-    features, offset, previous = [], 0, None
+        print("Czech regions are already local.")
+        return
+    remote = source.get("sourceUrl") or source["url"]
+    print(f"Downloading Czech regions from {remote}", flush=True)
+    features, offset = [], 0
     while True:
         params = dict(source.get("params") or {})
-        params.update({"f": "geojson", "outSR": "4326", "returnGeometry": "true",
-                       "resultRecordCount": PAGE_SIZE, "resultOffset": offset})
-        if source.get("idField"):
-            params["orderByFields"] = source["idField"] + " ASC"
+        params.update({
+            "f": "geojson", "outSR": "4326", "returnGeometry": "true",
+            "resultRecordCount": PAGE_SIZE, "resultOffset": offset,
+            "orderByFields": source["idField"] + " ASC"
+        })
         page = request_json(remote, params)
         batch = page.get("features") or []
         if not batch:
             break
-        first = batch[0].get("properties", {}).get(source.get("idField"))
-        if offset and first is not None and first == previous:
-            raise RuntimeError(f"Server ignored pagination: {remote}")
-        previous = first
-        features.extend(f for f in batch if f.get("geometry"))
+        features.extend(feature for feature in batch if feature.get("geometry"))
         offset += len(batch)
+        print(f"  Received {offset} records", flush=True)
         if len(batch) < PAGE_SIZE and not page.get("exceededTransferLimit"):
             break
     if not features:
-        raise RuntimeError(f"Source returned no geometries: {remote}")
-    return {"type": "FeatureCollection", "features": features}
-
-def matches(feature, source, item):
-    props = feature.get("properties") or {}
-    names = [props.get(source.get("nameField")), props.get("NAZEV_ASCII")]
-    wanted = {norm(x) for x in [item.get("name"), *(item.get("aliases") or [])] if x}
-    if source.get("codeField") and item.get("code"):
-        if str(props.get(source["codeField"], "")).strip() == str(item["code"]).strip():
-            return True
-    return any(norm(x) in wanted for x in names if x)
-
-def main():
+        raise RuntimeError("ArcGIS returned no geometries.")
+    matched = set()
+    for feature in features:
+        props = feature.get("properties") or {}
+        code = str(props.get(source.get("codeField"), "")).strip()
+        name = norm(props.get(source.get("nameField")))
+        for item in config["items"]:
+            if code == str(item.get("code", "")).strip() or name == norm(item["name"]):
+                matched.add(item["name"])
+    missing = [item["name"] for item in config["items"] if item["name"] not in matched]
+    if missing:
+        raise RuntimeError("Missing geometry for: " + ", ".join(missing))
     GEODATA.mkdir(exist_ok=True)
-    converted = 0
-    for config_path in sorted(EXERCISES.glob("*/*.json")):
-        if config_path.name in {"index.json", "TEMPLATE.json"} or config_path.name.startswith("_"):
-            continue
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-        sources = config.get("dataSources") or ([config["dataSource"]] if config.get("dataSource") else [])
-        if not sources:
-            continue
-        changed = False
-        for index, source in enumerate(sources):
-            if source.get("format") == "geojson" and str(source.get("url", "")).startswith("/geodata/"):
-                continue
-            remote = source.get("sourceUrl") or source.get("url")
-            if not remote or not remote.startswith("http"):
-                continue
-            data = download(source)
-            if data is None:
-                continue
-            matched = {item["name"] for item in config.get("items", [])
-                       if any(matches(feature, source, item) for feature in data["features"])}
-            fallback = {item["name"] for item in config.get("items", []) if item.get("fallbackGeometry")}
-            uncovered = [item["name"] for item in config.get("items", [])
-                         if item["name"] not in matched and item["name"] not in fallback]
-            if not matched:
-                raise RuntimeError(f"No exercise items matched {config_path}: {remote}")
-            filename = f"{config_path.parent.name.lower()}-{config_path.stem.lower()}-{index + 1}.geojson"
-            target = GEODATA / filename
-            target.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-            source["sourceUrl"] = remote
-            source["url"] = "/geodata/" + filename
-            source["format"] = "geojson"
-            changed = True
-            converted += 1
-            print(f"{config_path}: {len(data['features'])} geometries; matched {len(matched)}/{len(config.get('items', []))}")
-            if uncovered:
-                print("  WARNING: no downloaded geometry or fallback for: " + ", ".join(uncovered))
-        if changed:
-            if "dataSource" in config and not config.get("dataSources"):
-                config["dataSource"] = sources[0]
-            else:
-                config["dataSources"] = sources
-            config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Downloaded {converted} remote source(s).")
-    
+    filename = "cesko-regions-1.geojson"
+    target = GEODATA / filename
+    temporary = target.with_suffix(".geojson.tmp")
+    temporary.write_text(json.dumps({"type": "FeatureCollection", "features": features},
+                                    ensure_ascii=False, separators=(",", ":")) + "\n",
+                         encoding="utf-8")
+    temporary.replace(target)
+    source["sourceUrl"] = remote
+    source["url"] = "/geodata/" + filename
+    source["format"] = "geojson"
+    CONFIG_PATH.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"SUCCESS: saved {len(features)} geometries; all {len(matched)} Czech regions matched.")
+
 if __name__ == "__main__":
     main()
