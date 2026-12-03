@@ -3,11 +3,18 @@ name: Deploy Cloudflare Worker
 on:
   push:
     branches:
-      - main
+      - develop
     paths:
       - "worker/**"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-worker-develop
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -16,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: develop
 
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
