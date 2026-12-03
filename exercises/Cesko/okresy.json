@@ -22,13 +22,15 @@
     ]
   ],
   "dataSource": {
-    "url": "https://ags.vuv.cz/arcgis/rest/services/vyhledavani/vyhledavani/MapServer/3/query",
+    "url": "/geodata/cesko-okresy-1.geojson",
     "nameField": "NAZEV_LAU1",
     "idField": "OBJECTID",
     "params": {
       "where": "1=1",
       "outFields": "OBJECTID,KOD_LAU1,NAZEV_LAU1"
-    }
+    },
+    "sourceUrl": "https://ags.vuv.cz/arcgis/rest/services/vyhledavani/vyhledavani/MapServer/3/query",
+    "format": "geojson"
   },
   "items": [
     {

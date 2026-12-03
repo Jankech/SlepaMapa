@@ -16,13 +16,15 @@
     ]
   ],
   "dataSource": {
-    "url": "https://agrigis.gov.cz/public/rest/services/ISVS_Voda/osy_vodnich_linii/FeatureServer/0/query",
+    "url": "/geodata/cesko-rivers-1.geojson",
     "nameField": "NAZ_TOK",
     "idField": "TOK_ID",
     "params": {
       "where": "TYP_CEVT = 1 AND (NAZ_TOK LIKE '%Vltava%' OR NAZ_TOK LIKE '%Labe%' OR NAZ_TOK LIKE '%Morava%' OR NAZ_TOK LIKE '%Ohře%' OR NAZ_TOK LIKE '%Sázava%' OR NAZ_TOK LIKE '%Dyje%' OR NAZ_TOK LIKE '%Jihlava%' OR NAZ_TOK LIKE '%Svratka%' OR NAZ_TOK LIKE '%Jizera%' OR NAZ_TOK LIKE '%Lužnice%' OR NAZ_TOK LIKE '%Berounka%' OR NAZ_TOK LIKE '%Odra%' OR NAZ_TOK LIKE '%Otava%' OR NAZ_TOK LIKE '%Opava%' OR NAZ_TOK LIKE '%Radbuza%' OR NAZ_TOK LIKE '%Chrudimka%' OR NAZ_TOK LIKE '%Úhlava%' OR NAZ_TOK LIKE '%Želivka%' OR NAZ_TOK LIKE '%Mže%' OR NAZ_TOK LIKE '%Tichá Orlice%' OR NAZ_TOK LIKE '%Střela%' OR NAZ_TOK LIKE '%Ploučnice%' OR NAZ_TOK LIKE '%Moravice%' OR NAZ_TOK LIKE '%Oslava%' OR NAZ_TOK LIKE '%Svitava%' OR NAZ_TOK LIKE '%Úslava%' OR NAZ_TOK LIKE '%Divoká Orlice%' OR NAZ_TOK LIKE '%Blanice%' OR NAZ_TOK LIKE '%Malše%' OR NAZ_TOK LIKE '%Doubrava%')",
       "outFields": "NAZ_TOK,TOK_ID,TYP_CEVT"
-    }
+    },
+    "sourceUrl": "https://agrigis.gov.cz/public/rest/services/ISVS_Voda/osy_vodnich_linii/FeatureServer/0/query",
+    "format": "geojson"
   },
   "items": [
     {
@@ -196,22 +198,26 @@
   "geometryType": "mixed",
   "dataSources": [
     {
-      "url": "https://agrigis.gov.cz/public/rest/services/ISVS_Voda/osy_vodnich_linii/FeatureServer/0/query",
+      "url": "/geodata/cesko-rivers-1.geojson",
       "nameField": "NAZ_TOK",
       "idField": "TOK_ID",
       "params": {
         "where": "TYP_CEVT = 1 AND (NAZ_TOK LIKE '%Vltava%' OR NAZ_TOK LIKE '%Labe%' OR NAZ_TOK LIKE '%Morava%' OR NAZ_TOK LIKE '%Ohře%' OR NAZ_TOK LIKE '%Sázava%' OR NAZ_TOK LIKE '%Dyje%' OR NAZ_TOK LIKE '%Jihlava%' OR NAZ_TOK LIKE '%Svratka%' OR NAZ_TOK LIKE '%Jizera%' OR NAZ_TOK LIKE '%Lužnice%' OR NAZ_TOK LIKE '%Berounka%' OR NAZ_TOK LIKE '%Odra%' OR NAZ_TOK LIKE '%Otava%' OR NAZ_TOK LIKE '%Opava%' OR NAZ_TOK LIKE '%Radbuza%' OR NAZ_TOK LIKE '%Chrudimka%' OR NAZ_TOK LIKE '%Úhlava%' OR NAZ_TOK LIKE '%Želivka%' OR NAZ_TOK LIKE '%Mže%' OR NAZ_TOK LIKE '%Tichá Orlice%' OR NAZ_TOK LIKE '%Střela%' OR NAZ_TOK LIKE '%Ploučnice%' OR NAZ_TOK LIKE '%Moravice%' OR NAZ_TOK LIKE '%Oslava%' OR NAZ_TOK LIKE '%Svitava%' OR NAZ_TOK LIKE '%Úslava%' OR NAZ_TOK LIKE '%Divoká Orlice%' OR NAZ_TOK LIKE '%Blanice%' OR NAZ_TOK LIKE '%Malše%' OR NAZ_TOK LIKE '%Doubrava%')",
         "outFields": "NAZ_TOK,TOK_ID,TYP_CEVT"
-      }
+      },
+      "sourceUrl": "https://agrigis.gov.cz/public/rest/services/ISVS_Voda/osy_vodnich_linii/FeatureServer/0/query",
+      "format": "geojson"
     },
     {
-      "url": "https://mapy.geology.cz/arcgis/rest/services/Topografie/ZABAGED_komplet/MapServer/12/query",
+      "url": "/geodata/cesko-rivers-2.geojson",
       "nameField": "NAZEV",
       "idField": "OBJECTID",
       "params": {
         "where": "(NAZEV LIKE '%Černé jezero%' OR NAZEV_ASCII LIKE '%Cerne jezero%' OR NAZEV LIKE '%Slapy%' OR NAZEV_ASCII LIKE '%Slapy%' OR NAZEV LIKE '%Orlík%' OR NAZEV_ASCII LIKE '%Orlik%')",
         "outFields": "OBJECTID,NAZEV,NAZEV_ASCII,TYP"
-      }
+      },
+      "sourceUrl": "https://mapy.geology.cz/arcgis/rest/services/Topografie/ZABAGED_komplet/MapServer/12/query",
+      "format": "geojson"
     }
   ],
   "baseMap": {
