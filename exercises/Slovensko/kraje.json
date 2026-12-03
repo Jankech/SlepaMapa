@@ -23,46 +23,78 @@
   ],
   "dataSource": {
     "url": "https://services5.arcgis.com/xLgsg0kCC5lIjsBX/ArcGIS/rest/services/ZBGIS_Administrativne_hranice_S_JTSK_GKU/FeatureServer/1/query",
-    "nameField": "NM2",
+    "nameField": "NUTS3",
     "idField": "OBJECTID",
     "codeField": "NUTS3_CODE",
     "params": {
       "where": "1=1",
-      "outFields": "OBJECTID,NM2,NUTS3_CODE"
+      "outFields": "OBJECTID,NUTS3,NUTS3_CODE"
     }
   },
   "items": [
     {
       "number": 1,
-      "name": "Bratislavský kraj"
+      "name": "Bratislavský kraj",
+      "code": "SK010",
+      "aliases": [
+        "Bratislavský"
+      ]
     },
     {
       "number": 2,
-      "name": "Trnavský kraj"
+      "name": "Trnavský kraj",
+      "code": "SK021",
+      "aliases": [
+        "Trnavský"
+      ]
     },
     {
       "number": 3,
-      "name": "Trenčiansky kraj"
+      "name": "Trenčiansky kraj",
+      "code": "SK022",
+      "aliases": [
+        "Trenčiansky"
+      ]
     },
     {
       "number": 4,
-      "name": "Nitriansky kraj"
+      "name": "Nitriansky kraj",
+      "code": "SK023",
+      "aliases": [
+        "Nitriansky"
+      ]
     },
     {
       "number": 5,
-      "name": "Žilinský kraj"
+      "name": "Žilinský kraj",
+      "code": "SK031",
+      "aliases": [
+        "Žilinský"
+      ]
     },
     {
       "number": 6,
-      "name": "Banskobystrický kraj"
+      "name": "Banskobystrický kraj",
+      "code": "SK032",
+      "aliases": [
+        "Banskobystrický"
+      ]
     },
     {
       "number": 7,
-      "name": "Prešovský kraj"
+      "name": "Prešovský kraj",
+      "code": "SK041",
+      "aliases": [
+        "Prešovský"
+      ]
     },
     {
       "number": 8,
-      "name": "Košický kraj"
+      "name": "Košický kraj",
+      "code": "SK042",
+      "aliases": [
+        "Košický"
+      ]
     }
   ]
 }
