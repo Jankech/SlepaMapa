@@ -64,10 +64,20 @@
     const button=event.target.closest("#leaderboardLink");
     if(button){event.preventDefault();openLeaderboard();}
   });
-  $("startButton")?.addEventListener("click",()=>setTimeout(()=>{
-    exerciseId=$("exerciseSelect")?.value||"";exerciseTitle=$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
-    mode=$("modeSelect")?.value||"find";startedAt=Date.now();finishedDuration=0;completed=false;
-  },800));
+  function startRun(){
+    const context=window.__slepaExerciseContext?.()||{};
+    exerciseId=context.id||$("exerciseSelect")?.value||"";
+    exerciseTitle=context.title||$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
+    mode=$("modeSelect")?.value||"find";
+    startedAt=Date.now();finishedDuration=0;completed=false;
+  }
+  const exercisePanel=$("exercisePanel");
+  if(exercisePanel){
+    new MutationObserver(()=>{
+      if(!exercisePanel.hidden)startRun();
+    }).observe(exercisePanel,{attributes:true,attributeFilter:["hidden"]});
+  }
+  $("startButton")?.addEventListener("click",()=>setTimeout(startRun,0));
   const count=$("completedCount");
   if(count)new MutationObserver(()=>{
     const m=(count.textContent||"").match(/(\d+)\s*\/\s*(\d+)/);
