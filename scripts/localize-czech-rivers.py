@@ -2,6 +2,7 @@
 """Download Czech rivers and water bodies into local GeoJSON files."""
 import http.client
 import json
+import os
 import re
 import socket
 import time
@@ -101,9 +102,14 @@ def matched_item(feature, source, items):
 def main():
     config=json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     sources=config.get("dataSources") or []
+    local_files=["cesko-rivers-1.geojson","cesko-rivers-2.geojson"]
+    if (os.environ.get("FORCE_GEODATA_REFRESH") != "1" and len(sources)==2
+            and all(str(source.get("url", "")).startswith("/geodata/") for source in sources)
+            and all((GEODATA/name).is_file() for name in local_files)):
+        print("Czech rivers and water bodies are already local; set FORCE_GEODATA_REFRESH=1 to download again.")
+        return
     if len(sources)!=2:
         raise RuntimeError(f"Expected two ordered sources, found {len(sources)}.")
-    local_files=["cesko-rivers-1.geojson","cesko-rivers-2.geojson"]
     output=[]
     covered=set()
     for index,source in enumerate(sources):
