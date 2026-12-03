@@ -28,11 +28,11 @@
   },
   "dataSource": {
     "url": "https://ags.geology.sk/arcgis/rest/services/Podklady/Podklad3/MapServer/35/query",
-    "nameField": "nazov",
+    "nameField": "nam",
     "idField": "objectid",
     "params": {
       "where": "1=1",
-      "outFields": "objectid,nazov"
+      "outFields": "objectid,nam"
     }
   },
   "items": [
