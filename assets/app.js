@@ -1,5 +1,5 @@
 (()=> {
- const APP_VERSION='v2.1.1';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
+ const APP_VERSION='v2.1.2';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
  const $=id=>document.getElementById(id);$('openExerciseSelector')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'center'});}});$('homeMenuButton')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=!panel.open;$('homeMenuButton').setAttribute('aria-expanded',String(panel.open));if(panel.open)panel.scrollIntoView({behavior:'smooth',block:'nearest'});}});$('exerciseSelector')?.addEventListener('toggle',()=>{$('homeMenuButton')?.setAttribute('aria-expanded',String($('exerciseSelector').open));});let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
  const mapEl=$('map');let mapStatus=null;let riverState={};
@@ -258,11 +258,11 @@
   const line=config.geometryType!=='polygon';
   if(map.getLayer('rivers-outline')){
    map.setLayoutProperty('rivers-outline','visibility',polygon?'visible':'none');
-   map.setFilter('rivers-outline',['all',['==',['get','item_type'],'region'],['!=',['get','category'],'capital']]);
+   map.setFilter('rivers-outline',['all',['==',['get','item_type'],'region'],['any',['!', ['has','category']],['==',['get','category'],null],['!=',['get','category'],'capital']]]);
   }
   if(map.getLayer('rivers-fill')){
    map.setLayoutProperty('rivers-fill','visibility',polygon?'visible':'none');
-   map.setFilter('rivers-fill',['all',['==',['get','item_type'],'region'],['!=',['get','category'],'capital']]);
+   map.setFilter('rivers-fill',['all',['==',['get','item_type'],'region'],['any',['!', ['has','category']],['==',['get','category'],null],['!=',['get','category'],'capital']]]);
    map.setPaintProperty('rivers-fill','fill-color',config.baseColors?['match',['get','category'],'mountains',config.baseColors.mountains||'#c8dfbd','water',config.baseColors.water||'#f1c0c0','lowlands',config.baseColors.lowlands||'#e3edb5','#8bd3ee']:'#8bd3ee');
    map.setPaintProperty('rivers-fill','fill-opacity',polygon?0.55:0);
   }
