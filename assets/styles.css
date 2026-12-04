@@ -283,3 +283,5 @@ main.setup aside{width:100%;height:auto;margin:0;padding:0;border:0;border-radiu
  .catalog-category{margin-bottom:27px}.catalog-heading{font-size:18px}
  .landing-footer{flex-wrap:wrap;justify-content:center;text-align:center}
 }
+
+.exercise-selector>summary{display:none}
