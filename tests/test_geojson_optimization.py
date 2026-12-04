@@ -18,7 +18,7 @@ class GeoJSONOptimizationTests(unittest.TestCase):
                 [1.000001, 0.000001], [1.000001, 1.000001], [0.000001, 1.000001],
                 [0.000001, 0.000001]]]}
         }
-        result, original, candidate, repaired = OPT.optimize_feature(feature, 0.0001, 5)
+        result, original, comparison_source, candidate, repaired = OPT.optimize_feature(feature, 0.0001, 5)
         self.assertTrue(candidate.is_valid)
         self.assertFalse(repaired)
         self.assertEqual(result["properties"]["name"], "Test polygon")
@@ -29,7 +29,7 @@ class GeoJSONOptimizationTests(unittest.TestCase):
     def test_config_required_properties_are_preserved(self):
         feature = {"type": "Feature", "properties": {"NAZEV_NUTS": "Kraj", "KOD_NUTS3": "CZ010", "unused": "drop"},
                    "geometry": {"type": "Point", "coordinates": [14.4, 50.1]}}
-        result, _, _, _ = OPT.optimize_feature(feature, 0, 5, {"NAZEV_NUTS", "KOD_NUTS3"})
+        result, _, _, _, _ = OPT.optimize_feature(feature, 0, 5, {"NAZEV_NUTS", "KOD_NUTS3"})
         self.assertEqual(result["properties"]["NAZEV_NUTS"], "Kraj")
         self.assertEqual(result["properties"]["KOD_NUTS3"], "CZ010")
         self.assertNotIn("unused", result["properties"])
@@ -37,7 +37,7 @@ class GeoJSONOptimizationTests(unittest.TestCase):
     def test_invalid_source_polygon_is_repaired_only_in_candidate(self):
         feature = {"type": "Feature", "properties": {"name": "Bow tie"},
                    "geometry": {"type": "Polygon", "coordinates": [[[0,0],[1,1],[1,0],[0,1],[0,0]]]}}
-        result, original, candidate, repaired = OPT.optimize_feature(feature, 0, 5)
+        result, original, comparison_source, candidate, repaired = OPT.optimize_feature(feature, 0, 5)
         self.assertFalse(original.is_valid)
         self.assertTrue(repaired)
         self.assertTrue(candidate.is_valid)
