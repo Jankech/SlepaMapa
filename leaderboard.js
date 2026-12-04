@@ -50,7 +50,7 @@
     const duration=Math.max(0,Math.round((Date.now()-startedAt)/1000));
     finishedDuration=duration;
     try{
-      const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
+      const url="/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
       const data=await api.get(url),candidate={errors:number("errors"),duration_seconds:duration};
       const qualifies=data.entries.length<10||compare(candidate,data.entries[data.entries.length-1])<0;
       show(data.entries,qualifies);

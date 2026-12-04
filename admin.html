@@ -162,9 +162,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   $("status").textContent="Načítám statistiky…";$("refresh").disabled=true;
   if(!api?.isConfigured()){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
   try{
-   const token=$("adminToken").value.trim();
-   if(!token){$("status").textContent="Zadej Admin token pro načtení statistik.";return;}
-   const data=await api.get("/summary",{headers:{"X-Admin-Token":token}});
+   const data=await api.get("/summary");
    $("sessions").textContent=number(data.sessions);
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
@@ -193,7 +191,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     rows.appendChild(tr);
    });
    $("status").textContent="Aktualizováno: "+new Intl.DateTimeFormat("cs-CZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
-  }catch(error){$("status").textContent=error.message==="Unauthorized"?"Neplatný Admin token.":("Statistiky se nepodařilo načíst ("+error.message+"). Ověř Worker a přístup.");}
+  }catch(error){$("status").textContent="Statistiky se nepodařilo načíst ("+error.message+"). Ověř dostupnost analytického Workeru.";}
   finally{$("refresh").disabled=false;}
  }
  $("deleteHistory").addEventListener("click",async()=>{

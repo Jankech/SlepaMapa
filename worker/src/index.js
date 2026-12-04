@@ -208,9 +208,9 @@ export default {
       return json({ok:true,action,...counts},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
-      if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
+      // Summary is read-only analytics; ADMIN_TOKEN is reserved for destructive admin actions.
       const cache = globalThis.caches?.default;
-      const cacheKey = new Request(url.origin + "/__slepamapa_cache/summary/" + await hmacHex(env.ADMIN_TOKEN, "summary"), { method: "GET" });
+      const cacheKey = new Request(url.origin + "/__slepamapa_cache/summary/public", { method: "GET" });
       if (cache) {
         try {
           const cached = await cache.match(cacheKey);
