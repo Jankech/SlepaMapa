@@ -377,3 +377,156 @@ main.setup aside{width:100%;max-width:none;margin:0;padding:0;border:0;border-ra
  .landing-footer{margin:16px 16px 0}
  .popular-exercises{padding:18px 16px}
 }
+
+
+/* Definitive app-shell layout: visible hero, pinned search/filters, square UI */
+@media (min-width:0px) {
+  html, body { height:100%; }
+  body { overflow:hidden; }
+  .home-header {
+    position:relative!important; z-index:100!important;
+    display:flex!important; align-items:center!important; justify-content:space-between!important;
+    width:100%; height:72px!important; min-height:72px!important;
+    padding:10px clamp(16px,3vw,34px)!important;
+    border-radius:0!important; box-shadow:none!important;
+  }
+  .home-header > .menu-toggle {
+    display:flex!important; flex:0 0 48px!important; flex-direction:column!important;
+    align-items:center!important; justify-content:center!important; gap:5px!important;
+    width:48px!important; min-width:48px!important; max-width:48px!important;
+    height:44px!important; min-height:44px!important; margin:0!important; padding:8px!important;
+    border:1px solid rgba(255,255,255,.35)!important; border-radius:0!important;
+    background:transparent!important; box-shadow:none!important; appearance:none;
+  }
+  .home-header > .menu-toggle span {
+    display:block!important; width:26px!important; height:2px!important; min-height:2px!important;
+    margin:0!important; padding:0!important; border:0!important; border-radius:0!important;
+    background:#fff!important; opacity:1!important;
+  }
+  main.setup {
+    display:block!important; width:100%!important; max-width:none!important;
+    height:calc(100dvh - 72px)!important; min-height:0!important;
+    margin:0!important; padding:0!important; overflow-y:auto!important;
+    overflow-x:hidden!important; overscroll-behavior:contain;
+    background:#f3f6f8!important;
+  }
+  main.setup aside {
+    width:100%!important; max-width:none!important; height:auto!important;
+    min-height:0!important; margin:0!important; padding:0!important;
+    border:0!important; border-radius:0!important; box-shadow:none!important;
+    background:transparent!important; overflow:visible!important;
+  }
+  .landing { width:100%; max-width:none; margin:0; padding:0 0 28px!important; }
+  .compact-hero {
+    display:block!important; width:100%; min-height:230px; margin:0!important;
+    padding:clamp(28px,5vw,56px) clamp(20px,5vw,64px)!important;
+    border:0!important; border-radius:0!important; box-shadow:none!important;
+    background:linear-gradient(115deg,#102f46 0%,#15526a 68%,#187c83 100%)!important;
+    color:#fff;
+  }
+  .compact-hero:after { border-radius:0!important; }
+  .catalog-sticky {
+    position:sticky!important; top:0!important; z-index:80!important;
+    width:100%; padding:0; margin:0;
+    background:#f3f6f8!important;
+    border-bottom:1px solid #d5e0e6;
+    box-shadow:0 5px 12px rgba(17,48,67,.06);
+  }
+  .catalog-toolbar {
+    display:grid!important; grid-template-columns:minmax(0,1fr) minmax(260px,380px)!important;
+    align-items:end!important; gap:24px!important;
+    padding:22px clamp(18px,4vw,48px) 14px!important; margin:0!important;
+  }
+  .catalog-toolbar h2 { margin:5px 0!important; }
+  .catalog-search { display:block!important; width:100%!important; min-width:0!important; flex:initial!important; }
+  .catalog-search input {
+    display:block; width:100%!important; min-height:50px!important; padding:12px 14px!important;
+    border:1px solid #bdcfd9!important; border-radius:0!important;
+    background:#fff!important; box-shadow:none!important; font-size:15px!important;
+  }
+  .category-nav {
+    display:flex!important; flex-wrap:nowrap!important; gap:0!important;
+    width:100%; margin:0!important; padding:0 clamp(18px,4vw,48px) 14px!important;
+    overflow-x:auto!important; overflow-y:hidden!important; scrollbar-width:none;
+  }
+  .category-nav::-webkit-scrollbar { display:none; }
+  .category-nav a {
+    flex:0 0 auto!important; padding:9px 15px!important; margin:0!important;
+    border:1px solid #cbd9e1!important; border-right:0!important;
+    border-radius:0!important; background:#fff!important; color:#244b62!important;
+    transform:none!important; box-shadow:none!important; white-space:nowrap;
+  }
+  .category-nav a:last-child { border-right:1px solid #cbd9e1!important; }
+  #exerciseCatalog { padding:0 clamp(18px,4vw,48px)!important; }
+  .catalog-category { margin:0!important; padding:22px 0 26px!important; scroll-margin-top:210px!important; }
+  .catalog-heading { font-size:21px!important; }
+  .catalog-heading small {
+    padding:4px 8px!important; border-radius:0!important;
+    background:#e4edef!important;
+  }
+  .catalog-grid {
+    display:grid!important; grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;
+    gap:0!important; border-top:1px solid #d5e0e6; border-left:1px solid #d5e0e6;
+  }
+  .exercise-card {
+    display:flex!important; min-height:118px!important; margin:0!important;
+    padding:17px!important; border:0!important; border-right:1px solid #d5e0e6!important;
+    border-bottom:1px solid #d5e0e6!important; border-radius:0!important;
+    box-shadow:none!important; background:#fff!important; transform:none!important;
+  }
+  .exercise-card:before { border-radius:0!important; }
+  .exercise-card:hover { background:#f8fbfc!important; box-shadow:none!important; transform:none!important; }
+  .exercise-card strong { font-size:16px; }
+  .exercise-card span { display:block!important; }
+  .exercise-card small { border-radius:0!important; }
+  .catalog-empty { border-radius:0!important; }
+  .exercise-selector, .exercise-selector[open] {
+    display:block!important; position:static!important; inset:auto!important;
+    max-height:none!important; margin:0!important; padding:0!important;
+    border:0!important; border-radius:0!important; box-shadow:none!important;
+    background:transparent!important; overflow:visible!important;
+  }
+  .exercise-selector>summary { display:none!important; }
+  .exercise-selector #exerciseCatalog { padding:0 clamp(18px,4vw,48px)!important; }
+  .landing-controls { border-radius:0!important; box-shadow:none!important; }
+  .landing-footer { border-radius:0!important; }
+  .app-menu { border-radius:0!important; }
+}
+@media (max-width:760px) {
+  .home-header { height:64px!important; min-height:64px!important; padding:8px 14px!important; }
+  .home-brand .brand-logo { width:38px!important; height:38px!important; }
+  .home-brand strong { font-size:18px!important; }
+  .home-brand small { font-size:9px!important; }
+  main.setup { height:calc(100dvh - 64px)!important; }
+  .compact-hero { min-height:0!important; padding:25px 20px 28px!important; }
+  .compact-hero h2 { font-size:clamp(29px,8vw,38px)!important; margin:9px 0!important; }
+  .compact-hero p { max-width:38rem; font-size:14px!important; line-height:1.5!important; }
+  .hero-highlights { gap:8px 14px!important; font-size:11px!important; }
+  .catalog-toolbar {
+    display:block!important; padding:18px 16px 12px!important;
+  }
+  .catalog-toolbar h2 { font-size:23px!important; }
+  .catalog-toolbar p { font-size:12px!important; }
+  .catalog-search { margin-top:12px!important; }
+  .catalog-search input { min-height:46px!important; font-size:16px!important; }
+  .category-nav { padding:0 16px 12px!important; }
+  .category-nav a { padding:9px 12px!important; font-size:12px!important; }
+  #exerciseCatalog,.exercise-selector #exerciseCatalog { padding:0 16px!important; }
+  .catalog-category,.exercise-selector .catalog-category { padding:17px 0 20px!important; }
+  .catalog-heading,.exercise-selector .catalog-heading { font-size:18px!important; margin-bottom:9px!important; }
+  .catalog-grid,.exercise-selector .catalog-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .exercise-card,.exercise-selector .exercise-card {
+    min-height:105px!important; padding:12px!important;
+  }
+  .exercise-card strong { font-size:15px!important; }
+  .exercise-card span { display:none!important; }
+  .exercise-card small { padding-top:7px!important; font-size:10px!important; }
+  .landing-footer { margin:16px!important; }
+}
+@media (max-width:390px) {
+  .catalog-toolbar h2 { font-size:21px!important; }
+  .category-nav a { padding:8px 10px!important; }
+  .exercise-card { min-height:100px!important; padding:10px!important; }
+}
