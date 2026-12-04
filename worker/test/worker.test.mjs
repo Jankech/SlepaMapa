@@ -52,6 +52,32 @@ test("public writes fail closed if the rate-limit binding is missing", async () 
   assert.equal(response.status, 503);
 });
 
+test("public writes fail closed if no HMAC secret is configured", async () => {
+  let called = false;
+  const response = await worker.fetch(request("/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "test" }),
+  }), {
+    ALLOWED_ORIGINS: ORIGIN,
+    WRITE_RATE_LIMITER: { limit: async () => { called = true; return { success: true }; } },
+  });
+  assert.equal(response.status, 503);
+  assert.equal(called, false);
+});
+
+test("POST /delete rejects requests without ADMIN_TOKEN", async () => {
+  const response = await worker.fetch(request("/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "preview" }),
+  }), {
+    ALLOWED_ORIGINS: ORIGIN,
+    SESSIONS: { list: async () => ({ keys: [] }) },
+  });
+  assert.equal(response.status, 401);
+});
+
 test("public writes reject payloads larger than 64 KB", async () => {
   const response = await worker.fetch(request("/feedback", {
     method: "POST",
