@@ -159,9 +159,9 @@ export default {
     }
     if (url.pathname === "/summary" && request.method === "GET") {
       if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
-      const cache = globalThis.caches?.default;
-      const cacheKey = new Request(url.origin + "/__slepamapa_cache/summary/" + await hmacHex(env.ADMIN_TOKEN, "summary"), { method: "GET" });
-      if (cache) { const cached = await cache.match(cacheKey); if (cached) return new Response(cached.body, { status: cached.status, headers: { ...Object.fromEntries(cached.headers), ...headers, "X-Analytics-Cache": "HIT" } }); }
+      const cacheKey = "analytics:summary:" + await hmacHex(env.ADMIN_TOKEN, "summary");
+      const cached = await env.SESSIONS.get(cacheKey, "json");
+      if (cached) return json(cached, 200, headers);
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
@@ -204,10 +204,9 @@ export default {
         const toVisitors = map => [...map].map(([id,count])=>({id,count})).sort((a,b)=>a.id.localeCompare(b.id));
         return {date:key,count:byDay.get(key)||0,visitors:toVisitors(byDayVisitors.get(key)||new Map()),hourly:hourlyMaps.map(toVisitors)};
       });
-      const response = json({sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
-      const cacheable = new Response(response.body, { status: 200, headers: { ...Object.fromEntries(response.headers), "Cache-Control": "public, max-age=30" } });
-      if (cache) await cache.put(cacheKey, cacheable.clone());
-      return cacheable;
+      const summary = {sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"};
+      await env.SESSIONS.put(cacheKey, JSON.stringify(summary), { expirationTtl: 30 });
+      return json(summary, 200, headers);
     }
     return json({error:"Not found"},404,headers);
     } catch (error) {
