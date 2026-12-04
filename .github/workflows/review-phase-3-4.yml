@@ -59,12 +59,28 @@ jobs:
       - name: Validate Wrangler production config
         working-directory: worker
         run: npx --yes wrangler@latest deploy --dry-run
-      - name: Verify Preview isolation is explicit and not deployable before provisioning
-        shell: bash
+      - name: Verify Preview isolation config (placeholder or provisioned values)
+        working-directory: worker
         run: |
-          grep -q 'name = "slepamapa-analytics-preview"' worker/wrangler.toml
-          grep -q 'id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"' worker/wrangler.toml
-          grep -q 'ALLOWED_ORIGINS = "https://REPLACE_WITH_PREVIEW_ORIGIN"' worker/wrangler.toml
+          python - <<'PY'
+          import re
+          import tomllib
+          from pathlib import Path
+
+          config = tomllib.loads(Path("wrangler.toml").read_text(encoding="utf-8"))
+          preview = config["env"]["preview"]
+          production_kv = config["kv_namespaces"][0]["id"]
+          preview_kv = preview["kv_namespaces"][0]["id"]
+          assert config["name"] != preview["name"], "Preview must use a separate Worker name"
+          assert preview_kv != production_kv, "Preview must never share production KV"
+          assert preview_kv == "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID" or re.fullmatch(r"[0-9a-fA-F]{32}", preview_kv), "Preview KV ID must be provisioned or remain an explicit placeholder"
+          production_origin = config.get("vars", {}).get("ALLOWED_ORIGINS", "")
+          preview_origin = preview.get("vars", {}).get("ALLOWED_ORIGINS", "")
+          assert preview_origin.startswith("https://") and preview_origin != production_origin, "Preview needs its own HTTPS origin"
+          production_limits = {str(item["namespace_id"]) for item in config.get("ratelimits", [])}
+          preview_limits = {str(item["namespace_id"]) for item in preview.get("ratelimits", [])}
+          assert preview_limits and production_limits.isdisjoint(preview_limits), "Preview rate-limit namespace must be separate"
+          PY
       - name: Verify production deployment is main-only
         shell: bash
         run: |
