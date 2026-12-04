@@ -9,6 +9,9 @@ export default {
     const url = new URL(request.url);
     const publicWrite = request.method === "POST" && ["/feedback", "/issue", "/request", "/session", "/leaderboard"].includes(url.pathname);
     if (publicWrite) {
+      const declaredLength = Number(request.headers.get("Content-Length") || 0);
+      if (declaredLength > 65536) return json({ error: "Payload too large" }, 413, headers);
+      if (!declaredLength && (await request.clone().arrayBuffer()).byteLength > 65536) return json({ error: "Payload too large" }, 413, headers);
       if (!env.WRITE_RATE_LIMITER || typeof env.WRITE_RATE_LIMITER.limit !== "function") return json({ error: "Write protection is temporarily unavailable" }, 503, headers);
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const rateKey = await hmacHex(env.IP_HASH_SECRET || env.ADMIN_TOKEN || "slepamapa-rate-limit", url.pathname + ":" + ip);
