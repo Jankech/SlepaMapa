@@ -2,7 +2,7 @@
  const APP_VERSION='v2.1.2';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
  const $=id=>document.getElementById(id);$('openExerciseSelector')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'center'});}});$('homeMenuButton')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=!panel.open;$('homeMenuButton').setAttribute('aria-expanded',String(panel.open));if(panel.open)panel.scrollIntoView({behavior:'smooth',block:'nearest'});}});$('exerciseSelector')?.addEventListener('toggle',()=>{$('homeMenuButton')?.setAttribute('aria-expanded',String($('exerciseSelector').open));});let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
- let itemByNormalizedName=new Map(),itemByCode=new Map(),featuresByName=new Map(),featureByName=new Map();
+ let itemByNormalizedName=new Map(),itemByCode=new Map(),featuresByName=new Map(),featureByName=new Map(),projectedPointCache=new WeakMap();
  const mapEl=$('map');let mapStatus=null;let riverState={};
  window.__slepaExerciseContext=()=>({id:exercise?.id||$('exerciseSelect')?.value||'',title:exercise?.appTitle||$('exerciseSelect')?.selectedOptions?.[0]?.textContent||''});
  window.__slepaMapContext=()=>{if(!map)return {};const center=map.getCenter();return {center:{lng:center.lng,lat:center.lat},zoom:map.getZoom()};};$('setupVersion').textContent=APP_VERSION;$('appVersion').textContent='Slepá mapa '+APP_VERSION;
@@ -16,8 +16,7 @@
   if(exercise?.zoomToTarget&&target){
    const feature=getFeatureByName(target);
    const coords=[];
-   const visit=value=>{if(!Array.isArray(value))return;if(typeof value[0]==='number'&&typeof value[1]==='number')coords.push(value);else value.forEach(visit);};
-   visit(feature?.geometry?.coordinates);
+   visitCoordinates(feature?.geometry?.coordinates,coordinate=>{coords.push(coordinate);});
    if(coords.length){
     const extent=coords.reduce((box,point)=>({west:Math.min(box.west,point[0]),east:Math.max(box.east,point[0]),south:Math.min(box.south,point[1]),north:Math.max(box.north,point[1])}),{west:Infinity,east:-Infinity,south:Infinity,north:-Infinity});
     bounds=[[extent.west,extent.south],[extent.east,extent.north]];
@@ -93,8 +92,7 @@
  function panPreviewIntoVisibleArea(features){
   if(!map||!features.length)return;
   const coords=[];
-  const walk=value=>{if(!Array.isArray(value))return;if(typeof value[0]==='number'&&typeof value[1]==='number')coords.push(value);else value.forEach(walk);};
-  features.forEach(feature=>walk(feature.geometry?.coordinates));
+  features.forEach(feature=>visitCoordinates(feature.geometry?.coordinates,coordinate=>{coords.push(coordinate);}));
   if(!coords.length)return;
   const bounds=coords.reduce((b,c)=>({minX:Math.min(b.minX,c[0]),maxX:Math.max(b.maxX,c[0]),minY:Math.min(b.minY,c[1]),maxY:Math.max(b.maxY,c[1])}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity});
   const center=[(bounds.minX+bounds.maxX)/2,(bounds.minY+bounds.maxY)/2];
@@ -309,18 +307,22 @@
   }
  }
  function normalized(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('cs').replace(/[^a-z0-9]/g,'');}
- function featureMatchesBounds(feature,bounds){
-  if(!bounds)return true;
-  let found=false;
-  const visit=value=>{
-   if(found||!Array.isArray(value))return;
-   if(typeof value[0]==='number'&&typeof value[1]==='number'){
-    if(value[0]>=bounds[0]&&value[0]<=bounds[2]&&value[1]>=bounds[1]&&value[1]<=bounds[3])found=true;
-   }else value.forEach(visit);
-  };
-  visit(feature.geometry?.coordinates);return found;
- }
- function normalizedName(s){return normalized(s).replace(/kraj/g,'');}
+ function visitCoordinates(value,callback){
+   if(!Array.isArray(value))return false;
+   if(typeof value[0]==='number'&&typeof value[1]==='number')return callback(value)===true;
+   for(const child of value)if(visitCoordinates(child,callback))return true;
+   return false;
+  }
+  function featureMatchesBounds(feature,bounds){
+   if(!bounds)return true;
+   return visitCoordinates(feature.geometry?.coordinates,coordinate=>coordinate[0]>=bounds[0]&&coordinate[0]<=bounds[2]&&coordinate[1]>=bounds[1]&&coordinate[1]<=bounds[3]);
+  }
+  function projectCoordinate(coordinate){
+   let point=projectedPointCache.get(coordinate);
+   if(!point){const projected=map.project(coordinate);point={x:projected.x,y:projected.y};projectedPointCache.set(coordinate,point);}
+   return {x:point.x,y:point.y};
+  }
+  function normalizedName(s){return normalized(s).replace(/kraj/g,'');}
   function indexExerciseItems(items){
    itemByNormalizedName=new Map();itemByCode=new Map();
    for(const item of items){
@@ -329,13 +331,17 @@
    }
   }
   function getFeatureByName(name){return featureByName.get(name)||null;}
- function updateResultLayers(){
-  map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:resultFeatures});
-  map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:resultLabels});
-  map?.getSource('river-temp-line')?.setData({type:'FeatureCollection',features:tempFeatures});
-  map?.getSource('river-temp-label')?.setData({type:'FeatureCollection',features:tempLabels});
- }
- function makeLabel(feature,color){
+ function updateResultLayers(updateResults=true,updateTemporary=true){
+   if(updateResults){
+    map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:resultFeatures});
+    map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:resultLabels});
+   }
+   if(updateTemporary){
+    map?.getSource('river-temp-line')?.setData({type:'FeatureCollection',features:tempFeatures});
+    map?.getSource('river-temp-label')?.setData({type:'FeatureCollection',features:tempLabels});
+   }
+  }
+  function makeLabel(feature,color){
   if(feature.geometry.type==='Polygon'||feature.geometry.type==='MultiPolygon'){
    const polygon=feature.geometry.type==='Polygon'?feature.geometry.coordinates:feature.geometry.coordinates[0];
    const ring=polygon[0];if(!ring?.length)return null;
@@ -440,10 +446,10 @@
   if(ok){
    score++;riverState[correct]='done';
    if(feature){resultFeatures=resultFeatures.filter(f=>canonicalName(f.properties.name)!==correct);resultFeatures.push({...feature,properties:{...feature.properties,color:'#16833b'}});resultLabels=resultLabels.filter(f=>canonicalName(f.properties.name)!==correct);}
-   document.body.classList.remove('identify-keyboard');selectedOnMap=null;hintLevel=0;clearTemporary();stats();renderRiverList();updateResultLayers();renderTask();$('feedback').textContent=score===rivers.length?'Výborně! Všechny položky máš správně pojmenované.':'Správně! Položka je označena zeleně. Klikni na další položku.';
+   document.body.classList.remove('identify-keyboard');selectedOnMap=null;hintLevel=0;clearTemporary();stats();renderRiverList();updateResultLayers(true,false);renderTask();$('feedback').textContent=score===rivers.length?'Výborně! Všechny položky máš správně pojmenované.':'Správně! Položka je označena zeleně. Klikni na další položku.';
   }else{
    errors++;stats();
-   if(feature){tempFeatures=[{...feature,properties:{...feature.properties,color:'#d97706'}}];tempLabels=[];updateResultLayers();}
+   if(feature){tempFeatures=[{...feature,properties:{...feature.properties,color:'#d97706'}}];tempLabels=[];updateResultLayers(false,true);}
    $('feedback').textContent='Nesprávně. Za okamžik můžeš pokračovat další položkou.';
    input.select();
    clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{advanceTimer=null;document.body.classList.remove('identify-keyboard');selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Vyber další položku na mapě.';},1300);
@@ -458,7 +464,7 @@
   // false edge across the entire map and make those areas impossible to click.
   const worldWidth=512*Math.pow(2,map.getZoom());
   const projectRing=(coordinates,referenceX)=>{
-   const projected=coordinates.map(c=>map.project(c));
+   const projected=coordinates.map(projectCoordinate);
    for(let i=1;i<projected.length;i++){
     const dx=projected[i].x-projected[i-1].x;
     if(dx>worldWidth/2)projected[i].x-=worldWidth;
@@ -505,8 +511,7 @@
    for(const line of lines){
     let prev=null;
     for(const coord of line){
-     const projected=map.project([coord[0],coord[1]]);
-     const cur={x:projected.x,y:projected.y};
+     const cur=projectCoordinate(coord);
      if(prev){
       const dx=cur.x-prev.x,dy=cur.y-prev.y;
       const t=Math.max(0,Math.min(1,((point.x-prev.x)*dx+(point.y-prev.y)*dy)/(dx*dx+dy*dy||1)));
@@ -547,7 +552,7 @@
    if(!map){
     const baseStyle=exercise.baseMap?.style||'LIGHT';
     // Start at world scale; initializeExerciseLayer zooms to the exercise area after loading.
-    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:0,lat:15},zoom:1.3,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.addControl(new smartmapsgl.NavigationControl(),'top-right');mapStatus=document.createElement('div');mapStatus.id='mapStatus';mapStatus.className='loading';mapStatus.textContent='Načítám geografická data…';mapEl.appendChild(mapStatus);const reportButton=document.createElement('button');reportButton.id='reportIssueButton';reportButton.type='button';reportButton.textContent='⚑ Nahlásit problém';reportButton.style.cssText='position:absolute;z-index:11;top:58px;left:12px;width:auto;margin:0;padding:8px 11px;background:rgba(255,255,255,.95);color:#173b57;border:1px solid #cbd5df;border-radius:8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)';mapEl.appendChild(reportButton);
+    map=new smartmapsgl.Map({apiKey,container:'map',center:{lng:0,lat:15},zoom:1.3,style:smartmapsgl.MapStyle[baseStyle]||smartmapsgl.MapStyle.LIGHT});map.on('move',()=>{projectedPointCache=new WeakMap();});map.on('resize',()=>{projectedPointCache=new WeakMap();});map.addControl(new smartmapsgl.NavigationControl(),'top-right');mapStatus=document.createElement('div');mapStatus.id='mapStatus';mapStatus.className='loading';mapStatus.textContent='Načítám geografická data…';mapEl.appendChild(mapStatus);const reportButton=document.createElement('button');reportButton.id='reportIssueButton';reportButton.type='button';reportButton.textContent='⚑ Nahlásit problém';reportButton.style.cssText='position:absolute;z-index:11;top:58px;left:12px;width:auto;margin:0;padding:8px 11px;background:rgba(255,255,255,.95);color:#173b57;border:1px solid #cbd5df;border-radius:8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)';mapEl.appendChild(reportButton);
     map.on('load',async()=>{
      try{
       map.addSource('rivers',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
