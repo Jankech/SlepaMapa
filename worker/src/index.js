@@ -86,11 +86,20 @@ export default {
       } while(cursor);
       const compare=(a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at);
       entries.sort(compare);
-      if(entries.length>=10&&compare(entry,entries[9])>=0) return json({accepted:false,entries:entries.slice(0,10)},200,headers);
+      const pruneEntries=async list=>{
+        const stale=list.slice(10).filter(item=>item?.id);
+        await Promise.all(stale.map(item=>env.SESSIONS.delete(prefix+item.id)));
+        return list.slice(0,10);
+      };
+      if(entries.length>=10&&compare(entry,entries[9])>=0){
+        const top=await pruneEntries(entries);
+        return json({accepted:false,entries:top},200,headers);
+      }
       const key=prefix+id;
       await env.SESSIONS.put(key,JSON.stringify(entry));
       entries.push(entry);entries.sort(compare);
-      return json({accepted:true,entry,entries:entries.slice(0,10)},200,headers);
+      const top=await pruneEntries(entries);
+      return json({accepted:true,entry,entries:top},200,headers);
     }
     if (url.pathname === "/delete" && request.method === "POST") {
       if (!env.ADMIN_TOKEN || request.headers.get("X-Admin-Token") !== env.ADMIN_TOKEN) return json({error:"Unauthorized"},401,headers);
@@ -127,6 +136,7 @@ export default {
       return json({ok:true,action,...counts},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
+      if (!env.ADMIN_TOKEN || request.headers.get("X-Admin-Token") !== env.ADMIN_TOKEN) return json({error:"Unauthorized"},401,headers);
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });

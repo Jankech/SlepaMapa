@@ -10,7 +10,6 @@ ROOT=Path(__file__).resolve().parents[1]
 CONFIG_PATH=ROOT/"exercises"/"Cesko"/"okresy.json"
 GEODATA=ROOT/"geodata"
 PAGE_SIZE=50
-RETRIES=6
 USER_AGENT="SlepaMapa-geodata-builder/1.1"
 
 
