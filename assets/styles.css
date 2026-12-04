@@ -174,8 +174,6 @@ body:has(.exercise-header) #backToSetup{display:none}
 /* Simplified mobile landing header */
 .home-header{height:56px;min-height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-header h1{font-size:20px;line-height:1;margin:0}
-.home-menu-button{width:42px;height:42px;flex:0 0 42px;margin:0;padding:9px;border:0;border-radius:9px;background:transparent;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
-.home-menu-button span{display:block;width:22px;height:2px;border-radius:2px;background:currentColor}
 main.setup{height:calc(100dvh - 56px)}
 @media(max-width:760px){
  main.setup{height:calc(100dvh - 56px);overflow-y:auto}
@@ -194,9 +192,6 @@ main.setup{height:calc(100dvh - 56px)}
  #setupPanel[hidden],#exercisePanel[hidden],#map[hidden],[hidden]{display:none!important}
  .home-header{position:relative;height:58px;min-height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
  .home-header h1{margin:0;font-size:21px}
- .home-header .home-menu-button,
- #homeMenuButton{display:flex!important;position:static!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:9px!important;flex:0 0 42px!important;background:transparent!important;border:0!important;box-shadow:none!important}
- #homeMenuButton span{width:22px;height:2px;background:#fff;border-radius:2px;display:block}
  main.setup{display:block!important;position:static!important;width:100%;height:auto!important;min-height:calc(100dvh - 58px);max-height:none;overflow:visible!important;margin:0;padding:0}
  main.setup aside{display:block!important;position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 16px 22px!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
  #setupPanel:not([hidden]),.landing{display:block!important;width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:14px 0 20px!important}
