@@ -83,7 +83,7 @@ Lokální soubory GeoJSON jsou ve složce `geodata/`. Stahovací skripty jsou ur
 - `localize-czech-rivers.py`: české řeky a vodní plochy
 - `localize-czech-districts.py`: české okresy
 - `download-slovakia-rivers.mjs`: samostatný Node.js workflow pro slovenské řeky z OpenStreetMap / Overpass
-- `validate_geodata.py`: kontrola všech lokálních zdrojů a úplnosti položek cvičení
+- `validate_geodata.py`: strukturální kontrola všech souborů v `geodata/` a úplnost položek všech cvičení, která na ně odkazují
 - `optimize_geojson.py`: reprodukovatelné Douglas-Peucker zjednodušení, redukce přesnosti, oprava validity kandidátu a omezení properties; nikdy nepřepisuje zdrojové soubory
 
 Každý downloader zapisuje nejprve do dočasného souboru a teprve poté atomicky nahradí cíl. Po stažení spusťte `python scripts/validate_geodata.py`. Optimalizace se v PR vytváří do `geodata-preview/`; neplatné zdrojové geometrie se označí a ponechají beze změny v kandidátu; nevalidní výstup po zjednodušení nebo redukci přesnosti se opravuje pomocí Shapely `make_valid`. Před případným převzetím kandidátů je nutné zkontrolovat per-file report, vizuální porovnání `compare.html` a hit-test regresní kontroly. Geodata se neupravují ručně.
