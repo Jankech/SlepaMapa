@@ -40,12 +40,27 @@ def optimize_feature(feature, tolerance, precision, required_properties=None):
     if comparison_source.is_empty or not comparison_source.is_valid:
         raise ValueError("source geometry could not be repaired: " + explain_validity(comparison_source))
 
-    simplified = (comparison_source.simplify(tolerance, preserve_topology=True)
-                  if tolerance > 0 else comparison_source)
+    simplified = comparison_source.simplify(tolerance, preserve_topology=False) if tolerance > 0 else comparison_source
+    if simplified.is_empty:
+        simplified = comparison_source
+    if not simplified.is_valid:
+        simplified = make_valid(simplified)
+    if simplified.is_empty or not simplified.is_valid:
+        raise ValueError("simplified geometry could not be repaired: " + explain_validity(simplified))
+
     geometry_json = round_nested(mapping(simplified), precision)
     candidate = shape(geometry_json)
-    if candidate.is_empty or not candidate.is_valid:
-        raise ValueError("optimized geometry is invalid: " + explain_validity(candidate))
+    precision_repaired = False
+    if candidate.is_empty:
+        candidate = simplified
+        geometry_json = mapping(candidate)
+        precision_repaired = True
+    elif not candidate.is_valid:
+        candidate = make_valid(candidate)
+        if candidate.is_empty or not candidate.is_valid:
+            raise ValueError("precision-reduced geometry could not be repaired: " + explain_validity(candidate))
+        geometry_json = mapping(candidate)
+        precision_repaired = True
 
     properties = feature.get("properties") or {}
     required = {str(key).lower() for key in (required_properties or set())}
@@ -61,7 +76,7 @@ def optimize_feature(feature, tolerance, precision, required_properties=None):
         "properties": kept,
         "geometry": geometry_json,
     }
-    return result, original, comparison_source, candidate, source_invalid
+    return result, original, comparison_source, candidate, source_invalid, precision_repaired
 
 
 def process(path, output_dir, original_dir, tolerance, precision, required_properties=None):
@@ -69,14 +84,16 @@ def process(path, output_dir, original_dir, tolerance, precision, required_prope
     if source.get("type") != "FeatureCollection" or not isinstance(source.get("features"), list):
         raise ValueError(f"{path}: not a FeatureCollection")
 
+    print(f"Processing {path.name}: {len(source['features'])} features", flush=True)
     optimized, distances, hit_tests = [], [], []
-    invalid_sources, type_changes = 0, 0
+    invalid_sources, precision_repairs, type_changes = 0, 0, 0
     for feature in source["features"]:
-        result, original, comparison_source, candidate, source_invalid = optimize_feature(
+        result, original, comparison_source, candidate, source_invalid, precision_repaired = optimize_feature(
             feature, tolerance, precision, required_properties
         )
         optimized.append(result)
         invalid_sources += int(source_invalid)
+        precision_repairs += int(precision_repaired)
         type_changes += int(original.geom_type != candidate.geom_type)
         distances.append(comparison_source.hausdorff_distance(candidate))
         probe = comparison_source.representative_point()
@@ -96,7 +113,7 @@ def process(path, output_dir, original_dir, tolerance, precision, required_prope
         shutil.copyfile(path, original_target)
 
     original_size, optimized_size = path.stat().st_size, target.stat().st_size
-    return {
+    result = {
         "file": path.name,
         "features": len(optimized),
         "original_bytes": original_size,
@@ -105,11 +122,15 @@ def process(path, output_dir, original_dir, tolerance, precision, required_prope
         "reduction_percent": round((1 - optimized_size / original_size) * 100, 2) if original_size else 0,
         "max_hausdorff_degrees": max(distances, default=0),
         "source_invalid_features": invalid_sources,
+        "precision_repaired_features": precision_repairs,
         "geometry_type_changes": type_changes,
         "hit_test_probes": len(hit_tests),
         "hit_test_preserved": sum(hit_tests),
         "hit_test_preserved_percent": round(sum(hit_tests) / len(hit_tests) * 100, 2) if hit_tests else 100,
     }
+    print(f"Finished {path.name}: {result['reduction_percent']}% smaller; "
+          f"{result['hit_test_preserved_percent']}% hit-test probes preserved", flush=True)
+    return result
 
 
 def configured_properties(root):
@@ -179,6 +200,7 @@ def main():
     args.report.write_text(json.dumps({
         "tolerance": args.tolerance,
         "precision": args.precision,
+        "simplification": "Douglas-Peucker + make_valid",
         "shapely_version": shapely.__version__,
         "geos_version": shapely.geos_version_string,
         "files": report,
