@@ -103,7 +103,7 @@ Používané proměnné a secrets v Cloudflare Worker environment:
 
 Názvy proměnných jsou citlivé na velikost písmen. V kódu používejte přesně `env.EMAIL_TO`, `env.EMAIL_FROM` a `env.RESEND_API_KEY`.
 
-Worker obsluhuje ukládání zpětné vazby, hlášení chyb a návrhů, ukládání průběhu cvičení, žebříček, administrátorské mazání a souhrnnou analytiku. E-mailová notifikace je best-effort: chyba poskytovatele e-mailu nezruší již uloženou zprávu; detail chyby je zaznamenán v Cloudflare Worker logs.
+Worker obsluhuje ukládání zpětné vazby, hlášení chyb a návrhů, ukládání průběhu cvičení, žebříček, administrátorské mazání a souhrnnou analytiku. Veřejné zápisy `/feedback`, `/issue`, `/request`, `/session` a POST `/leaderboard` mají Cloudflare Rate Limiting binding (60 požadavků/minutu a IP+endpoint); při chybějícím bindingu se zápis odmítne. `/summary` i `/delete` vyžadují `ADMIN_TOKEN` a porovnávají jej konstantním časem. HMAC-SHA256 pro pseudonymizaci IP a rate-limit klíče používá společnou funkci. E-mailová notifikace je best-effort: chyba poskytovatele e-mailu nezruší již uloženou zprávu; detail chyby je zaznamenán v Cloudflare Worker logs.
 
 Konfigurace nasazení je v `worker/wrangler.toml`. Tajné hodnoty nikdy neukládejte do repozitáře ani do klientského JavaScriptu.\n\n**Bezpečnostní poznámka:** endpoint `/delete` ověřuje `ADMIN_TOKEN`, ale endpoint `/summary` v aktuální implementaci autentizaci nevyžaduje. CORS a skrytá URL administrace nejsou autentizace; souhrnná analytická data a pseudonymní identifikátory návštěvníků proto nelze považovat za neveřejná. Před rozšířením analytiky doporučujeme chránit také `/summary` a zadávání tokenu v administraci. Worker také nemá aplikační rate limit pro veřejné odesílání zpráv.
 
@@ -118,7 +118,7 @@ Workflow soubory jsou v `.github/workflows/`:
 | `download-slovakia-rivers.yml` | Stažení lokální geometrie slovenských řek na `develop` |
 | `deploy-worker.yml` | Produkční nasazení Cloudflare Workeru z `main` při vydání verze |
 
-Webové změny se ověřují na Preview z `develop`. Samostatné Preview prostředí pro Worker zatím není nakonfigurované (chybí oddělený Worker a KV namespace), proto se Worker z bezpečnostních důvodů automaticky nenasazuje z `develop`; jeho produkční nasazení zůstává navázané na vydání z `main`.\n\nWorker deployment vyžaduje GitHub Actions secrets `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. E-mailové a KV proměnné se spravují v Cloudflare, nikoliv v GitHub Actions.
+Webové změny se ověřují na Preview z `develop`. Samostatný Preview Worker je připraven jako Wrangler environment `preview`, ale jeho nasazení zůstává vypnuté do vytvoření vlastního KV namespace a nastavení Preview origin/secrets. Postup je v `worker/PREVIEW.md`. Produkční Worker se nasazuje pouze z `main`.\n\nWorker deployment vyžaduje GitHub Actions secrets `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. E-mailové a KV proměnné se spravují v Cloudflare, nikoliv v GitHub Actions.
 
 Workflow lze podle jejich konfigurace spustit také ručně přes `workflow_dispatch`.
 

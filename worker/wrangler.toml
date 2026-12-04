@@ -7,5 +7,26 @@ keep_vars = true
 binding = "SESSIONS"
 id = "e4ec67d118e748aca3e9e50548e32f05"
 
+[[ratelimits]]
+name = "WRITE_RATE_LIMITER"
+namespace_id = 1001
+simple = { limit = 60, period = 60 }
+
 [vars]
 ALLOWED_ORIGINS = "https://slepa-mapa.cz,https://www.slepa-mapa.cz,https://jankech.github.io"
+
+# Separate Preview Worker and KV namespace. Provision the namespace before deploying.
+[env.preview]
+name = "slepamapa-analytics-preview"
+
+[[env.preview.kv_namespaces]]
+binding = "SESSIONS"
+id = "REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID"
+
+[[env.preview.ratelimits]]
+name = "WRITE_RATE_LIMITER"
+namespace_id = 1002
+simple = { limit = 60, period = 60 }
+
+[env.preview.vars]
+ALLOWED_ORIGINS = "https://REPLACE_WITH_PREVIEW_ORIGIN"
