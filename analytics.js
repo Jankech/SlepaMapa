@@ -10,10 +10,11 @@
   function begin() {
     const select = $("exerciseSelect");
     if (!select?.value || session) return;
+    const exercise = window.__slepaExerciseContext?.() || {};
     session = {
       id: crypto.randomUUID(),
       exerciseId: select.value,
-      title: select.options[select.selectedIndex]?.textContent || select.value,
+      title: exercise.title || select.options[select.selectedIndex]?.textContent || select.value,
       mode: $("modeSelect")?.value || "find",
       startedAt: new Date().toISOString()
     };
