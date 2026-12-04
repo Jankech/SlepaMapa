@@ -2,6 +2,7 @@
  const APP_VERSION='v2.1.2';const apiKey=decodeURIComponent('Nks9q7VYoJQux5c%2B2X6ZYxVhZTllaEZsBVa2B5hPTVd1xqJ6t7WBNO%2BoDJp9zo1w');
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
  const $=id=>document.getElementById(id);$('openExerciseSelector')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'center'});}});$('homeMenuButton')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=!panel.open;$('homeMenuButton').setAttribute('aria-expanded',String(panel.open));if(panel.open)panel.scrollIntoView({behavior:'smooth',block:'nearest'});}});$('exerciseSelector')?.addEventListener('toggle',()=>{$('homeMenuButton')?.setAttribute('aria-expanded',String($('exerciseSelector').open));});let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
+ let itemByNormalizedName=new Map(),itemByCode=new Map(),featuresByName=new Map(),featureByName=new Map();
  const mapEl=$('map');let mapStatus=null;let riverState={};
  window.__slepaExerciseContext=()=>({id:exercise?.id||$('exerciseSelect')?.value||'',title:exercise?.appTitle||$('exerciseSelect')?.selectedOptions?.[0]?.textContent||''});
  window.__slepaMapContext=()=>{if(!map)return {};const center=map.getCenter();return {center:{lng:center.lng,lat:center.lat},zoom:map.getZoom()};};$('setupVersion').textContent=APP_VERSION;$('appVersion').textContent='Slepá mapa '+APP_VERSION;
@@ -13,7 +14,7 @@
   if(!map)return;
   let bounds=exercise?.map?.bounds||exercise?.mapBounds||[[12.0,48.4],[18.9,51.2]];
   if(exercise?.zoomToTarget&&target){
-   const feature=fc?.features.find(item=>item.properties?.name===target);
+   const feature=getFeatureByName(target);
    const coords=[];
    const visit=value=>{if(!Array.isArray(value))return;if(typeof value[0]==='number'&&typeof value[1]==='number')coords.push(value);else value.forEach(visit);};
    visit(feature?.geometry?.coordinates);
@@ -105,7 +106,7 @@
  function previewListItem(name){
   const key='item:'+name;
   if(activePreview===key){cancelPreview();return;}
-  const matches=(fc?.features||[]).filter(feature=>feature.properties?.name===name);
+  const matches=featuresByName.get(name)||[];
   if(!matches.length){$('feedback').textContent='Geometrii položky '+name+' se nepodařilo načíst.';return;}
   clearTimeout(listPreviewTimer);activePreview=key;
   tempFeatures=matches.map(feature=>({...feature,properties:{...feature.properties,color:feature.properties.previewColor||'#f2c230'}}));
@@ -234,7 +235,8 @@
     const rawName=feature.properties?.[query.nameField];if(!feature.geometry||!rawName)continue;
     const sourceNames=[rawName,feature.properties?.NAZEV_ASCII].filter(Boolean);
     const rawCode=query.codeField?String(feature.properties?.[query.codeField]??'').trim():'';
-    const item=config.items.find(entry=>(entry.code&&rawCode&&String(entry.code).trim()===rawCode)||([entry.name,...(entry.aliases||[])].some(alias=>sourceNames.some(sourceName=>normalizedName(alias)===normalizedName(sourceName)))&&featureMatchesBounds(feature,entry.matchBounds)));
+    let item=rawCode?itemByCode.get(rawCode):null;
+     if(!item){for(const sourceName of sourceNames){const candidate=itemByNormalizedName.get(normalizedName(sourceName));if(candidate&&featureMatchesBounds(feature,candidate.matchBounds)){item=candidate;break;}}}
     if(item)features.push({type:'Feature',properties:{name:item.name,category:item.category||null,previewColor:config.previewColors?.[item.category]||null,item_id:feature.properties[query.idField]??feature.properties.OBJECTID,item_type:config.geometryType==='polygon'?'region':(sourceIndex===0?'river':'waterbody')},geometry:feature.geometry});
    }
   }
@@ -245,6 +247,8 @@
   }
   if(!features.length)throw new Error('Datové zdroje nevrátily žádnou položku cvičení. Zkontroluj názvy v datech.');
   fc={type:'FeatureCollection',features};
+  featuresByName=new Map();featureByName=new Map();
+  for(const feature of features){const name=feature.properties?.name;if(!name)continue;if(!featuresByName.has(name))featuresByName.set(name,[]);featuresByName.get(name).push(feature);if(!featureByName.has(name))featureByName.set(name,feature);}
   map.getSource('rivers').setData(fc);
   const capitalMarkers=features.filter(f=>f.properties?.category==='capital'&&(f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon')).map(f=>{
    const polygon=f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates[0];
@@ -317,6 +321,14 @@
   visit(feature.geometry?.coordinates);return found;
  }
  function normalizedName(s){return normalized(s).replace(/kraj/g,'');}
+  function indexExerciseItems(items){
+   itemByNormalizedName=new Map();itemByCode=new Map();
+   for(const item of items){
+    for(const alias of [item.name,...(item.aliases||[])]){const key=normalizedName(alias);if(key&&!itemByNormalizedName.has(key))itemByNormalizedName.set(key,item);}
+    if(item.code){const code=String(item.code).trim();if(code&&!itemByCode.has(code))itemByCode.set(code,item);}
+   }
+  }
+  function getFeatureByName(name){return featureByName.get(name)||null;}
  function updateResultLayers(){
   map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:resultFeatures});
   map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:resultLabels});
@@ -338,7 +350,7 @@
  function record(ok,name){
   if(answered)return;
   answered=true;attempts++;
-  const feature=fc?.features.find(f=>f.properties.name===name);
+  const feature=getFeatureByName(name);
   if(ok){
    score++;riverState[target]='done';
    if(feature){
@@ -352,7 +364,7 @@
    errors++;
    tempFeatures=feature?[{...feature,properties:{...feature.properties,color:'#d93025'}}]:[];
    tempLabels=feature?[makeLabel(feature,'#d93025')].filter(Boolean):[];
-   const wanted=fc?.features.find(f=>f.properties.name===target);
+   const wanted=getFeatureByName(target);
    if(wanted){
     tempFeatures.push({...wanted,properties:{...wanted.properties,color:'#e0a000'}});
     const label=makeLabel(wanted,'#e0a000');if(label)tempLabels.push(label);
@@ -366,7 +378,7 @@
  }
  function revealTarget(){
   if(!target||answered)return;
-  const feature=fc?.features.find(f=>f.properties.name===target);
+  const feature=getFeatureByName(target);
   if(!feature)return;
   tempFeatures=[{...feature,properties:{...feature.properties,color:'#e0a000'}}];
   tempLabels=[makeLabel(feature,'#e0a000')].filter(Boolean);
@@ -379,7 +391,7 @@
   if(mode==='identify'){
    if(riverState[canonicalName(name)]==='done'){$('feedback').textContent='Tuto položku už máš správně pojmenovanou. Vyber jinou.';return;}
    selectedOnMap=name;hintLevel=0;
-   const selectedFeature=fc?.features.find(f=>f.properties.name===name);
+   const selectedFeature=getFeatureByName(name);
    tempFeatures=selectedFeature?[{...selectedFeature,properties:{...selectedFeature.properties,color:'#e0a000'}}]:[];
    tempLabels=[];
    updateResultLayers();
@@ -424,7 +436,7 @@
   const limit=expected.length>=9?2:expected.length>=5?1:0;
   const exactOther=rivers.some(([,n])=>normalizedName(n)===answer&&normalizedName(n)!==expected);
   const ok=!exactOther&&editDistance(answer,expected)<=limit;
-  const feature=fc?.features.find(f=>canonicalName(f.properties.name)===correct);
+  const feature=getFeatureByName(correct);
   if(ok){
    score++;riverState[correct]='done';
    if(feature){resultFeatures=resultFeatures.filter(f=>canonicalName(f.properties.name)!==correct);resultFeatures.push({...feature,properties:{...feature.properties,color:'#16833b'}});resultLabels=resultLabels.filter(f=>canonicalName(f.properties.name)!==correct);}
@@ -527,6 +539,7 @@
   try{
    const response=await fetch(exerciseUrl(file),{cache:'no-store'});if(!response.ok)throw new Error('Nelze načíst cvičení (HTTP '+response.status+').');
    exercise=await response.json();if(!Array.isArray(exercise.items)||!exercise.items.length)throw new Error('Cvičení neobsahuje žádné položky.');
+   indexExerciseItems(exercise.items);
    rivers=exercise.items.map(item=>[item.number??'',item.name]);
    $('setupPanel').hidden=true;$('exercisePanel').hidden=false;$('map').hidden=false;$('appMain').classList.remove('setup');
    if(location.pathname==='/'){document.querySelector('header h1').textContent=exercise.appTitle||'Slepá mapa';document.querySelector('header p').textContent=exercise.subtitle||exercise.description||'Procvičování na slepé mapě';}
