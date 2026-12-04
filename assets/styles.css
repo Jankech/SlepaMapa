@@ -298,3 +298,82 @@ main.setup aside{width:100%;height:auto;margin:0;padding:0;border:0;border-radiu
  .landing-status{font-size:11px}
  .catalog-toolbar h2{font-size:25px}
 }
+
+
+/* App-like homepage refresh: one page scroll, square geometry, compact navigation */
+.home-header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;height:auto;padding:10px clamp(16px,3vw,34px);background:#12344b;color:#fff}
+.home-brand{display:flex;align-items:center;gap:12px;min-width:0;color:#fff;text-decoration:none}
+.home-brand .brand-logo{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
+.home-brand span{display:flex;flex-direction:column;gap:2px}
+.home-brand strong{font-size:20px;line-height:1.15}
+.home-brand small{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#b9cbd6}
+.home-header>p{display:none}
+.menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:44px;padding:9px;margin:0;border:1px solid rgba(255,255,255,.25);border-radius:0;background:transparent}
+.menu-toggle span{display:block;width:25px;height:2px;background:#fff}
+.app-menu{position:absolute;top:100%;right:0;left:0;z-index:120;padding:10px 16px 16px;background:#12344b;border-top:1px solid rgba(255,255,255,.15);box-shadow:0 12px 20px rgba(0,0,0,.18)}
+.app-menu[hidden]{display:none}
+.app-menu>a,.app-menu-categories>a{display:block;padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:650}
+.app-menu-categories{display:grid;grid-template-columns:1fr 1fr}
+.app-menu-categories>a{color:#d5e6ee;font-size:14px}
+main.setup{width:100%;height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+main.setup aside{width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#f3f6f8}
+.landing{max-width:1280px;margin:0 auto;padding:0 0 28px}
+.compact-hero{min-height:260px;padding:clamp(28px,5vw,58px);border-radius:0;box-shadow:none}
+.compact-hero h2{max-width:760px}
+.catalog-toolbar{display:grid;grid-template-columns:1fr minmax(240px,360px);align-items:end;gap:24px;padding:30px clamp(18px,4vw,48px) 18px}
+.catalog-toolbar h2{margin:7px 0;font-size:clamp(25px,3vw,36px);color:#172f40}
+.catalog-toolbar p{margin:0;color:#607587;line-height:1.5}
+.catalog-search input{min-height:52px;border:1px solid #c9d8e0;border-radius:0;background:#fff}
+.category-nav{display:flex;gap:0;overflow-x:auto;padding:0 clamp(18px,4vw,48px) 18px;scrollbar-width:thin}
+.category-nav a{flex:0 0 auto;padding:10px 16px;border:1px solid #d5e0e6;border-right:0;background:#fff;color:#244b62;text-decoration:none;font-weight:700}
+.category-nav a:last-child{border-right:1px solid #d5e0e6}
+#exerciseCatalog{padding:0 clamp(18px,4vw,48px)}
+.catalog-category{margin:0;padding:22px 0 26px;border-top:1px solid #d8e2e8;scroll-margin-top:84px}
+.catalog-heading{font-size:22px}
+.catalog-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;border-top:1px solid #d8e2e8;border-left:1px solid #d8e2e8}
+.exercise-card{min-height:112px;padding:18px;border:0;border-right:1px solid #d8e2e8;border-bottom:1px solid #d8e2e8;border-radius:0;box-shadow:none}
+.exercise-card:hover{transform:none;background:#f8fbfc;box-shadow:none}
+.exercise-card span{display:block}
+.exercise-card small{color:#168078}
+.exercise-selector{margin:0;border:0;border-radius:0;background:transparent}
+.exercise-selector>summary{display:none}
+.exercise-selector #exerciseCatalog{padding:0 clamp(18px,4vw,48px) 16px}
+.exercise-selector .catalog-category{margin:0;padding:22px 0 26px}
+.exercise-selector .catalog-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.landing-footer{margin:20px clamp(18px,4vw,48px) 0}
+.popular-exercises{padding:22px clamp(18px,4vw,48px);background:#e8eef2}
+@media(max-width:760px){
+ .home-header{min-height:64px;height:64px;padding:8px 14px}
+ .home-brand .brand-logo{width:38px;height:38px}
+ .home-brand strong{font-size:18px}
+ .home-brand small{font-size:9px}
+ main.setup{height:calc(100dvh - 64px)}
+ .landing{padding:0 0 20px}
+ .compact-hero{min-height:0;padding:27px 20px 30px;border-radius:0}
+ .compact-hero .eyebrow{font-size:9px}
+ .compact-hero h2{font-size:clamp(29px,8vw,38px);margin:10px 0}
+ .compact-hero p{font-size:14px;line-height:1.5;max-width:36rem}
+ .hero-highlights{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11px}
+ .catalog-toolbar{display:block;padding:24px 16px 12px}
+ .catalog-toolbar h2{font-size:25px}
+ .catalog-toolbar p{font-size:13px}
+ .catalog-search{display:block;margin-top:16px}
+ .catalog-search input{width:100%;min-height:48px;font-size:16px}
+ .category-nav{padding:0 16px 14px;gap:0}
+ .category-nav a{padding:9px 13px;font-size:13px}
+ #exerciseCatalog,.exercise-selector #exerciseCatalog{padding:0 16px}
+ .catalog-category,.exercise-selector .catalog-category{padding:18px 0 20px;margin:0}
+ .catalog-heading,.exercise-selector .catalog-heading{font-size:18px;margin-bottom:10px}
+ .catalog-grid,.exercise-selector .catalog-grid{grid-template-columns:1fr 1fr;gap:0}
+ .exercise-card,.exercise-selector .exercise-card{min-height:108px;padding:13px 12px;border:0;border-right:1px solid #d8e2e8;border-bottom:1px solid #d8e2e8;border-radius:0}
+ .exercise-card strong{font-size:15px}
+ .exercise-card span{display:none}
+ .exercise-card small{font-size:11px;padding-top:8px}
+ .exercise-selector{position:static!important;inset:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+ .exercise-selector[open]{position:static!important;inset:auto!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+ .exercise-selector>summary{display:none!important}
+ .landing-controls{margin:0;padding:0 16px}
+ .landing-status{padding:0}
+ .landing-footer{margin:16px 16px 0}
+ .popular-exercises{padding:18px 16px}
+}
