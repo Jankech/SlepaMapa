@@ -74,7 +74,9 @@ export default {
         entries=[]; let cursor;
         do {
           const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
-          for(const key of page.keys){if(key.name===indexKey)continue;const item=await env.SESSIONS.get(key.name,"json");if(item)entries.push(item);}
+          const names=page.keys.map(key=>key.name).filter(name=>name!==indexKey);
+          const values=await getJsonBatch(env.SESSIONS,names);
+          for(const name of names){const item=values.get(name);if(item)entries.push(item);}
           cursor=page.cursor;
         } while(cursor);
         entries.sort(compareLeaderboard);
@@ -99,7 +101,9 @@ export default {
         entries=[];let cursor;
         do {
           const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
-          for(const item of page.keys){if(item.name===indexKey)continue;const value=await env.SESSIONS.get(item.name,"json");if(value)entries.push(value);}
+          const names=page.keys.map(item=>item.name).filter(name=>name!==indexKey);
+          const values=await getJsonBatch(env.SESSIONS,names);
+          for(const name of names){const value=values.get(name);if(value)entries.push(value);}
           cursor=page.cursor;
         } while(cursor);
         entries.sort(compareLeaderboard);
@@ -138,9 +142,10 @@ export default {
         let cursor;
         do {
           const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+          const values=await getJsonBatch(env.SESSIONS,page.keys.map(item=>item.name));
           for(const item of page.keys){
             if (prefix === "leaderboard:" && item.name.endsWith(":__top10")) {
-              const indexed = await env.SESSIONS.get(item.name, "json");
+              const indexed = values.get(item.name);
               if (action === "delete" && Array.isArray(indexed)) {
                 const retained = indexed.filter(value =>
                   (exerciseId && value.exercise_id !== exerciseId) ||
@@ -153,7 +158,7 @@ export default {
               }
               continue;
             }
-            const value=await env.SESSIONS.get(item.name,"json");
+            const value=values.get(item.name);
             if(!value)continue;
             if(exerciseId&&value.exercise_id!==exerciseId)continue;
             const stamp=prefix==="session:"?value.started_at:value.created_at;
@@ -185,8 +190,9 @@ export default {
       let sessions=0, completed=0, inProgress=0, abandoned=0, cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
+        const values=await getJsonBatch(env.SESSIONS,page.keys.map(k=>k.name));
         for (const k of page.keys) {
-          const v=await env.SESSIONS.get(k.name,"json"); if(!v) continue;
+          const v=values.get(k.name); if(!v) continue;
           sessions++; if(v.status==="completed") completed++; else if(v.status==="abandoned") abandoned++; else inProgress++;
           if(v.ip_hash && v.ip_hash_month === currentMonth) unique.add(v.ip_hash);
           const started = new Date(v.started_at);
@@ -241,6 +247,14 @@ export default {
 };
 function json(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 function compareLeaderboard(a,b){return a.errors-b.errors||a.duration_seconds-b.duration_seconds||String(a.created_at||"").localeCompare(String(b.created_at||""));}
+async function getJsonBatch(namespace,keys){
+  const values=new Map();
+  for(let offset=0;offset<keys.length;offset+=100){
+    const batch=await namespace.get(keys.slice(offset,offset+100),"json");
+    for(const [key,value] of batch)values.set(key,value);
+  }
+  return values;
+}
 async function hmacHex(secret,message){
   const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(String(secret)),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(String(message)));
