@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-<header class="home-header"><div class="home-brand"><img src="/assets/logo.svg" alt="" class="brand-logo"><h1>Slepá mapa</h1></div><p>Procvičujte zeměpis zdarma a bez registrace.</p></header>
+<header class="home-header"><div class="home-brand"><img src="/favicon.svg" alt="" class="brand-logo"><h1>Slepá mapa</h1></div><p>Procvičujte zeměpis zdarma a bez registrace.</p></header>
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
@@ -24,7 +24,7 @@
   <section class="popular-exercises"><h2>Oblíbená cvičení</h2><nav aria-label="Oblíbená cvičení"><a href="/evropa/staty/">Státy Evropy</a><a href="/cesko/kraje/">Kraje Česka</a><a href="/svet/kontinenty/">Kontinenty</a><a href="/afrika/staty/">Státy Afriky</a></nav></section><details class="exercise-selector" id="exerciseSelector"><summary>Vybrat cvičení</summary><div id="exerciseCatalog" aria-live="polite"></div></details>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
-  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.0</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
+  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.2</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
  </section>
  <section id="exercisePanel" hidden>
  <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
@@ -41,7 +41,7 @@
  <div id="feedback" role="status">Načítám mapu a říční data…</div>
  <button id="reset" class="secondary">Vynulovat skóre</button>
  <details id="riverListPanel">
-  <summary>Seznam položek – hotovo <span id="completedCount">0/30</span> (zobrazit / skrýt)</summary>
+  <summary>Seznam položek – hotovo <span id="completedCount">0/0</span> (zobrazit / skrýt)</summary>
   <button id="fullPreview" class="secondary" type="button" style="width:100%;margin:7px 0">Plný náhled – zobrazit všechny položky</button>
   <div id="riverList" aria-live="polite"></div>
  </details>
@@ -49,7 +49,7 @@
  <div id="status" class="status">Připravuji mapu…</div>
  <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button></div>
  <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
- <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
+ <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.2</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
 </aside>
 <div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
  </section>
