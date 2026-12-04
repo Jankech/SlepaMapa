@@ -101,13 +101,13 @@ Používané proměnné a secrets v Cloudflare Worker environment:
 | `EMAIL_TO` | Variable | Cílová adresa pro notifikace |
 | `RESEND_API_KEY` | Secret | API klíč služby Resend |
 | `IP_HASH_SECRET` | Secret | Tajný klíč pro HMAC hash IP adres |
-| `ADMIN_TOKEN` | Secret | Ověření administrátorského mazání dat přes endpoint `/delete` |
+| `ADMIN_TOKEN` | Secret | Ověření administrátorského mazání a souhrnné analytiky (`/delete`, `/summary`) |
 | `SESSIONS` | KV binding | Ukládání analytiky, žebříčku a zpráv |
 | `WRITE_RATE_LIMITER` | Cloudflare Rate Limiting binding | 60 veřejných zápisů za minutu na IP a endpoint (přibližně, v rámci lokality Cloudflare) |
 
 Názvy proměnných jsou citlivé na velikost písmen. V kódu používejte přesně `env.EMAIL_TO`, `env.EMAIL_FROM` a `env.RESEND_API_KEY`.
 
-Worker obsluhuje ukládání zpětné vazby, hlášení chyb a návrhů, ukládání průběhu cvičení, žebříček, administrátorské mazání a souhrnnou analytiku. Veřejné zápisy `/feedback`, `/issue`, `/request`, `/session` a POST `/leaderboard` mají Cloudflare Rate Limiting binding (60 požadavků/minutu a IP+endpoint; přibližný limit v rámci edge lokality). Při chybějícím bindingu se zápis odmítne. `/summary` i `/delete` vyžadují `ADMIN_TOKEN` a porovnávají jej konstantním časem. HMAC-SHA256 pro pseudonymizaci IP, cache klíč analytiky a rate-limit klíče používá společnou funkci. Souhrn analytiky se ukládá do KV cache na 30 sekund, takže opakované načtení nespouští celý historický scan. Žebříček používá kompaktní TOP 10 index; historické klíče se načtou pouze při jednorázové migraci. E-mailová notifikace je best-effort: chyba poskytovatele e-mailu nezruší již uloženou zprávu; detail chyby je zaznamenán v Cloudflare Worker logs.
+Worker obsluhuje ukládání zpětné vazby, hlášení chyb a návrhů, ukládání průběhu cvičení, žebříček, administrátorské mazání a souhrnnou analytiku. Veřejné zápisy `/feedback`, `/issue`, `/request`, `/session` a POST `/leaderboard` mají Cloudflare Rate Limiting binding (60 požadavků/minutu a IP+endpoint; přibližný limit v rámci edge lokality). Při chybějícím bindingu se zápis odmítne. `/summary` i `/delete` vyžadují `ADMIN_TOKEN` a porovnávají jej konstantním časem. HMAC-SHA256 pro pseudonymizaci IP, cache klíč analytiky a rate-limit klíče používá společnou funkci. Souhrn analytiky se ukládá do interní Cache API na 30 sekund v rámci edge lokality; klientské odpovědi zůstávají `no-store` a cache klíč je HMAC-odvozený. Žebříček používá kompaktní TOP 10 index; historické klíče se načtou pouze při jednorázové migraci. E-mailová notifikace je best-effort: chyba poskytovatele e-mailu nezruší již uloženou zprávu; detail chyby je zaznamenán v Cloudflare Worker logs.
 
 Konfigurace nasazení je v `worker/wrangler.toml`. Tajné hodnoty nikdy neukládejte do repozitáře ani do klientského JavaScriptu.
 
