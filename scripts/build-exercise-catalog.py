@@ -122,7 +122,7 @@ def build():
 
     # Exercise pages use the same application shell but never carry the homepage catalog.
     exercise_template = replace_div_contents(template, "exerciseCatalog", "")
-    exercise_template = re.sub(r'<details class="exercise-selector" id="exerciseSelector">.*?</details>', '<div id="exerciseCatalog" aria-live="polite"></div>', exercise_template, count=1, flags=re.S)
+    exercise_template = re.sub(r'<details class="exercise-selector" id="exerciseSelector"[^>]*>.*?</details>', '<div id="exerciseCatalog" aria-live="polite"></div>', exercise_template, count=1, flags=re.S)
     exercise_template = re.sub(r'<section class="popular-exercises">.*?</section>', "", exercise_template, count=1, flags=re.S)
     for item in items:
         page = exercise_template

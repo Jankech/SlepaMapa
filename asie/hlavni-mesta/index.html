@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://slepa-mapa.cz/asie/hlavni-mesta/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Slepá mapa">
-<script src="https://cdn.smartmaps.cloud/packages/smartmaps/smartmaps-gl/v2/umd/smartmaps-gl.min.js"></script>
+
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
@@ -19,12 +19,12 @@
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
-  <div class="hero-copy compact-hero"><span class="eyebrow">INTERAKTIVNÍ ZEMĚPIS</span><h2>Slepá mapa</h2><p>Procvičujte zeměpis zdarma a bez registrace.</p><button class="primary-link" id="openExerciseSelector" type="button">Vybrat cvičení</button></div>
-  <div class="landing-controls"><div><div class="label">Způsob procvičování</div><select id="modeSelect" aria-label="Typ cvičení"><option value="find">Najdi položku na mapě</option><option value="identify">Klikni a pojmenuj</option></select></div><div class="landing-status" id="setupStatus">Načítám cvičení…</div></div>
+  <div class="hero-copy compact-hero"><span class="eyebrow">ZEMĚPIS, KTERÝ SI ZAPAMATUJETE</span><h2>Poznej svět.<br><em>Zapamatuj si ho.</em></h2><p>Procvičujte státy, města, řeky i regiony přímo na interaktivní slepé mapě. Vyberte si oblast a začněte – bez registrace.</p><div class="hero-highlights"><span>✓ Zdarma</span><span>✓ Bez registrace</span><span>✓ Mobil i počítač</span></div></div>
+  <div class="landing-controls"><div class="landing-status" id="setupStatus" role="status">Vyberte oblast a cvičení</div></div>
   <div id="exerciseCatalog" aria-live="polite"></div>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
-  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.0</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
+  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.2</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
  </section>
  <section id="exercisePanel" hidden>
  <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
@@ -41,15 +41,15 @@
  <div id="feedback" role="status">Načítám mapu a říční data…</div>
  <button id="reset" class="secondary">Vynulovat skóre</button>
  <details id="riverListPanel">
-  <summary>Seznam položek – hotovo <span id="completedCount">0/30</span> (zobrazit / skrýt)</summary>
+  <summary>Seznam položek – hotovo <span id="completedCount">0/0</span> (zobrazit / skrýt)</summary>
   <button id="fullPreview" class="secondary" type="button" style="width:100%;margin:7px 0">Plný náhled – zobrazit všechny položky</button>
   <div id="riverList" aria-live="polite"></div>
  </details>
  <p class="hint" id="instructions">Vyber položku a klikni na její mapový tvar. Mapu můžeš přiblížit.</p>
  <div id="status" class="status">Připravuji mapu…</div>
  <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button></div>
- <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
- <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
+ <div class="attribution">Mapový podklad: © SmartMaps<span id="exerciseDataAttribution"></span></div>
+ <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.2</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
 </aside>
 <div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
  </section>
@@ -58,7 +58,10 @@
 <details class="seo-details"><summary>O tomto cvičení</summary><p>Procvičte si hlavní města Asie na interaktivní slepé mapě. Zdarma a bez registrace.</p><nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul><li><a href="/asie/staty/">Státy</a></li></ul></nav><p><a href="/">← Všechna cvičení</a></p></details>
 <script>window.SLEPAMAPA_EXERCISE_FILE="Asie/hlavni-mesta.json";</script>
 <script src="/assets/app.js" defer></script>
+<script src="/assets/catalog.js" defer></script>
 <script src="/analytics-config.js" defer></script>
+<script src="/api.js" defer></script>
+<script src="/api.js" defer></script>
 <script src="/analytics.js" defer></script>
 <script src="/leaderboard.js" defer></script>
 

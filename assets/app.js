@@ -528,7 +528,8 @@
   return (bestApproxDistance<=capitalHitRadius?bestApprox:null)||bestPolygon||(bestDistance<=tolerance?bestLine:null);
  }
  $('next').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;if(mode==='identify'){selectedOnMap=null;hintLevel=0;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
- $('modeSelect').addEventListener('change',e=>{clearTimeout(advanceTimer);advanceTimer=null;mode=e.target.value;selectedOnMap=null;clearTemporary();answered=false;renderTask();$('feedback').textContent=mode==='identify'?'Klikni na položku a napiš její název.':'Najdi položku uvedenou nahoře.';if(mode==='find'&&!target)randomTarget();});
+ // Exercise mode selector is intentionally disabled for now; use the standard find mode.
+ mode='find';
  $('show').addEventListener('click',revealTarget);
  $('back').addEventListener('click',goBack);
  window.addEventListener('resize',()=>{if(map)requestAnimationFrame(()=>map.resize());});
@@ -536,7 +537,7 @@
  $('fullPreview').addEventListener('click',previewAllItems);
  async function startExercise(){
   const file=$('exerciseSelect').value;if(!file){$('setupStatus').textContent='Nejdřív vyber cvičení.';return;}
-  mode=$('modeSelect').value;
+  mode='find';
   // Reset immediately so the previous exercise is never shown while the next one loads.
   clearTimeout(advanceTimer);advanceTimer=null;clearTimeout(listPreviewTimer);listPreviewTimer=null;activePreview=null;
   rivers=[];exercise=null;fc=null;score=0;attempts=0;errors=0;target=null;answered=false;selectedOnMap=null;riverState={};resultFeatures=[];resultLabels=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;hintLevel=0;
