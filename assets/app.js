@@ -3,6 +3,20 @@
  let rivers=[];let exercise=null;let exerciseRegistry=[];let listPreviewTimer=null;let activePreview=null;
  const $=id=>document.getElementById(id);$('openExerciseSelector')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'center'});}});$('homeMenuButton')?.addEventListener('click',()=>{const panel=$('exerciseSelector');if(panel){panel.open=!panel.open;$('homeMenuButton').setAttribute('aria-expanded',String(panel.open));if(panel.open)panel.scrollIntoView({behavior:'smooth',block:'nearest'});}});$('exerciseSelector')?.addEventListener('toggle',()=>{$('homeMenuButton')?.setAttribute('aria-expanded',String($('exerciseSelector').open));});let map=null,fc=null,score=0,attempts=0,target=null,answered=false,selectedOnMap=null,mode='find',advanceTimer=null;let resultLabels=[],resultFeatures=[],tempFeatures=[],tempLabels=[],history=[],historyIndex=-1,errors=0,hintLevel=0;
  const mapEl=$('map');let mapStatus=null;let riverState={};
+ let smartMapsPromise=null;
+ function loadSmartMaps(){
+  if(window.smartmapsgl)return Promise.resolve(window.smartmapsgl);
+  if(smartMapsPromise)return smartMapsPromise;
+  smartMapsPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://cdn.smartmaps.cloud/packages/smartmaps/smartmaps-gl/v2/umd/smartmaps-gl.min.js';
+   script.async=true;
+   script.onload=()=>window.smartmapsgl?resolve(window.smartmapsgl):reject(new Error('Knihovna SmartMaps se nenačetla správně.'));
+   script.onerror=()=>{smartMapsPromise=null;reject(new Error('Nepodařilo se načíst mapovou knihovnu SmartMaps. Zkontroluj připojení a zkus to znovu.'));};
+   document.head.appendChild(script);
+  });
+  return smartMapsPromise;
+ }
  window.__slepaExerciseContext=()=>({id:exercise?.id||$('exerciseSelect')?.value||'',title:exercise?.appTitle||$('exerciseSelect')?.selectedOptions?.[0]?.textContent||''});
  window.__slepaMapContext=()=>{if(!map)return {};const center=map.getCenter();return {center:{lng:center.lng,lat:center.lat},zoom:map.getZoom()};};$('setupVersion').textContent=APP_VERSION;$('appVersion').textContent='Slepá mapa '+APP_VERSION;
  function updateFooterClock(){const value=new Intl.DateTimeFormat('cs-CZ',{dateStyle:'short',timeStyle:'medium'}).format(new Date());['setupDateTime','footerDateTime'].forEach(id=>{const el=$(id);if(el)el.textContent=value;});}
@@ -527,6 +541,7 @@
   try{
    const response=await fetch(exerciseUrl(file),{cache:'no-store'});if(!response.ok)throw new Error('Nelze načíst cvičení (HTTP '+response.status+').');
    exercise=await response.json();if(!Array.isArray(exercise.items)||!exercise.items.length)throw new Error('Cvičení neobsahuje žádné položky.');
+   await loadSmartMaps();
    rivers=exercise.items.map(item=>[item.number??'',item.name]);
    $('setupPanel').hidden=true;$('exercisePanel').hidden=false;$('map').hidden=false;$('appMain').classList.remove('setup');
    if(location.pathname==='/'){document.querySelector('header h1').textContent=exercise.appTitle||'Slepá mapa';document.querySelector('header p').textContent=exercise.subtitle||exercise.description||'Procvičování na slepé mapě';}
