@@ -124,7 +124,7 @@ Workflow soubory jsou v `.github/workflows/`:
 | `download-slovakia-rivers.yml` | Stažení lokální geometrie slovenských řek na `develop` |
 | `deploy-worker.yml` | Produkční nasazení Cloudflare Workeru pouze z `main` |
 | `deploy-worker-preview.yml` | Ruční nasazení odděleného Preview Workeru po vytvoření vlastního KV namespace |
-| `review-phase-3-4.yml` | Geodata validation/optimization preview a Worker config/syntax checks |
+| `review-phase-3-4.yml` | Geodata validation/optimization preview a Worker security tests/config checks |
 
 Webové změny se ověřují na Preview z `develop`. Samostatný Preview Worker je připraven jako Wrangler environment `preview`, ale jeho nasazení zůstává vypnuté do vytvoření vlastního KV namespace a nastavení Preview origin/secrets. Postup je v `worker/PREVIEW.md`. Produkční Worker se nasazuje pouze z `main`.
 
@@ -141,6 +141,7 @@ node --check assets/app.js
 node --check analytics.js
 node --check leaderboard.js
 node --check worker/src/index.js
+(cd worker && npm test)
 python -m py_compile scripts/*.py
 python scripts/build-exercise-catalog.py
 ```
