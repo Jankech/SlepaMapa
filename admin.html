@@ -94,6 +94,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 </section>
 </main>
 <script src="./analytics-config.js"></script>
+<script src="./api.js"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
@@ -133,7 +134,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    if(!host.children.length)host.textContent="V katalogu nejsou žádná cvičení.";
   }catch(error){host.textContent="Přehled cvičení se nepodařilo načíst: "+error.message;}
  }
- const endpoint=(window.SLEPAMAPA_ANALYTICS_URL||"").replace(/\/$/,"");
+ const api=window.SlepaMapaApi;
  const number=n=>new Intl.NumberFormat("cs-CZ").format(Number(n)||0);
  const percent=(a,b)=>b?Math.round(a/b*100)+" %":"—";
  function visitorColor(id){
@@ -159,11 +160,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  }
  async function load(){
   $("status").textContent="Načítám statistiky…";$("refresh").disabled=true;
-  if(!endpoint){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
+  if(!api?.isConfigured()){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
   try{
-   const response=await fetch(endpoint+"/summary",{cache:"no-store"});
-   if(!response.ok)throw new Error("HTTP "+response.status);
-   const data=await response.json();
+   const token=$("adminToken").value.trim();
+   if(!token){$("status").textContent="Zadej Admin token pro načtení statistik.";return;}
+   const data=await api.get("/summary",{headers:{"X-Admin-Token":token}});
    $("sessions").textContent=number(data.sessions);
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
@@ -192,7 +193,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     rows.appendChild(tr);
    });
    $("status").textContent="Aktualizováno: "+new Intl.DateTimeFormat("cs-CZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
-  }catch(error){$("status").textContent="Statistiky se nepodařilo načíst ("+error.message+"). Ověř, že Worker běží a že stránku otevíráš přes GitHub Pages.";}
+  }catch(error){$("status").textContent=error.message==="Unauthorized"?"Neplatný Admin token.":("Statistiky se nepodařilo načíst ("+error.message+"). Ověř Worker a přístup.");}
   finally{$("refresh").disabled=false;}
  }
  $("deleteHistory").addEventListener("click",async()=>{
@@ -205,8 +206,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   const button=$("deleteHistory");button.disabled=true;result.textContent="Počítám záznamy…";
   try{
    const call=async action=>{
-    const response=await fetch(endpoint+"/delete",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Token":token},body:JSON.stringify({action,exercise_id,date})});
-    const data=await response.json();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data;
+    return api.post("/delete",{action,exercise_id,date},{adminToken:token});
    };
    const preview=await call("preview");
    if(!preview.sessions&&!preview.leaderboard){result.textContent="Pro vybraný filtr nebyly nalezeny žádné záznamy.";return;}

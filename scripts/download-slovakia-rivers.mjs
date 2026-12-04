@@ -48,5 +48,8 @@ const features = items.map(item => {
 });
 const collection = { type: 'FeatureCollection', name: 'Slovakia rivers', attribution: '© OpenStreetMap contributors', features };
 await fs.mkdir('geodata', { recursive: true });
-await fs.writeFile('geodata/slovakia-rivers.geojson', JSON.stringify(collection));
+const target = 'geodata/slovakia-rivers.geojson';
+const temporary = target + '.tmp';
+await fs.writeFile(temporary, JSON.stringify(collection));
+await fs.rename(temporary, target);
 console.log('Saved local geometry for all ' + features.length + ' rivers.');

@@ -1,7 +1,8 @@
 name: Download Slovak river geometry
 on:
   push:
-    branches: [main]
+    branches:
+      - develop
     paths:
       - 'scripts/download-slovakia-rivers.mjs'
       - '.github/workflows/download-slovakia-rivers.yml'
@@ -9,13 +10,16 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: slovakia-rivers-develop
+  cancel-in-progress: false
 jobs:
   download:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: develop
           persist-credentials: true
       - name: Download and prepare local GeoJSON
         run: node scripts/download-slovakia-rivers.mjs
@@ -28,5 +32,5 @@ jobs:
             echo "River GeoJSON is already up to date."
           else
             git commit -m "Add local Slovakia river geometry"
-            git push origin main
+            git push origin HEAD:develop
           fi

@@ -1,17 +1,11 @@
 (() => {
-  const rawEndpoint = window.SLEPAMAPA_ANALYTICS_URL || "";
-  const endpoint = rawEndpoint.endsWith("/") ? rawEndpoint.slice(0, -1) : rawEndpoint;
-  if (!endpoint) return;
+  const api = window.SlepaMapaApi;
+  if (!api?.isConfigured()) return;
   const $ = id => document.getElementById(id);
   let session = null;
   let sending = false;
   const n = id => Number($(id)?.textContent || 0);
-  const post = (path, data) => fetch(endpoint + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-    keepalive: true
-  }).catch(() => {});
+  const post = (path, data) => api.post(path, data, { keepalive: true }).catch(() => {});
 
   function begin() {
     const select = $("exerciseSelect");

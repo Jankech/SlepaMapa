@@ -41,6 +41,12 @@ def set_meta(html, pattern, replacement):
         raise ValueError(f"Expected exactly one metadata match: {pattern}")
     return result
 
+def replace_header(html, replacement):
+    result, count = re.subn(r'<header\b[^>]*>.*?</header>', replacement, html, count=1, flags=re.S)
+    if count != 1:
+        raise ValueError("Expected exactly one header element")
+    return result
+
 def build():
     items = []
     for path in sorted(EXERCISES.glob("*/*.json")):
@@ -112,7 +118,6 @@ def build():
     template = set_meta(template, r'<meta name="description"[^>]*>', '<meta name="description" content="Procvičujte zeměpis na interaktivních slepých mapách. Státy, hlavní města, kontinenty, řeky, pohoří a další. Zdarma a bez registrace.">')
     template = set_meta(template, r'<link rel="canonical"[^>]*>', '<link rel="canonical" href="https://slepa-mapa.cz/">')
     template = set_meta(template, r'<meta name="robots"[^>]*>', '<meta name="robots" content="index,follow">')
-    template = set_meta(template, r'<header[^>]*><h1>.*?</h1>', '<header class="home-header"><h1>Slepá mapa</h1>')
     homepage_path.write_text(template,encoding="utf-8")
 
     # Exercise pages use the same application shell but never carry the homepage catalog.
@@ -129,7 +134,7 @@ def build():
         page = set_meta(page, r'<meta property="og:title"[^>]*>', f'<meta property="og:title" content="{text(item["seoTitle"])}">')
         page = set_meta(page, r'<meta property="og:description"[^>]*>', f'<meta property="og:description" content="{text(item["seoDescription"])}">')
         page = set_meta(page, r'<meta property="og:url"[^>]*>', f'<meta property="og:url" content="{text(item["canonical"])}">')
-        page = set_meta(page, r'<header[^>]*><h1>.*?</h1>', f'<header class="exercise-header"><a class="back-link" href="/">← Cvičení Slepá mapa</a><h1>{text(item["seoH1"])}</h1>')
+        page = replace_header(page, f'<header class="exercise-header"><a class="back-link" href="/">← Cvičení Slepá mapa</a><h1>{text(item["seoH1"])}</h1></header>')
         intro = f'<details class="seo-details"><summary>O tomto cvičení</summary><p>{text(item["seoDescription"])}</p>'
         if item.get("recommendedGrade"):
             intro += f'<p>Doporučeno: {text(item["recommendedGrade"])}</p>'

@@ -7,6 +7,19 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (!allowed.includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     const url = new URL(request.url);
+    const publicWrite = request.method === "POST" && ["/feedback", "/issue", "/request", "/session", "/leaderboard"].includes(url.pathname);
+    if (publicWrite) {
+      const declaredLength = Number(request.headers.get("Content-Length") || 0);
+      if (declaredLength > 65536) return json({ error: "Payload too large" }, 413, headers);
+      if (!declaredLength && (await request.clone().arrayBuffer()).byteLength > 65536) return json({ error: "Payload too large" }, 413, headers);
+      if (!env.WRITE_RATE_LIMITER || typeof env.WRITE_RATE_LIMITER.limit !== "function") return json({ error: "Write protection is temporarily unavailable" }, 503, headers);
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const rateSecret = env.IP_HASH_SECRET || env.ADMIN_TOKEN;
+      if (!rateSecret) return json({ error: "Write protection is temporarily unavailable" }, 503, headers);
+      const rateKey = await hmacHex(rateSecret, url.pathname + ":" + ip);
+      const rate = await env.WRITE_RATE_LIMITER.limit({ key: rateKey });
+      if (!rate.success) return json({ error: "Rate limit exceeded" }, 429, { ...headers, "Retry-After": "60" });
+    }
     if (["/feedback", "/issue", "/request"].includes(url.pathname) && request.method === "POST") {
       let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
       const message = typeof b?.message === "string" ? b.message.trim() : "";
@@ -17,9 +30,7 @@ export default {
       const month = new Date().toISOString().slice(0,7);
       let ip_hash = null;
       if (ip && env.IP_HASH_SECRET) {
-        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.IP_HASH_SECRET), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
-        const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(month + ":" + ip));
-        ip_hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+        ip_hash = await hmacHex(env.IP_HASH_SECRET, month + ":" + ip);
       }
       const record = {
         id, type: kind, message,
@@ -49,9 +60,7 @@ export default {
       const month = new Date().toISOString().slice(0,7);
       let ip_hash = null;
       if (ip && env.IP_HASH_SECRET) {
-        const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.IP_HASH_SECRET), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
-        const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(month + ":" + ip));
-        ip_hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+        ip_hash = await hmacHex(env.IP_HASH_SECRET, month + ":" + ip);
       }
       const record = { session_id:b.session_id, exercise_id:b.exercise_id, exercise_title:b.exercise_title, mode:b.mode, started_at:b.started_at, updated_at:b.updated_at, finished_at:b.status!=="in_progress"?b.updated_at:null, status:b.status, answered:b.answered, correct:b.correct, errors:b.errors, attempts:b.attempts, duration_seconds:b.duration_seconds, ip_hash, ip_hash_month:month };
       await env.SESSIONS.put("session:"+b.session_id, JSON.stringify(record), {expirationTtl:15552000});
@@ -61,14 +70,44 @@ export default {
       const exerciseId=url.searchParams.get("exercise_id")||"", mode=url.searchParams.get("mode")||"";
       if(!exerciseId||exerciseId.length>160||!["find","identify"].includes(mode)) return json({error:"Invalid leaderboard query"},400,headers);
       const prefix="leaderboard:"+encodeURIComponent(exerciseId)+":"+mode+":";
-      const entries=[]; let cursor;
-      do {
-        const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
-        for(const key of page.keys){const item=await env.SESSIONS.get(key.name,"json");if(item)entries.push(item);}
-        cursor=page.cursor;
-      } while(cursor);
-      entries.sort((a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at));
-      return json({entries:entries.slice(0,10)},200,headers);
+      const indexKey=prefix+"__top10";
+      const cache = globalThis.caches?.default;
+      const cacheKey = new Request(url.origin + "/__slepamapa_cache/leaderboard/" + encodeURIComponent(exerciseId) + "/" + mode, { method: "GET" });
+      if (cache) {
+        try {
+          const cached = await cache.match(cacheKey);
+          if (cached) return json(await cached.json(), 200, headers);
+        } catch (error) {
+          console.warn("Leaderboard cache read failed:", error);
+        }
+      }
+      let entries=await env.SESSIONS.get(indexKey,"json");
+      if(!Array.isArray(entries)){
+        entries=[]; let cursor;
+        do {
+          const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+          const names=page.keys.map(key=>key.name).filter(name=>name!==indexKey);
+          const values=await getJsonBatch(env.SESSIONS,names);
+          for(const name of names){const item=values.get(name);if(item)entries.push(item);}
+          cursor=page.cursor;
+        } while(cursor);
+        entries.sort(compareLeaderboard);
+        const stale=entries.slice(10).filter(item=>item?.id);
+        entries=entries.slice(0,10);
+        await env.SESSIONS.put(indexKey,JSON.stringify(entries),{expirationTtl:15552000});
+        await Promise.all(stale.map(item=>env.SESSIONS.delete(prefix+item.id)));
+      }
+      const result = {entries:entries.slice(0,10)};
+      if (cache) {
+        try {
+          await cache.put(cacheKey, new Response(JSON.stringify(result), {
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=10" }
+          }));
+        } catch (error) {
+          console.warn("Leaderboard cache write failed:", error);
+        }
+      }
+      return json(result,200,headers);
     }
     if (url.pathname === "/leaderboard" && request.method === "POST") {
       let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
@@ -78,22 +117,40 @@ export default {
       const id=crypto.randomUUID(), created_at=new Date().toISOString();
       const entry={id,name,exercise_id:b.exercise_id,exercise_title:b.exercise_title,mode:b.mode,errors:b.errors,duration_seconds:b.duration_seconds,created_at};
       const prefix="leaderboard:"+encodeURIComponent(b.exercise_id)+":"+b.mode+":";
-      const entries=[];let cursor;
-      do {
-        const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
-        for(const item of page.keys){const value=await env.SESSIONS.get(item.name,"json");if(value)entries.push(value);}
-        cursor=page.cursor;
-      } while(cursor);
-      const compare=(a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds||a.created_at.localeCompare(b.created_at);
-      entries.sort(compare);
-      if(entries.length>=10&&compare(entry,entries[9])>=0) return json({accepted:false,entries:entries.slice(0,10)},200,headers);
-      const key=prefix+id;
-      await env.SESSIONS.put(key,JSON.stringify(entry));
-      entries.push(entry);entries.sort(compare);
-      return json({accepted:true,entry,entries:entries.slice(0,10)},200,headers);
+      const indexKey=prefix+"__top10";
+      let entries=await env.SESSIONS.get(indexKey,"json");
+      if(!Array.isArray(entries)){
+        entries=[];let cursor;
+        do {
+          const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+          const names=page.keys.map(item=>item.name).filter(name=>name!==indexKey);
+          const values=await getJsonBatch(env.SESSIONS,names);
+          for(const name of names){const value=values.get(name);if(value)entries.push(value);}
+          cursor=page.cursor;
+        } while(cursor);
+        entries.sort(compareLeaderboard);
+        const stale=entries.slice(10).filter(item=>item?.id);
+        entries=entries.slice(0,10);
+        await Promise.all(stale.map(item=>env.SESSIONS.delete(prefix+item.id)));
+      }
+      if(entries.length>=10&&compareLeaderboard(entry,entries[9])>=0){
+        await env.SESSIONS.put(indexKey,JSON.stringify(entries),{expirationTtl:15552000});
+        return json({accepted:false,entries},200,headers);
+      }
+      await env.SESSIONS.put(prefix+id,JSON.stringify(entry),{expirationTtl:15552000});
+      entries.push(entry);entries.sort(compareLeaderboard);
+      const top=entries.slice(0,10), dropped=entries.slice(10).filter(item=>item?.id);
+      await env.SESSIONS.put(indexKey,JSON.stringify(top),{expirationTtl:15552000});
+      await Promise.all(dropped.map(item=>env.SESSIONS.delete(prefix+item.id)));
+      const cache = globalThis.caches?.default;
+      if (cache) {
+        const cacheKey = new Request(new URL(request.url).origin + "/__slepamapa_cache/leaderboard/" + encodeURIComponent(b.exercise_id) + "/" + b.mode, { method: "GET" });
+        try { await cache.delete(cacheKey); } catch (error) { console.warn("Leaderboard cache invalidation failed:", error); }
+      }
+      return json({accepted:true,entry,entries:top},200,headers);
     }
     if (url.pathname === "/delete" && request.method === "POST") {
-      if (!env.ADMIN_TOKEN || request.headers.get("X-Admin-Token") !== env.ADMIN_TOKEN) return json({error:"Unauthorized"},401,headers);
+      if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
       let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
       const exerciseId=typeof b?.exercise_id==="string"?b.exercise_id:"";
       const day=typeof b?.date==="string"?b.date:"";
@@ -112,8 +169,23 @@ export default {
         let cursor;
         do {
           const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
+          const values=await getJsonBatch(env.SESSIONS,page.keys.map(item=>item.name));
           for(const item of page.keys){
-            const value=await env.SESSIONS.get(item.name,"json");
+            if (prefix === "leaderboard:" && item.name.endsWith(":__top10")) {
+              const indexed = values.get(item.name);
+              if (action === "delete" && Array.isArray(indexed)) {
+                const retained = indexed.filter(value =>
+                  (exerciseId && value.exercise_id !== exerciseId) ||
+                  (day && !matchesDate(value.created_at))
+                );
+                if (retained.length !== indexed.length) {
+                  if (retained.length) await env.SESSIONS.put(item.name, JSON.stringify(retained), { expirationTtl: 15552000 });
+                  else await env.SESSIONS.delete(item.name);
+                }
+              }
+              continue;
+            }
+            const value=values.get(item.name);
             if(!value)continue;
             if(exerciseId&&value.exercise_id!==exerciseId)continue;
             const stamp=prefix==="session:"?value.started_at:value.created_at;
@@ -127,6 +199,17 @@ export default {
       return json({ok:true,action,...counts},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
+      if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
+      const cache = globalThis.caches?.default;
+      const cacheKey = new Request(url.origin + "/__slepamapa_cache/summary/" + await hmacHex(env.ADMIN_TOKEN, "summary"), { method: "GET" });
+      if (cache) {
+        try {
+          const cached = await cache.match(cacheKey);
+          if (cached) return json(await cached.json(), 200, headers);
+        } catch (error) {
+          console.warn("Summary cache read failed:", error);
+        }
+      }
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
@@ -134,8 +217,9 @@ export default {
       let sessions=0, completed=0, inProgress=0, abandoned=0, cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
+        const values=await getJsonBatch(env.SESSIONS,page.keys.map(k=>k.name));
         for (const k of page.keys) {
-          const v=await env.SESSIONS.get(k.name,"json"); if(!v) continue;
+          const v=values.get(k.name); if(!v) continue;
           sessions++; if(v.status==="completed") completed++; else if(v.status==="abandoned") abandoned++; else inProgress++;
           if(v.ip_hash && v.ip_hash_month === currentMonth) unique.add(v.ip_hash);
           const started = new Date(v.started_at);
@@ -169,7 +253,17 @@ export default {
         const toVisitors = map => [...map].map(([id,count])=>({id,count})).sort((a,b)=>a.id.localeCompare(b.id));
         return {date:key,count:byDay.get(key)||0,visitors:toVisitors(byDayVisitors.get(key)||new Map()),hourly:hourlyMaps.map(toVisitors)};
       });
-      return json({sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"},200,headers);
+      const summary = {sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"};
+      if (cache) {
+        try {
+          await cache.put(cacheKey, new Response(JSON.stringify(summary), {
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=30" }
+          }));
+        } catch (error) {
+          console.warn("Summary cache write failed:", error);
+        }
+      }
+      return json(summary, 200, headers);
     }
     return json({error:"Not found"},404,headers);
     } catch (error) {
@@ -179,6 +273,26 @@ export default {
   }
 };
 function json(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
+function compareLeaderboard(a,b){return a.errors-b.errors||a.duration_seconds-b.duration_seconds||String(a.created_at||"").localeCompare(String(b.created_at||""));}
+async function getJsonBatch(namespace,keys){
+  const values=new Map();
+  for(let offset=0;offset<keys.length;offset+=100){
+    const batch=await namespace.get(keys.slice(offset,offset+100),"json");
+    for(const [key,value] of batch)values.set(key,value);
+  }
+  return values;
+}
+async function hmacHex(secret,message){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(String(secret)),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(String(message)));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+function constantTimeEqual(left,right){
+  const a=new TextEncoder().encode(String(left)),b=new TextEncoder().encode(String(right));
+  let difference=a.length^b.length; const length=Math.max(a.length,b.length);
+  for(let i=0;i<length;i++)difference|=(a[i]||0)^(b[i]||0);
+  return difference===0;
+}
 
 async function notifyNewMessage(env, record) {
   const recipient = typeof env.EMAIL_TO === "string" ? env.EMAIL_TO.trim() : "";

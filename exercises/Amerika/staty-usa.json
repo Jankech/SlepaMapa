@@ -8,22 +8,7 @@
   "region": "Amerika",
   "itemCount": 50,
   "geometryType": "polygon",
-  "mapBounds": [
-    [
-      -179.5,
-      17.5
-    ],
-    [
-      -65,
-      72.5
-    ]
-  ],
   "map": {
-    "center": [
-      -98,
-      39
-    ],
-    "zoom": 3.1,
     "bounds": [
       [
         -179.5,

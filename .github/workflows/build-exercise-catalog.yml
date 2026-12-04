@@ -31,6 +31,13 @@ jobs:
         run: |
           python -c "import ast; ast.parse(open('scripts/build-exercise-catalog.py', encoding='utf-8').read())"
           node --check assets/app.js
+          node --check analytics.js
+          node --check leaderboard.js
+          node --check worker/src/index.js
+          node --check scripts/download-slovakia-rivers.mjs
+          for file in scripts/*.py; do
+            python -c "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" "$file"
+          done
       - name: Generate and commit catalog
         run: |
           git config user.name "github-actions[bot]"

@@ -6,16 +6,6 @@
   "region": "Svět",
   "itemCount": 8,
   "geometryType": "polygon",
-  "mapBounds": [
-    [
-      -180,
-      -85
-    ],
-    [
-      180,
-      85
-    ]
-  ],
   "previewColors": {
     "continent": "#8eb6d5"
   },
@@ -96,11 +86,6 @@
     }
   ],
   "map": {
-    "center": [
-      0,
-      20
-    ],
-    "zoom": 1.35,
     "bounds": [
       [
         -180,
