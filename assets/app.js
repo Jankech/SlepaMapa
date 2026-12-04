@@ -177,21 +177,6 @@
   const direct=exerciseRegistry.find(item=>item.file===forced)||exerciseRegistry.find(item=>item.url===location.pathname);
   if(direct){select.value=direct.file;startExercise();}
  }
- async function loadExercise(file){
-  setStatus('Načítám cvičení…');
-  const response=await fetch(exerciseUrl(file),{cache:'no-store'});
-  if(!response.ok)throw new Error('Nelze načíst '+file+' (HTTP '+response.status+').');
-  const config=await response.json();
-  if(!Array.isArray(config.items)||!config.items.length)throw new Error('Soubor cvičení neobsahuje položky.');
-  exercise=config;
-  applyBaseMapSettings(config);
-  rivers=config.items.map(item=>[item.number??'',item.name]);
-  document.title=config.appTitle||'Univerzální slepá mapa';
-  if(location.pathname==='/'){document.querySelector('header h1').textContent=config.appTitle||'Slepá mapa';document.querySelector('header p').textContent=config.subtitle||config.description||'Procvičování na slepé mapě';}
-  score=0;attempts=0;errors=0;target=null;answered=false;selectedOnMap=null;riverState={};resultFeatures=[];resultLabels=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;stats();renderRiverList();
-  $('target').textContent='Načítám…';
-  if(map?.getSource('rivers'))await initializeExerciseLayer(config);
- }
  async function initializeExerciseLayer(config){
   const sources=config.dataSources||(config.dataSource?[config.dataSource]:[]);
   if(sources.some(q=>!q?.url)||(!sources.length&&!config.items.some(item=>item.fallbackGeometry)))throw new Error('Cvičení nemá správně nastavené zdroje mapových dat ani náhradní geometrii.');
@@ -514,7 +499,8 @@
  $('show').addEventListener('click',revealTarget);
  $('back').addEventListener('click',goBack);
  window.addEventListener('resize',()=>{if(map)requestAnimationFrame(()=>map.resize());});
- $('reset').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;score=0;attempts=0;errors=0;riverState={};resultLabels=[];resultFeatures=[];tempFeatures=[];tempLabels=[];history=[];historyIndex=-1;map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:[]});map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:[]});clearTemporary();stats();renderRiverList();randomTarget()});
+ $('reset').addEventListener('click',()=>{clearTimeout(advanceTimer);advanceTimer=null;score=0;attempts=0;errors=0;riverState={};resultLabels=[];resultFeatures=[];tempFeatures=[];tempLabels=[];selectedOnMap=null;hintLevel=0;history=[];historyIndex=-1;map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:[]});map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:[]});clearTemporary();stats();renderRiverList();if(mode==='find')randomTarget();else renderTask();});
+ $('fullPreview').addEventListener('click',previewAllItems);
  async function startExercise(){
   const file=$('exerciseSelect').value;if(!file){$('setupStatus').textContent='Nejdřív vyber cvičení.';return;}
   mode=$('modeSelect').value;
@@ -557,7 +543,7 @@
     });map.on('error',e=>{if(e?.error)setStatus('Chyba mapy: '+e.error.message)});
     map.on('styledata',()=>{if(exercise)applyBaseMapSettings(exercise);});
     map.on('idle',()=>{if(exercise?.baseMap?.hideLabels||exercise?.baseMap?.hideWater)applyBaseMapSettings(exercise);});
-   }else{await loadExercise(file);}
+   }
    $('feedback').textContent=mode==='identify'?'Klikni na položku na mapě. Pod mapou se zobrazí pole pro zadání jejího názvu.':'Najdi položku uvedenou nahoře a klikni na ni.';
   }catch(e){$('setupStatus').textContent='Chyba: '+e.message;}
  }
@@ -567,10 +553,6 @@
   document.querySelector('header h1').textContent='Slepá mapa';document.querySelector('header p').textContent='Vyber cvičení a typ procvičování.';
   $('setupStatus').textContent='Vyber cvičení a typ procvičování.';
  });
- $('next').addEventListener('click',()=>{if(mode==='identify'){selectedOnMap=null;clearTemporary();renderTask();$('feedback').textContent='Výběr zrušen. Klikni na další položku.';}else randomTarget();});
- $('show').addEventListener('click',revealTarget);$('back').addEventListener('click',goBack);
- $('fullPreview').addEventListener('click',previewAllItems);
- window.addEventListener('resize',()=>{if(map)requestAnimationFrame(()=>map.resize());});
- $('reset').addEventListener('click',()=>{score=0;attempts=0;errors=0;riverState={};resultLabels=[];resultFeatures=[];tempFeatures=[];tempLabels=[];selectedOnMap=null;history=[];historyIndex=-1;map?.getSource('river-result-lines')?.setData({type:'FeatureCollection',features:[]});map?.getSource('river-result-labels')?.setData({type:'FeatureCollection',features:[]});clearTemporary();stats();renderRiverList();if(mode==='find')randomTarget();else renderTask();});
+
  loadRegistry().catch(e=>$('setupStatus').textContent='Chyba: '+e.message);
 })();
