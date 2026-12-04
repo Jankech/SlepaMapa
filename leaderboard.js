@@ -1,9 +1,8 @@
 (() => {
-  const endpoint=window.SLEPAMAPA_ANALYTICS_URL||"";
-  if(!endpoint)return;
+  const api=window.SlepaMapaApi;
+  if(!api?.isConfigured())return;
   const $=id=>document.getElementById(id);
   let startedAt=0, finishedDuration=0, exerciseId="", exerciseTitle="", mode="find", completed=false;
-  const api=endpoint.replace(/\/$/,"");
   const number=id=>Number($(id)?.textContent||0);
   const format=s=>{const m=Math.floor(s/60),sec=s%60;return m+":"+String(sec).padStart(2,"0");};
   const compare=(a,b)=>a.errors-b.errors||a.duration_seconds-b.duration_seconds;
@@ -22,8 +21,7 @@
         const name=input.value.trim().replace(/\s+/g," ").slice(0,16);if(!name){input.focus();return;}
         save.disabled=true;save.textContent="Ukládám…";
         try{
-          const r=await fetch(api+"/leaderboard",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,exercise_id:exerciseId,exercise_title:exerciseTitle,mode,errors:number("errors"),duration_seconds:finishedDuration})});
-          if(!r.ok)throw Error("HTTP "+r.status);const data=await r.json();show(data.entries,false);
+          const data=await api.post("/leaderboard",{name,exercise_id:exerciseId,exercise_title:exerciseTitle,mode,errors:number("errors"),duration_seconds:finishedDuration});show(data.entries,false);
         }catch(e){save.disabled=false;save.textContent="Zkusit znovu";const msg=document.createElement("p");msg.textContent="Výsledek se nepodařilo uložit. Zkus to znovu.";card.appendChild(msg);}
       };card.appendChild(save);input.focus();
     }else{
@@ -42,9 +40,8 @@
     mode=$("modeSelect")?.value||mode;
     if(!exerciseId){alert("Nejdřív vyber cvičení.");return;}
     try{
-      const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
-      const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
-      const data=await r.json();show(data.entries,false);
+      const url="/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
+      const data=await api.get(url);show(data.entries,false);
     }catch(e){show([],false,"Žebříček je nyní dočasně nedostupný. Cvičení můžeš normálně používat.");}
   }
   async function finish(){
@@ -54,8 +51,7 @@
     finishedDuration=duration;
     try{
       const url=api+"/leaderboard?exercise_id="+encodeURIComponent(exerciseId)+"&mode="+encodeURIComponent(mode);
-      const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
-      const data=await r.json(),candidate={errors:number("errors"),duration_seconds:duration};
+      const data=await api.get(url),candidate={errors:number("errors"),duration_seconds:duration};
       const qualifies=data.entries.length<10||compare(candidate,data.entries[data.entries.length-1])<0;
       show(data.entries,qualifies);
     }catch(e){show([],false,"Cvičení bylo dokončeno, ale žebříček není dostupný. Výsledek nebyl ověřen ani uložen.");}
