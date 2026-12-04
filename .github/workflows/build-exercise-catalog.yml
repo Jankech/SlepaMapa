@@ -31,6 +31,7 @@ jobs:
         run: |
           python -c "import ast; ast.parse(open('scripts/build-exercise-catalog.py', encoding='utf-8').read())"
           node --check assets/app.js
+          node --check assets/catalog.js
           node --check analytics.js
           node --check leaderboard.js
           node --check worker/src/index.js
