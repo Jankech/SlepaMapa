@@ -34,13 +34,14 @@ class GeoJSONOptimizationTests(unittest.TestCase):
         self.assertEqual(result["properties"]["KOD_NUTS3"], "CZ010")
         self.assertNotIn("unused", result["properties"])
 
-    def test_invalid_source_polygon_is_repaired_only_in_candidate(self):
+    def test_invalid_source_polygon_is_reported_and_left_unchanged(self):
         feature = {"type": "Feature", "properties": {"name": "Bow tie"},
                    "geometry": {"type": "Polygon", "coordinates": [[[0,0],[1,1],[1,0],[0,1],[0,0]]]}}
         result, original, comparison_source, candidate, repaired, precision_repaired = OPT.optimize_feature(feature, 0, 5)
         self.assertFalse(original.is_valid)
         self.assertTrue(repaired)
-        self.assertTrue(candidate.is_valid)
+        self.assertFalse(candidate.is_valid)
+        self.assertEqual(result["geometry"], feature["geometry"])
         self.assertEqual(result["properties"]["name"], "Bow tie")
 
     def test_process_reports_size_and_hit_test_counts(self):

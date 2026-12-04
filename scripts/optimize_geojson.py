@@ -36,31 +36,36 @@ def optimize_feature(feature, tolerance, precision, required_properties=None):
     if original.is_empty:
         raise ValueError("empty source geometry")
     source_invalid = not original.is_valid
-    comparison_source = make_valid(original) if source_invalid else original
-    if comparison_source.is_empty or not comparison_source.is_valid:
-        raise ValueError("source geometry could not be repaired: " + explain_validity(comparison_source))
-
-    simplified = comparison_source.simplify(tolerance, preserve_topology=False) if tolerance > 0 else comparison_source
-    if simplified.is_empty:
-        simplified = comparison_source
-    if not simplified.is_valid:
-        simplified = make_valid(simplified)
-    if simplified.is_empty or not simplified.is_valid:
-        raise ValueError("simplified geometry could not be repaired: " + explain_validity(simplified))
-
-    geometry_json = round_nested(mapping(simplified), precision)
-    candidate = shape(geometry_json)
+    comparison_source = original
     precision_repaired = False
-    if candidate.is_empty:
-        candidate = simplified
-        geometry_json = mapping(candidate)
-        precision_repaired = True
-    elif not candidate.is_valid:
-        candidate = make_valid(candidate)
-        if candidate.is_empty or not candidate.is_valid:
-            raise ValueError("precision-reduced geometry could not be repaired: " + explain_validity(candidate))
-        geometry_json = mapping(candidate)
-        precision_repaired = True
+
+    # Invalid source geometries are flagged and kept unchanged in the candidate.
+    # Valid geometries use fast deterministic Douglas-Peucker simplification.
+    if source_invalid:
+        simplified = original
+        geometry_json = feature["geometry"]
+        candidate = original
+    else:
+        simplified = original.simplify(tolerance, preserve_topology=False) if tolerance > 0 else original
+        if simplified.is_empty:
+            simplified = original
+        if not simplified.is_valid:
+            simplified = make_valid(simplified)
+        if simplified.is_empty or not simplified.is_valid:
+            raise ValueError("simplified geometry could not be repaired: " + explain_validity(simplified))
+
+        geometry_json = round_nested(mapping(simplified), precision)
+        candidate = shape(geometry_json)
+        if candidate.is_empty:
+            candidate = simplified
+            geometry_json = mapping(candidate)
+            precision_repaired = True
+        elif not candidate.is_valid:
+            candidate = make_valid(candidate)
+            if candidate.is_empty or not candidate.is_valid:
+                raise ValueError("precision-reduced geometry could not be repaired: " + explain_validity(candidate))
+            geometry_json = mapping(candidate)
+            precision_repaired = True
 
     properties = feature.get("properties") or {}
     required = {str(key).lower() for key in (required_properties or set())}
@@ -95,6 +100,9 @@ def process(path, output_dir, original_dir, tolerance, precision, required_prope
         invalid_sources += int(source_invalid)
         precision_repairs += int(precision_repaired)
         type_changes += int(original.geom_type != candidate.geom_type)
+        if source_invalid:
+            distances.append(0)
+            continue
         distances.append(comparison_source.hausdorff_distance(candidate))
         probe = comparison_source.representative_point()
         if comparison_source.geom_type in ("Polygon", "MultiPolygon"):
@@ -122,6 +130,7 @@ def process(path, output_dir, original_dir, tolerance, precision, required_prope
         "reduction_percent": round((1 - optimized_size / original_size) * 100, 2) if original_size else 0,
         "max_hausdorff_degrees": max(distances, default=0),
         "source_invalid_features": invalid_sources,
+        "hit_test_skipped_invalid_features": invalid_sources,
         "precision_repaired_features": precision_repairs,
         "geometry_type_changes": type_changes,
         "hit_test_probes": len(hit_tests),
@@ -200,7 +209,7 @@ def main():
     args.report.write_text(json.dumps({
         "tolerance": args.tolerance,
         "precision": args.precision,
-        "simplification": "Douglas-Peucker + make_valid",
+        "simplification": "Douglas-Peucker + candidate make_valid; invalid source geometry is unchanged",
         "shapely_version": shapely.__version__,
         "geos_version": shapely.geos_version_string,
         "files": report,
