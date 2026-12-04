@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install geometry dependency
-        run: python -m pip install "shapely>=2.0,<3"
+        run: python -m pip install "shapely==2.2.0"
       - name: Compile geodata tools
         run: python -m py_compile scripts/*.py
       - name: Run geodata helper tests
@@ -32,7 +32,7 @@ jobs:
       - name: Validate downloaded data and exercise coverage
         run: python scripts/validate_geodata.py
       - name: Generate optimization candidates (source data is untouched)
-        run: python scripts/optimize_geojson.py --input-dir geodata --output-dir geodata-preview/optimized --original-dir geodata-preview/original --report geodata-preview/report.json
+        run: python scripts/optimize_geojson.py --input-dir geodata --output-dir geodata-preview/optimized --original-dir geodata-preview/original --report geodata-preview/report.json --tolerance 0.00005 --precision 5
       - name: Upload per-file size, geometry and visual comparison
         if: always()
         uses: actions/upload-artifact@v4

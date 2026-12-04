@@ -29,21 +29,27 @@ class GeodataCommonTests(unittest.TestCase):
             second.write_text("ok")
             self.assertFalse(refresh_required([first, second]))
 
-    def test_local_geodata_report_checks_all_exercise_items(self):
+    def test_local_geodata_report_checks_canonical_names_aliases_and_codes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             exercise_dir, geo_dir = root / "exercises" / "Test", root / "geodata"
             exercise_dir.mkdir(parents=True)
             geo_dir.mkdir()
-            config = {"id": "test", "items": [{"name": "Vltava"}, {"name": "Labe"}],
-                      "dataSource": {"url": "/geodata/test.geojson"}}
+            config = {"id": "test", "items": [
+                {"name": "Vltava"},
+                {"name": "Alžírsko", "aliases": ["Algeria"]},
+                {"name": "Kraj", "code": "CZ010"}
+            ], "dataSource": {"url": "/geodata/test.geojson", "nameField": "name", "codeField": "iso3"}}
             (exercise_dir / "test.json").write_text(json.dumps(config), encoding="utf-8")
             collection = {"type": "FeatureCollection", "features": [
                 {"type": "Feature", "properties": {"name": "Vltava"}, "geometry": {"type": "Point", "coordinates": [14, 50]}},
-                {"type": "Feature", "properties": {"name": "Labe"}, "geometry": {"type": "Point", "coordinates": [15, 50]}}
+                {"type": "Feature", "properties": {"name": "Algeria"}, "geometry": {"type": "Point", "coordinates": [3, 28]}},
+                {"type": "Feature", "properties": {"name": "Prague region", "iso3": "CZ010"}, "geometry": {"type": "Point", "coordinates": [14, 50]}}
             ]}
             (geo_dir / "test.geojson").write_text(json.dumps(collection), encoding="utf-8")
-            self.assertEqual(len(local_geodata_report(root)), 1)
+            report = local_geodata_report(root)
+            self.assertEqual(len(report), 2)
+            self.assertEqual(report[-1]["items_covered"], 3)
 
 
 if __name__ == "__main__":

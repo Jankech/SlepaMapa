@@ -122,19 +122,34 @@ def local_geodata_report(root):
             local_sources = [source for source in sources if str(source.get("url", "")).startswith("/geodata/")]
             if not local_sources:
                 continue
-            covered = set()
+            covered_names, covered_codes = set(), set()
+            feature_count = 0
             for source in local_sources:
                 path = root / source["url"].lstrip("/")
                 data = validate_feature_collection(path)
-                fields = tuple(dict.fromkeys(("name", source.get("nameField", "name"))))
-                covered.update(norm((feature.get("properties") or {}).get(field))
-                               for feature in data["features"] for field in fields)
+                name_fields = {field for field in ("name", source.get("nameField")) if field}
+                code_fields = {field for field in (source.get("codeField"), source.get("idField")) if field}
+                for feature in data["features"]:
+                    props = feature.get("properties") or {}
+                    covered_names.update(norm(props.get(field)) for field in name_fields if props.get(field) is not None)
+                    covered_codes.update(norm(props.get(field)) for field in code_fields if props.get(field) is not None)
+                feature_count += len(data["features"])
                 checked.append({"exercise": config.get("id", config_path.stem),
                                 "file": source["url"], "features": len(data["features"])})
-            missing = [item["name"] for item in config.get("items", [])
-                       if norm(item["name"]) not in covered]
+            missing = []
+            for item in config.get("items", []):
+                aliases = [item.get("name", ""), *(item.get("aliases") or [])]
+                name_match = any(norm(alias) in covered_names for alias in aliases if alias)
+                code = norm(item.get("code"))
+                code_match = bool(code and code in covered_codes)
+                if not name_match and not code_match:
+                    missing.append(item["name"])
             if missing:
-                raise RuntimeError("missing exercise items: " + ", ".join(missing))
+                raise RuntimeError("missing exercise items (checked name/aliases and configured codes): " + ", ".join(missing))
+            checked.append({"exercise": config.get("id", config_path.stem),
+                            "items_checked": len(config.get("items", [])),
+                            "items_covered": len(config.get("items", [])),
+                            "features_total": feature_count})
         except Exception as error:
             errors.append(f"{config_path.relative_to(root)}: {error}")
     if errors:

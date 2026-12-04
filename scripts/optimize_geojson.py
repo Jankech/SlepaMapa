@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+import shapely
 
 from shapely.geometry import shape, mapping
 from shapely.validation import explain_validity
@@ -144,6 +145,8 @@ def main():
                       required_by_file.get(path.name, set())) for path in files]
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps({"tolerance": args.tolerance, "precision": args.precision,
+                                      "shapely_version": shapely.__version__,
+                                      "geos_version": shapely.geos_version_string,
                                       "files": report}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_viewer(args.report.parent / "compare.html", [path.name for path in files])
     print(json.dumps(report, ensure_ascii=False, indent=2))
