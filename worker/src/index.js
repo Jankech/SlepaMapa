@@ -69,6 +69,16 @@ export default {
       if(!exerciseId||exerciseId.length>160||!["find","identify"].includes(mode)) return json({error:"Invalid leaderboard query"},400,headers);
       const prefix="leaderboard:"+encodeURIComponent(exerciseId)+":"+mode+":";
       const indexKey=prefix+"__top10";
+      const cache = globalThis.caches?.default;
+      const cacheKey = new Request(url.origin + "/__slepamapa_cache/leaderboard/" + encodeURIComponent(exerciseId) + "/" + mode, { method: "GET" });
+      if (cache) {
+        try {
+          const cached = await cache.match(cacheKey);
+          if (cached) return json(await cached.json(), 200, headers);
+        } catch (error) {
+          console.warn("Leaderboard cache read failed:", error);
+        }
+      }
       let entries=await env.SESSIONS.get(indexKey,"json");
       if(!Array.isArray(entries)){
         entries=[]; let cursor;
@@ -85,7 +95,17 @@ export default {
         await env.SESSIONS.put(indexKey,JSON.stringify(entries),{expirationTtl:15552000});
         await Promise.all(stale.map(item=>env.SESSIONS.delete(prefix+item.id)));
       }
-      return json({entries:entries.slice(0,10)},200,headers);
+      const result = {entries:entries.slice(0,10)};
+      if (cache) {
+        try {
+          await cache.put(cacheKey, new Response(JSON.stringify(result), {
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=10" }
+          }));
+        } catch (error) {
+          console.warn("Leaderboard cache write failed:", error);
+        }
+      }
+      return json(result,200,headers);
     }
     if (url.pathname === "/leaderboard" && request.method === "POST") {
       let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
@@ -120,6 +140,11 @@ export default {
       const top=entries.slice(0,10), dropped=entries.slice(10).filter(item=>item?.id);
       await env.SESSIONS.put(indexKey,JSON.stringify(top),{expirationTtl:15552000});
       await Promise.all(dropped.map(item=>env.SESSIONS.delete(prefix+item.id)));
+      const cache = globalThis.caches?.default;
+      if (cache) {
+        const cacheKey = new Request(new URL(request.url).origin + "/__slepamapa_cache/leaderboard/" + encodeURIComponent(b.exercise_id) + "/" + b.mode, { method: "GET" });
+        try { await cache.delete(cacheKey); } catch (error) { console.warn("Leaderboard cache invalidation failed:", error); }
+      }
       return json({accepted:true,entry,entries:top},200,headers);
     }
     if (url.pathname === "/delete" && request.method === "POST") {
