@@ -100,7 +100,7 @@ Používané proměnné a secrets v Cloudflare Worker environment:
 | `EMAIL_FROM` | Variable | Ověřená odesílací adresa pro Resend |
 | `EMAIL_TO` | Variable | Cílová adresa pro notifikace |
 | `RESEND_API_KEY` | Secret | API klíč služby Resend |
-| `IP_HASH_SECRET` | Secret | Tajný klíč pro HMAC hash IP adres |
+| `IP_HASH_SECRET` | Secret | Tajný klíč pro HMAC hash IP adres a rate-limit klíče; pro veřejné zápisy je nutný, pokud není nastaven `ADMIN_TOKEN` |
 | `ADMIN_TOKEN` | Secret | Ověření administrátorského mazání a souhrnné analytiky (`/delete`, `/summary`) |
 | `SESSIONS` | KV binding | Ukládání analytiky, žebříčku a zpráv |
 | `WRITE_RATE_LIMITER` | Cloudflare Rate Limiting binding | 60 veřejných zápisů za minutu na IP a endpoint (přibližně, v rámci lokality Cloudflare) |
