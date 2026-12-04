@@ -21,7 +21,7 @@
  <section id="setupPanel" class="landing">
   <div class="hero-copy compact-hero"><span class="eyebrow">ZEMĚPIS, KTERÝ SI ZAPAMATUJETE</span><h2>Poznej svět.<br><em>Zapamatuj si ho.</em></h2><p>Procvičujte státy, města, řeky i regiony přímo na interaktivní slepé mapě. Vyberte si oblast a začněte – bez registrace.</p><div class="hero-highlights"><span>✓ Zdarma</span><span>✓ Bez registrace</span><span>✓ Mobil i počítač</span></div></div>
   <div class="landing-controls"><div class="mode-control"><label class="label" for="modeSelect">Jak chcete procvičovat?</label><select id="modeSelect" aria-label="Typ cvičení"><option value="find">Najdi položku na mapě</option><option value="identify">Klikni a pojmenuj</option></select></div><div class="landing-status" id="setupStatus" role="status">Načítám cvičení…</div></div>
-  <section class="exercise-selector" id="exerciseSelector"><div class="catalog-toolbar"><div><span class="eyebrow">KATALOG CVIČENÍ</span><h2>Co chcete procvičit?</h2><p>Všechna cvičení přehledně na jednom místě. Kliknutím na kartu rovnou otevřete mapu.</p></div><label class="catalog-search"><span class="visually-hidden">Hledat cvičení</span><input id="exerciseSearch" type="search" placeholder="Hledat státy, řeky, města…" autocomplete="off"></label></div><nav class="category-nav" id="categoryNav" aria-label="Přejít na oblast"></nav><div id="exerciseCatalog" aria-live="polite"></div><p class="catalog-empty" id="catalogEmpty" hidden>Tomuto hledání neodpovídá žádné cvičení.</p></section>
+  <details class="exercise-selector" id="exerciseSelector" open><summary>Všechna cvičení</summary><div class="catalog-toolbar"><div><span class="eyebrow">KATALOG CVIČENÍ</span><h2>Co chcete procvičit?</h2><p>Všechna cvičení přehledně na jednom místě. Kliknutím na kartu rovnou otevřete mapu.</p></div><label class="catalog-search"><span class="visually-hidden">Hledat cvičení</span><input id="exerciseSearch" type="search" placeholder="Hledat státy, řeky, města…" autocomplete="off"></label></div><nav class="category-nav" id="categoryNav" aria-label="Přejít na oblast"></nav><div id="exerciseCatalog" aria-live="polite"></div><p class="catalog-empty" id="catalogEmpty" hidden>Tomuto hledání neodpovídá žádné cvičení.</p></details>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
   <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.2</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
@@ -58,6 +58,7 @@
 <details class="seo-details"><summary>O tomto cvičení</summary><p>5 oceánů – procvičování na slepé mapě.</p><nav aria-label="Další cvičení v této oblasti"><p>Další cvičení:</p><ul><li><a href="/svet/kontinenty/">Kontinenty</a></li></ul></nav><p><a href="/">← Všechna cvičení</a></p></details>
 <script>window.SLEPAMAPA_EXERCISE_FILE="Svet/oceans.json";</script>
 <script src="/assets/app.js" defer></script>
+<script src="/assets/catalog.js" defer></script>
 <script src="/analytics-config.js" defer></script>
 <script src="/api.js" defer></script>
 <script src="/api.js" defer></script>
