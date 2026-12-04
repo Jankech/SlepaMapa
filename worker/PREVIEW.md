@@ -5,7 +5,7 @@ Do not deploy the production environment from a review branch or website Preview
 
 Wrangler environment `preview` defines a separate Worker named `slepamapa-analytics-preview`.
 Its `SESSIONS` binding must point to a dedicated Preview KV namespace, and its rate-limit
-namespace (1002) is separate from production (1001). Replace the placeholder allowed origin
+namespace (1469166581) is separate from production (1469166580). Replace the placeholder allowed origin
 with the actual Preview website origin before deployment.
 
 The KV namespace ID is intentionally left as `REPLACE_WITH_PREVIEW_KV_NAMESPACE_ID` in
