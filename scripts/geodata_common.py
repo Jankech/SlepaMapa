@@ -123,7 +123,7 @@ def local_geodata_report(root):
             if not local_sources:
                 continue
             covered_names, covered_codes = set(), set()
-            feature_count = 0
+            file_start = len(checked)
             for source in local_sources:
                 path = root / source["url"].lstrip("/")
                 data = validate_feature_collection(path)
@@ -133,7 +133,6 @@ def local_geodata_report(root):
                     props = feature.get("properties") or {}
                     covered_names.update(norm(props.get(field)) for field in name_fields if props.get(field) is not None)
                     covered_codes.update(norm(props.get(field)) for field in code_fields if props.get(field) is not None)
-                feature_count += len(data["features"])
                 checked.append({"exercise": config.get("id", config_path.stem),
                                 "file": source["url"], "features": len(data["features"])})
             missing = []
@@ -146,10 +145,9 @@ def local_geodata_report(root):
                     missing.append(item["name"])
             if missing:
                 raise RuntimeError("missing exercise items (checked name/aliases and configured codes): " + ", ".join(missing))
-            checked.append({"exercise": config.get("id", config_path.stem),
-                            "items_checked": len(config.get("items", [])),
-                            "items_covered": len(config.get("items", [])),
-                            "features_total": feature_count})
+            for record in checked[file_start:]:
+                record["items_checked"] = len(config.get("items", []))
+                record["items_covered"] = len(config.get("items", []))
         except Exception as error:
             errors.append(f"{config_path.relative_to(root)}: {error}")
     if errors:

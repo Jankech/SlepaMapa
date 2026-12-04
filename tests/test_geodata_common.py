@@ -48,8 +48,8 @@ class GeodataCommonTests(unittest.TestCase):
             ]}
             (geo_dir / "test.geojson").write_text(json.dumps(collection), encoding="utf-8")
             report = local_geodata_report(root)
-            self.assertEqual(len(report), 2)
-            self.assertEqual(report[-1]["items_covered"], 3)
+            self.assertEqual(len(report), 1)
+            self.assertEqual(report[0]["items_covered"], 3)
 
 
 if __name__ == "__main__":
