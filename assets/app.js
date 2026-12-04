@@ -85,7 +85,7 @@
   clearTimeout(listPreviewTimer);activePreview='all';
   tempFeatures=fc.features.map(feature=>({...feature,properties:{...feature.properties,color:feature.properties.previewColor||'#f2c230'}}));
   tempLabels=fc.features.map(feature=>makeLabel(feature,feature.properties.previewColor||'#9a6b00')).filter(Boolean);
-  updateResultLayers();
+  updateResultLayers(false,true);
   $('fullPreview').textContent='Zrušit plný náhled';
   $('feedback').textContent='Plný náhled: zobrazeno všech '+new Set(fc.features.map(feature=>feature.properties.name)).size+' položek. Kliknutím znovu náhled zrušíš.';
  }
@@ -109,7 +109,7 @@
   clearTimeout(listPreviewTimer);activePreview=key;
   tempFeatures=matches.map(feature=>({...feature,properties:{...feature.properties,color:feature.properties.previewColor||'#f2c230'}}));
   tempLabels=matches.map(feature=>makeLabel(feature,feature.properties.previewColor||'#9a6b00')).filter(Boolean);
-  updateResultLayers();panPreviewIntoVisibleArea(matches);
+  updateResultLayers(false,true);panPreviewIntoVisibleArea(matches);
   $('feedback').textContent='Náhled: '+name+' (5 sekund). Kliknutím znovu náhled zrušíš.';
   listPreviewTimer=setTimeout(()=>{clearTemporary();activePreview=null;listPreviewTimer=null;},5000);
  }
@@ -388,7 +388,7 @@
   if(!feature)return;
   tempFeatures=[{...feature,properties:{...feature.properties,color:'#e0a000'}}];
   tempLabels=[makeLabel(feature,'#e0a000')].filter(Boolean);
-  updateResultLayers();
+  updateResultLayers(false,true);
   answered=true;
   $('feedback').textContent='Položka '+target+' je zobrazena žlutě. Při další otázce zvýraznění zmizí; můžeš ji později zkusit znovu.';
  }
@@ -400,7 +400,7 @@
    const selectedFeature=getFeatureByName(name);
    tempFeatures=selectedFeature?[{...selectedFeature,properties:{...selectedFeature.properties,color:'#e0a000'}}]:[];
    tempLabels=[];
-   updateResultLayers();
+   updateResultLayers(false,true);
    renderTask();
    $('answerArea').innerHTML='<label for="nameAnswer" style="display:block;font-size:13px;font-weight:700;margin-bottom:5px">Napiš název vybrané položky</label><div id="answerRow"><input id="nameAnswer" type="text" autocomplete="off" placeholder="Sem napiš název…" aria-label="Název položky"><button id="submitName" type="button">Ověřit</button></div><button id="hintName" class="secondary" type="button">Nápověda</button>';
    $('submitName').addEventListener('click',submitIdentify);
