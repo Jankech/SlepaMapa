@@ -86,7 +86,7 @@ Lokální soubory GeoJSON jsou ve složce `geodata/`. Stahovací skripty jsou ur
 - `validate_geodata.py`: kontrola všech lokálních zdrojů a úplnosti položek cvičení
 - `optimize_geojson.py`: reprodukovatelné kandidátní zjednodušení, zaokrouhlení souřadnic a omezení properties; nikdy nepřepisuje zdrojové soubory
 
-Každý downloader zapisuje nejprve do dočasného souboru a teprve poté atomicky nahradí cíl. Po stažení spusťte `python scripts/validate_geodata.py`. Optimalizace se v PR vytváří do `geodata-preview/`; před případným převzetím kandidátů je nutné zkontrolovat per-file report, vizuální porovnání `compare.html` a hit-test regresní kontroly. Geodata se neupravují ručně.
+Každý downloader zapisuje nejprve do dočasného souboru a teprve poté atomicky nahradí cíl. Po stažení spusťte `python scripts/validate_geodata.py`. Optimalizace se v PR vytváří do `geodata-preview/`; neplatné zdrojové geometrie se deterministicky opravují pomocí Shapely `make_valid` pouze v kandidátu a jejich počet se zapisuje do reportu. Před případným převzetím kandidátů je nutné zkontrolovat per-file report, vizuální porovnání `compare.html` a hit-test regresní kontroly. Geodata se neupravují ručně.
 
 ## Cloudflare Worker a e-mailové notifikace
 

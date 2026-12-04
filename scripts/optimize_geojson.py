@@ -58,9 +58,10 @@ def process(path, output_dir, original_dir, tolerance, precision, required_prope
     for feature in source["features"]:
         result, original, candidate = optimize_feature(feature, tolerance, precision, required_properties)
         optimized.append(result)
-        distances.append(original.hausdorff_distance(candidate))
-        probe = original.representative_point()
-        if original.geom_type in ("Polygon", "MultiPolygon"):
+        comparison_source = make_valid(original) if source_invalid else original
+        distances.append(comparison_source.hausdorff_distance(candidate))
+        probe = comparison_source.representative_point()
+        if comparison_source.geom_type in ("Polygon", "MultiPolygon"):
             hit_tests.append(candidate.covers(probe))
         else:
             hit_tests.append(candidate.distance(probe) <= max(tolerance * 2, 10 ** (-precision) * 2))
