@@ -6,6 +6,23 @@
     if (!catalog || !search || !nav) return;
 
     const sections = [...catalog.querySelectorAll('.catalog-category')];
+    const menu = document.getElementById('appMenu');
+    const menuCategories = document.getElementById('appMenuCategories');
+    const menuToggle = document.getElementById('menuToggle');
+    if (menu && menuCategories && menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        const open = menu.hasAttribute('hidden');
+        menu.toggleAttribute('hidden', !open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Zavřít navigaci' : 'Otevřít navigaci');
+      });
+      menu.addEventListener('click', event => {
+        if (event.target.closest('a')) {
+          menu.hidden = true;
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
     sections.forEach((section, index) => {
       const heading = section.querySelector('.catalog-heading');
       if (!heading) return;
@@ -15,6 +32,10 @@
       link.href = '#' + id;
       link.textContent = heading.childNodes[0]?.textContent?.trim() || heading.textContent.trim();
       nav.appendChild(link);
+      if (menuCategories) {
+        const menuLink = link.cloneNode(true);
+        menuCategories.appendChild(menuLink);
+      }
     });
 
     const empty = document.getElementById('catalogEmpty');
