@@ -12,13 +12,22 @@ export default {
       const declaredLength = Number(request.headers.get("Content-Length") || 0);
       if (declaredLength > 65536) return json({ error: "Payload too large" }, 413, headers);
       if (!declaredLength && (await request.clone().arrayBuffer()).byteLength > 65536) return json({ error: "Payload too large" }, 413, headers);
-      if (!env.WRITE_RATE_LIMITER || typeof env.WRITE_RATE_LIMITER.limit !== "function") return json({ error: "Write protection is temporarily unavailable" }, 503, headers);
-      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const rateLimiterAvailable = env.WRITE_RATE_LIMITER && typeof env.WRITE_RATE_LIMITER.limit === "function";
       const rateSecret = env.IP_HASH_SECRET || env.ADMIN_TOKEN;
-      if (!rateSecret) return json({ error: "Write protection is temporarily unavailable" }, 503, headers);
-      const rateKey = await hmacHex(rateSecret, url.pathname + ":" + ip);
-      const rate = await env.WRITE_RATE_LIMITER.limit({ key: rateKey });
-      if (!rate.success) return json({ error: "Rate limit exceeded" }, 429, { ...headers, "Retry-After": "60" });
+      if (rateLimiterAvailable && rateSecret) {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        try {
+          const rateKey = await hmacHex(rateSecret, url.pathname + ":" + ip);
+          const rate = await env.WRITE_RATE_LIMITER.limit({ key: rateKey });
+          if (!rate.success) return json({ error: "Rate limit exceeded" }, 429, { ...headers, "Retry-After": "60" });
+        } catch (error) {
+          // Fail open so a rate-limiter outage cannot disable feedback and analytics writes.
+          console.error("Write rate limiter failed; allowing request:", error);
+        }
+      } else {
+        // Keep writes available if the optional Cloudflare rate-limit binding is not provisioned.
+        console.warn("Write rate limiting is not configured; accepting public write without rate limiting.");
+      }
     }
     if (["/feedback", "/issue", "/request"].includes(url.pathname) && request.method === "POST") {
       let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
