@@ -25,6 +25,14 @@ class GeoJSONOptimizationTests(unittest.TestCase):
         self.assertNotIn("unused_payload", result["properties"])
         self.assertLessEqual(original.hausdorff_distance(candidate), 0.0002)
 
+    def test_config_required_properties_are_preserved(self):
+        feature = {"type": "Feature", "properties": {"NAZEV_NUTS": "Kraj", "KOD_NUTS3": "CZ010", "unused": "drop"},
+                   "geometry": {"type": "Point", "coordinates": [14.4, 50.1]}}
+        result, _, _ = OPT.optimize_feature(feature, 0, 5, {"NAZEV_NUTS", "KOD_NUTS3"})
+        self.assertEqual(result["properties"]["NAZEV_NUTS"], "Kraj")
+        self.assertEqual(result["properties"]["KOD_NUTS3"], "CZ010")
+        self.assertNotIn("unused", result["properties"])
+
     def test_process_reports_size_and_hit_test_counts(self):
         import json
         with tempfile.TemporaryDirectory() as directory:

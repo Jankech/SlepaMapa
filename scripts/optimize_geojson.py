@@ -29,7 +29,7 @@ def round_nested(value, precision):
     return value
 
 
-def optimize_feature(feature, tolerance, precision):
+def optimize_feature(feature, tolerance, precision, required_properties=None):
     original = shape(feature["geometry"])
     if original.is_empty or not original.is_valid:
         raise ValueError("invalid or empty source geometry: " + explain_validity(original))
@@ -39,8 +39,9 @@ def optimize_feature(feature, tolerance, precision):
     if candidate.is_empty or not candidate.is_valid:
         raise ValueError("optimized geometry is invalid: " + explain_validity(candidate))
     properties = feature.get("properties") or {}
+    required = {str(key).lower() for key in (required_properties or set())}
     kept = {key: value for key, value in properties.items()
-            if KEEP_PROPERTY.match(str(key)) and value is not None}
+            if (KEEP_PROPERTY.match(str(key)) or str(key).lower() in required) and value is not None}
     if "name" in properties:
         kept["name"] = properties["name"]
     result = {"type": "Feature", **({"id": feature["id"]} if feature.get("id") is not None else {}),
@@ -48,13 +49,13 @@ def optimize_feature(feature, tolerance, precision):
     return result, original, candidate
 
 
-def process(path, output_dir, original_dir, tolerance, precision):
+def process(path, output_dir, original_dir, tolerance, precision, required_properties=None):
     source = json.loads(path.read_text(encoding="utf-8"))
     if source.get("type") != "FeatureCollection" or not isinstance(source.get("features"), list):
         raise ValueError(f"{path}: not a FeatureCollection")
     optimized, distances, hit_tests = [], [], []
     for feature in source["features"]:
-        result, original, candidate = optimize_feature(feature, tolerance, precision)
+        result, original, candidate = optimize_feature(feature, tolerance, precision, required_properties)
         optimized.append(result)
         distances.append(original.hausdorff_distance(candidate))
         probe = original.representative_point()
@@ -102,8 +103,30 @@ document.querySelector('#file').addEventListener('change',load);document.querySe
     path.write_text(html, encoding="utf-8")
 
 
+def configured_properties(root):
+    """Preserve every source property explicitly referenced by an exercise config."""
+    required = {}
+    exercise_root = root / "exercises"
+    for config_path in sorted(exercise_root.glob("*/*.json")):
+        if config_path.name.startswith("_") or config_path.name == "index.json":
+            continue
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        sources = config.get("dataSources") or ([config["dataSource"]] if config.get("dataSource") else [])
+        for source in sources:
+            url = str(source.get("url", ""))
+            if not url.startswith("/geodata/"):
+                continue
+            keys = {source.get(field) for field in (
+                "nameField", "idField", "codeField", "itemIdField", "itemTypeField",
+                "categoryField", "styleField", "labelField", "matchField"
+            )}
+            required.setdefault(Path(url).name, set()).update(key for key in keys if key)
+    return required
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--input-dir", type=Path, default=Path("geodata"))
     parser.add_argument("--output-dir", type=Path, default=Path("geodata-preview/optimized"))
     parser.add_argument("--original-dir", type=Path, default=Path("geodata-preview/original"))
@@ -116,7 +139,9 @@ def main():
     files = sorted(args.input_dir.glob("*.geojson"))
     if not files:
         raise SystemExit(f"No GeoJSON files found in {args.input_dir}")
-    report = [process(path, args.output_dir, args.original_dir, args.tolerance, args.precision) for path in files]
+    required_by_file = configured_properties(args.root)
+    report = [process(path, args.output_dir, args.original_dir, args.tolerance, args.precision,
+                      required_by_file.get(path.name, set())) for path in files]
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps({"tolerance": args.tolerance, "precision": args.precision,
                                       "files": report}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

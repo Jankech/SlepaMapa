@@ -53,6 +53,7 @@ jobs:
       - name: Check Worker JavaScript syntax
         run: node --check worker/src/index.js
       - name: Validate Wrangler production config
+        working-directory: worker
         run: npx --yes wrangler@latest deploy --dry-run
       - name: Verify Preview isolation is explicit and not deployable before provisioning
         shell: bash
