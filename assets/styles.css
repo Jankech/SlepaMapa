@@ -285,3 +285,16 @@ main.setup aside{width:100%;height:auto;margin:0;padding:0;border:0;border-radiu
 }
 
 .exercise-selector>summary{display:none}
+
+
+/* Visibility and responsive landing/exercise separation */
+[hidden]{display:none!important}
+@media(max-width:620px){
+ .home-header>p{display:none}
+ .home-header{justify-content:flex-start;min-height:60px;padding:9px 15px}
+ main.setup{padding:14px 12px 30px}
+ .hero-copy{display:none}
+ .landing-controls{margin:0 0 18px;padding:10px 12px;border:0;background:transparent;box-shadow:none;min-height:0}
+ .landing-status{font-size:11px}
+ .catalog-toolbar h2{font-size:25px}
+}
