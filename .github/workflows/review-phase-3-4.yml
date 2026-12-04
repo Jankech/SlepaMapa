@@ -55,6 +55,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Check Worker JavaScript syntax
         run: node --check worker/src/index.js
       - name: Run Worker security and request-protection tests
