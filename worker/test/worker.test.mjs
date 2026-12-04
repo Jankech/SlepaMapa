@@ -43,26 +43,33 @@ test("public writes are rate limited with an HMAC key", async () => {
   assert.match(observedKey, /^[a-f0-9]{64}$/);
 });
 
-test("public writes fail closed if the rate-limit binding is missing", async () => {
+test("public writes remain available if the optional rate-limit binding is missing", async () => {
+  let stored = false;
   const response = await worker.fetch(request("/request", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message: "test" }),
-  }), { ALLOWED_ORIGINS: ORIGIN });
-  assert.equal(response.status, 503);
+  }), {
+    ALLOWED_ORIGINS: ORIGIN,
+    SESSIONS: { put: async () => { stored = true; } },
+  });
+  assert.equal(response.status, 201);
+  assert.equal(stored, true);
 });
 
-test("public writes fail closed if no HMAC secret is configured", async () => {
-  let called = false;
+test("public writes remain available if the rate-limit HMAC secret is missing", async () => {
+  let stored = false, called = false;
   const response = await worker.fetch(request("/feedback", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message: "test" }),
   }), {
     ALLOWED_ORIGINS: ORIGIN,
+    SESSIONS: { put: async () => { stored = true; } },
     WRITE_RATE_LIMITER: { limit: async () => { called = true; return { success: true }; } },
   });
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 201);
+  assert.equal(stored, true);
   assert.equal(called, false);
 });
 
