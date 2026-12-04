@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://slepa-mapa.cz/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Slepá mapa">
-<script src="https://cdn.smartmaps.cloud/packages/smartmaps/smartmaps-gl/v2/umd/smartmaps-gl.min.js"></script>
+
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
@@ -48,7 +48,7 @@
  <p class="hint" id="instructions">Vyber položku a klikni na její mapový tvar. Mapu můžeš přiblížit.</p>
  <div id="status" class="status">Připravuji mapu…</div>
  <div class="admin-footer"><button id="leaderboardLink" class="text-button" type="button">🏆 Žebříček</button></div>
- <div class="attribution">Mapový podklad: © SmartMaps · Data: © ISVS Voda / CEVL · ZABAGED</div>
+ <div class="attribution">Mapový podklad: © SmartMaps<span id="exerciseDataAttribution"></span></div>
  <div class="attribution" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #e1e7ec;padding-top:6px"><span id="appVersion">Slepá mapa v2.1.0</span><button id="feedbackButton" class="text-button" type="button">Zpětná vazba</button><time id="footerDateTime"></time></div>
 </aside>
 <div id="map" aria-label="Interaktivní slepá mapa" hidden></div>
@@ -57,6 +57,7 @@
 </main>
 <script src="/assets/app.js" defer></script>
 <script src="/analytics-config.js" defer></script>
+<script src="/api.js" defer></script>
 <script src="/api.js" defer></script>
 <script src="/analytics.js" defer></script>
 <script src="/leaderboard.js" defer></script>

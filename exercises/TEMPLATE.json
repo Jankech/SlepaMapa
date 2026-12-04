@@ -7,11 +7,6 @@
   "itemCount": 2,
   "geometryType": "polygon",
   "map": {
-    "center": [
-      15,
-      50
-    ],
-    "zoom": 5,
     "bounds": [
       [
         5,

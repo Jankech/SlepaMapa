@@ -136,7 +136,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 2,
@@ -247,7 +248,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 3,
@@ -358,7 +360,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 4,
@@ -469,7 +472,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 5,
@@ -580,7 +584,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 6,
@@ -691,7 +696,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 7,
@@ -802,7 +808,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 8,
@@ -913,7 +920,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 9,
@@ -1024,7 +1032,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 10,
@@ -1135,7 +1144,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 11,
@@ -1246,7 +1256,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 12,
@@ -1357,7 +1368,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     },
     {
       "number": 13,
@@ -1468,7 +1480,8 @@
             ]
           ]
         ]
-      }
+      },
+      "category": "capital"
     }
   ]
 }
