@@ -8,12 +8,16 @@ const request = (path, init = {}) => new Request("https://worker.test" + path, {
   headers: { Origin: ORIGIN, ...(init.headers || {}) },
 });
 
-test("GET /summary rejects requests without ADMIN_TOKEN", async () => {
+test("GET /summary is readable without ADMIN_TOKEN", async () => {
   const response = await worker.fetch(request("/summary"), {
     ALLOWED_ORIGINS: ORIGIN,
     SESSIONS: { list: async () => ({ keys: [] }) },
   });
-  assert.equal(response.status, 401);
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.sessions, 0);
+  assert.equal(data.completed, 0);
+  assert.equal(data.exercises.length, 0);
 });
 
 test("GET /summary accepts the correct admin token", async () => {
