@@ -78,12 +78,15 @@ Generátor:
 
 Lokální soubory GeoJSON jsou ve složce `geodata/`. Stahovací skripty jsou určeny pro konkrétní zdroje a cvičení; nejsou univerzálním downloaderem pro libovolnou novou konfiguraci. Již stažené soubory se znovu nestahují. Pro vynucené obnovení nastavte při lokálním spuštění `FORCE_GEODATA_REFRESH=1`.
 
+- `geodata_common.py`: společný HTTP retry, normalizace názvů, kontrola lokálních souborů a atomický zápis GeoJSON/configurací
 - `download-exercise-geodata.py`: české kraje
 - `localize-czech-rivers.py`: české řeky a vodní plochy
 - `localize-czech-districts.py`: české okresy
-- `download-slovakia-rivers.mjs`: slovenské řeky z OpenStreetMap / Overpass
+- `download-slovakia-rivers.mjs`: samostatný Node.js workflow pro slovenské řeky z OpenStreetMap / Overpass
+- `validate_geodata.py`: kontrola všech lokálních zdrojů a úplnosti položek cvičení
+- `optimize_geojson.py`: reprodukovatelné kandidátní zjednodušení, zaokrouhlení souřadnic a omezení properties; nikdy nepřepisuje zdrojové soubory
 
-Po stažení zkontrolujte úplnost dat a shodu všech položek cvičení. Geodata mohou být velká; neupravujte je ručně bez důvodu.
+Každý downloader zapisuje nejprve do dočasného souboru a teprve poté atomicky nahradí cíl. Po stažení spusťte `python scripts/validate_geodata.py`. Optimalizace se v PR vytváří do `geodata-preview/`; před případným převzetím kandidátů je nutné zkontrolovat per-file report, vizuální porovnání `compare.html` a hit-test regresní kontroly. Geodata se neupravují ručně.
 
 ## Cloudflare Worker a e-mailové notifikace
 
@@ -100,12 +103,15 @@ Používané proměnné a secrets v Cloudflare Worker environment:
 | `IP_HASH_SECRET` | Secret | Tajný klíč pro HMAC hash IP adres |
 | `ADMIN_TOKEN` | Secret | Ověření administrátorského mazání dat přes endpoint `/delete` |
 | `SESSIONS` | KV binding | Ukládání analytiky, žebříčku a zpráv |
+| `WRITE_RATE_LIMITER` | Cloudflare Rate Limiting binding | 60 veřejných zápisů za minutu na IP a endpoint (přibližně, v rámci lokality Cloudflare) |
 
 Názvy proměnných jsou citlivé na velikost písmen. V kódu používejte přesně `env.EMAIL_TO`, `env.EMAIL_FROM` a `env.RESEND_API_KEY`.
 
 Worker obsluhuje ukládání zpětné vazby, hlášení chyb a návrhů, ukládání průběhu cvičení, žebříček, administrátorské mazání a souhrnnou analytiku. Veřejné zápisy `/feedback`, `/issue`, `/request`, `/session` a POST `/leaderboard` mají Cloudflare Rate Limiting binding (60 požadavků/minutu a IP+endpoint); při chybějícím bindingu se zápis odmítne. `/summary` i `/delete` vyžadují `ADMIN_TOKEN` a porovnávají jej konstantním časem. HMAC-SHA256 pro pseudonymizaci IP a rate-limit klíče používá společnou funkci. E-mailová notifikace je best-effort: chyba poskytovatele e-mailu nezruší již uloženou zprávu; detail chyby je zaznamenán v Cloudflare Worker logs.
 
-Konfigurace nasazení je v `worker/wrangler.toml`. Tajné hodnoty nikdy neukládejte do repozitáře ani do klientského JavaScriptu.\n\n**Bezpečnostní poznámka:** endpoint `/delete` ověřuje `ADMIN_TOKEN`, ale endpoint `/summary` v aktuální implementaci autentizaci nevyžaduje. CORS a skrytá URL administrace nejsou autentizace; souhrnná analytická data a pseudonymní identifikátory návštěvníků proto nelze považovat za neveřejná. Před rozšířením analytiky doporučujeme chránit také `/summary` a zadávání tokenu v administraci. Worker také nemá aplikační rate limit pro veřejné odesílání zpráv.
+Konfigurace nasazení je v `worker/wrangler.toml`. Tajné hodnoty nikdy neukládejte do repozitáře ani do klientského JavaScriptu.
+
+**Bezpečnostní poznámka:** CORS a skrytá URL administrace nejsou autentizace. Cloudflare Rate Limiting je přibližný limit vyhodnocovaný po jednotlivých edge lokalitách, nikoliv striktní globální kvóta. Preview Worker musí používat vlastní KV namespace a samostatné secrets; produkční data se do Preview nekopírují.
 
 ## GitHub Actions
 
@@ -116,9 +122,13 @@ Workflow soubory jsou v `.github/workflows/`:
 | `build-exercise-catalog.yml` | Kontrola a generování katalogu a SEO stránek na `develop` |
 | `download-exercise-geodata.yml` | Stažení/lokalizace českých geografických dat na `develop` |
 | `download-slovakia-rivers.yml` | Stažení lokální geometrie slovenských řek na `develop` |
-| `deploy-worker.yml` | Produkční nasazení Cloudflare Workeru z `main` při vydání verze |
+| `deploy-worker.yml` | Produkční nasazení Cloudflare Workeru pouze z `main` |
+| `deploy-worker-preview.yml` | Ruční nasazení odděleného Preview Workeru po vytvoření vlastního KV namespace |
+| `review-phase-3-4.yml` | Geodata validation/optimization preview a Worker config/syntax checks |
 
-Webové změny se ověřují na Preview z `develop`. Samostatný Preview Worker je připraven jako Wrangler environment `preview`, ale jeho nasazení zůstává vypnuté do vytvoření vlastního KV namespace a nastavení Preview origin/secrets. Postup je v `worker/PREVIEW.md`. Produkční Worker se nasazuje pouze z `main`.\n\nWorker deployment vyžaduje GitHub Actions secrets `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. E-mailové a KV proměnné se spravují v Cloudflare, nikoliv v GitHub Actions.
+Webové změny se ověřují na Preview z `develop`. Samostatný Preview Worker je připraven jako Wrangler environment `preview`, ale jeho nasazení zůstává vypnuté do vytvoření vlastního KV namespace a nastavení Preview origin/secrets. Postup je v `worker/PREVIEW.md`. Produkční Worker se nasazuje pouze z `main`.
+
+Worker deployment vyžaduje GitHub Actions secrets `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`. E-mailové a KV proměnné se spravují v Cloudflare, nikoliv v GitHub Actions.
 
 Workflow lze podle jejich konfigurace spustit také ručně přes `workflow_dispatch`.
 

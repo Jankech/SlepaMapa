@@ -12,7 +12,7 @@ PAGE_SIZE = 100
 OUTPUT_FILES = ("cesko-rivers-1.geojson", "cesko-rivers-2.geojson")
 
 
-def geometry_center(geometry):
+def geometry_points(geometry):
     points = []
     def walk(value):
         if isinstance(value, (list, tuple)):
@@ -22,10 +22,7 @@ def geometry_center(geometry):
                 for part in value:
                     walk(part)
     walk((geometry or {}).get("coordinates", []))
-    if not points:
-        return None
-    return ((min(p[0] for p in points) + max(p[0] for p in points)) / 2,
-            (min(p[1] for p in points) + max(p[1] for p in points)) / 2)
+    return points
 
 
 def matched_item(feature, source, items):
@@ -39,12 +36,18 @@ def matched_item(feature, source, items):
             candidates.append(item)
     if len(candidates) <= 1:
         return candidates[0] if candidates else None
-    center = geometry_center(feature.get("geometry"))
-    if center:
-        for item in candidates:
-            bounds = item.get("matchBounds")
-            if bounds and bounds[0] <= center[0] <= bounds[2] and bounds[1] <= center[1] <= bounds[3]:
-                return item
+    points = geometry_points(feature.get("geometry"))
+    ranked = []
+    for item in candidates:
+        bounds = item.get("matchBounds")
+        if not bounds:
+            continue
+        hits = sum(bounds[0] <= x <= bounds[2] and bounds[1] <= y <= bounds[3] for x, y in points)
+        if hits:
+            ranked.append((hits, item))
+    ranked.sort(key=lambda pair: pair[0], reverse=True)
+    if ranked and (len(ranked) == 1 or ranked[0][0] > ranked[1][0]):
+        return ranked[0][1]
     return None
 
 

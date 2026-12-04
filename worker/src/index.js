@@ -130,6 +130,20 @@ export default {
         do {
           const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
           for(const item of page.keys){
+            if (prefix === "leaderboard:" && item.name.endsWith(":__top10")) {
+              const indexed = await env.SESSIONS.get(item.name, "json");
+              if (action === "delete" && Array.isArray(indexed)) {
+                const retained = indexed.filter(value =>
+                  (exerciseId && value.exercise_id !== exerciseId) ||
+                  (day && !matchesDate(value.created_at))
+                );
+                if (retained.length !== indexed.length) {
+                  if (retained.length) await env.SESSIONS.put(item.name, JSON.stringify(retained), { expirationTtl: 15552000 });
+                  else await env.SESSIONS.delete(item.name);
+                }
+              }
+              continue;
+            }
             const value=await env.SESSIONS.get(item.name,"json");
             if(!value)continue;
             if(exerciseId&&value.exercise_id!==exerciseId)continue;
