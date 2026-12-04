@@ -74,8 +74,11 @@ export default {
           for(const key of page.keys){if(key.name===indexKey)continue;const item=await env.SESSIONS.get(key.name,"json");if(item)entries.push(item);}
           cursor=page.cursor;
         } while(cursor);
-        entries.sort(compareLeaderboard); entries=entries.slice(0,10);
+        entries.sort(compareLeaderboard);
+        const stale=entries.slice(10).filter(item=>item?.id);
+        entries=entries.slice(0,10);
         await env.SESSIONS.put(indexKey,JSON.stringify(entries),{expirationTtl:15552000});
+        await Promise.all(stale.map(item=>env.SESSIONS.delete(prefix+item.id)));
       }
       return json({entries:entries.slice(0,10)},200,headers);
     }
@@ -96,7 +99,10 @@ export default {
           for(const item of page.keys){if(item.name===indexKey)continue;const value=await env.SESSIONS.get(item.name,"json");if(value)entries.push(value);}
           cursor=page.cursor;
         } while(cursor);
-        entries.sort(compareLeaderboard); entries=entries.slice(0,10);
+        entries.sort(compareLeaderboard);
+        const stale=entries.slice(10).filter(item=>item?.id);
+        entries=entries.slice(0,10);
+        await Promise.all(stale.map(item=>env.SESSIONS.delete(prefix+item.id)));
       }
       if(entries.length>=10&&compareLeaderboard(entry,entries[9])>=0){
         await env.SESSIONS.put(indexKey,JSON.stringify(entries),{expirationTtl:15552000});
