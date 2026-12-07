@@ -126,3 +126,42 @@ test("GET /summary includes average session duration and per-day exercise stats"
   assert.equal(today.exercises[0].sessions, 1);
   assert.equal(today.exercises[0].attempts, 12);
 });
+
+test("GET /admin/leaderboards requires the admin token", async () => {
+  const response = await worker.fetch(request("/admin/leaderboards"), {
+    ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_TOKEN: "correct-secret",
+    SESSIONS: { list: async () => ({ keys: [] }) },
+  });
+  assert.equal(response.status, 401);
+});
+
+test("GET /admin/leaderboards groups stored TOP 10 results by exercise and mode", async () => {
+  const records = {
+    "leaderboard:europe%3Acapitals:find:__top10": [
+      { exercise_id: "europe:capitals", exercise_title: "Hlavní města Evropy", mode: "find", created_at: "2026-12-06T10:00:00.000Z" },
+      { exercise_id: "europe:capitals", exercise_title: "Hlavní města Evropy", mode: "find", created_at: "2026-12-06T11:00:00.000Z" },
+    ],
+    "leaderboard:europe%3Acapitals:identify:__top10": [
+      { exercise_id: "europe:capitals", exercise_title: "Hlavní města Evropy", mode: "identify", created_at: "2026-12-07T08:00:00.000Z" },
+    ],
+  };
+  const response = await worker.fetch(request("/admin/leaderboards", {
+    headers: { "X-Admin-Token": "correct-secret" },
+  }), {
+    ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_TOKEN: "correct-secret",
+    SESSIONS: {
+      list: async () => ({ keys: Object.keys(records).map(name => ({ name })) }),
+      get: async keys => new Map(keys.map(key => [key, records[key]]).filter(([, value]) => value)),
+    },
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.groups.length, 2);
+  assert.deepEqual(data.groups.map(group => group.mode), ["identify", "find"]);
+  assert.equal(data.groups[0].exercise_id, "europe:capitals");
+  assert.equal(data.groups[0].count, 1);
+  assert.equal(data.groups[1].count, 2);
+  assert.equal(data.groups[1].latest_at, "2026-12-06T11:00:00.000Z");
+});
