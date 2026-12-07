@@ -1,6 +1,11 @@
 name = "slepamapa-analytics"
 main = "src/index.js"
 compatibility_date = "2026-11-30"
+
+# Run at both possible UTC hours for 08:00 Europe/Amsterdam (CET/CEST).
+# The Worker sends only when its local Amsterdam hour is 08:00.
+[triggers]
+crons = ["0 6 * * *", "0 7 * * *"]
 keep_vars = true
 
 [[kv_namespaces]]
