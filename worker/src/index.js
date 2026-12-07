@@ -75,6 +75,29 @@ export default {
       await env.SESSIONS.put("session:"+b.session_id, JSON.stringify(record), {expirationTtl:15552000});
       return json({ok:true},200,headers);
     }
+    if (url.pathname === "/admin/leaderboards" && request.method === "GET") {
+      if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
+      const keys=[]; let cursor;
+      do {
+        const page=await env.SESSIONS.list({prefix:"leaderboard:",cursor,limit:1000});
+        for (const key of page.keys) if (key.name.endsWith(":__top10")) keys.push(key.name);
+        cursor=page.cursor;
+      } while(cursor);
+      const values=await getJsonBatch(env.SESSIONS,keys);
+      const groups=[];
+      for (const key of keys) {
+        const match=key.match(/^leaderboard:(.+):(find|identify):__top10$/);
+        if(!match)continue;
+        let exerciseId;try{exerciseId=decodeURIComponent(match[1]);}catch{continue;}
+        const entries=values.get(key);
+        if(!Array.isArray(entries)||!entries.length)continue;
+        const latest=entries.reduce((stamp,item)=>String(item?.created_at||"")>stamp?String(item.created_at):stamp,"");
+        const sample=entries.find(item=>item?.exercise_title);
+        groups.push({exercise_id:exerciseId,exercise_title:sample?.exercise_title||exerciseId,mode:match[2],count:entries.length,latest_at:latest});
+      }
+      groups.sort((a,b)=>String(b.latest_at).localeCompare(String(a.latest_at)));
+      return json({groups},200,headers);
+    }
     if (url.pathname === "/leaderboard" && request.method === "GET") {
       const exerciseId=url.searchParams.get("exercise_id")||"", mode=url.searchParams.get("mode")||"";
       if(!exerciseId||exerciseId.length>160||!["find","identify"].includes(mode)) return json({error:"Invalid leaderboard query"},400,headers);
