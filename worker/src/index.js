@@ -338,7 +338,6 @@ async function sendDailyReport(env, scheduledAt){
   const reportDay=shiftIsoDate(dateInAmsterdam(scheduledAt),-1);
   const marker="daily-report-sent:"+reportDay;
   if(await env.SESSIONS.get(marker))return;
-  const dateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"});
   const sessionsByExercise=new Map();
   let sessions=0,completed=0,abandoned=0,inProgress=0,cursor;
   do{
@@ -347,7 +346,7 @@ async function sendDailyReport(env, scheduledAt){
     for(const key of page.keys){
       const record=values.get(key.name);if(!record)continue;
       const started=new Date(record.started_at||"");
-      if(Number.isNaN(started.getTime())||dateFormatter.format(started)!==reportDay)continue;
+      if(Number.isNaN(started.getTime())||dateInAmsterdam(started)!==reportDay)continue;
       sessions++;
       if(record.status==="completed")completed++;else if(record.status==="abandoned")abandoned++;else inProgress++;
       const id=record.exercise_id||"unknown";
