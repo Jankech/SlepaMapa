@@ -219,23 +219,32 @@ export default {
           console.warn("Summary cache read failed:", error);
         }
       }
-      const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map();
+      const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map(), byDayExercises = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
       const hourParts = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Amsterdam", hour:"2-digit", hourCycle:"h23" });
-      let sessions=0, completed=0, inProgress=0, abandoned=0, cursor;
+      let sessions=0, completed=0, inProgress=0, abandoned=0, durationTotal=0, durationCount=0, cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
         const values=await getJsonBatch(env.SESSIONS,page.keys.map(k=>k.name));
         for (const k of page.keys) {
           const v=values.get(k.name); if(!v) continue;
           sessions++; if(v.status==="completed") completed++; else if(v.status==="abandoned") abandoned++; else inProgress++;
+          if (Number.isFinite(v.duration_seconds) && v.duration_seconds > 0) { durationTotal += v.duration_seconds; durationCount++; }
           if(v.ip_hash && v.ip_hash_month === currentMonth) unique.add(v.ip_hash);
           const started = new Date(v.started_at);
           if (!Number.isNaN(started.getTime())) {
             const parts = Object.fromEntries(dateParts.formatToParts(started).map(p=>[p.type,p.value]));
             const day = parts.year+"-"+parts.month+"-"+parts.day;
             byDay.set(day,(byDay.get(day)||0)+1);
+            if (!byDayExercises.has(day)) byDayExercises.set(day,new Map());
+            const dayExercises=byDayExercises.get(day);
+            const dayExercise=dayExercises.get(v.exercise_id)||{exercise_id:v.exercise_id,title:v.exercise_title,sessions:0,completed:0,attempts:0,errors:0};
+            dayExercise.sessions++;
+            if(v.status==="completed")dayExercise.completed++;
+            dayExercise.attempts+=Number(v.attempts)||0;
+            dayExercise.errors+=Number(v.errors)||0;
+            dayExercises.set(v.exercise_id,dayExercise);
             if (v.ip_hash) {
               if (!byDayVisitors.has(day)) byDayVisitors.set(day,new Map());
               const dailyVisitors=byDayVisitors.get(day);
@@ -260,9 +269,9 @@ export default {
         const key = date.toISOString().slice(0,10);
         const hourlyMaps = byDayHour.get(key)||Array.from({length:24},()=>new Map());
         const toVisitors = map => [...map].map(([id,count])=>({id,count})).sort((a,b)=>a.id.localeCompare(b.id));
-        return {date:key,count:byDay.get(key)||0,visitors:toVisitors(byDayVisitors.get(key)||new Map()),hourly:hourlyMaps.map(toVisitors)};
+        return {date:key,count:byDay.get(key)||0,visitors:toVisitors(byDayVisitors.get(key)||new Map()),hourly:hourlyMaps.map(toVisitors),exercises:[...(byDayExercises.get(key)||new Map()).values()]};
       });
-      const summary = {sessions,completed,in_progress:inProgress,abandoned,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"};
+      const summary = {sessions,completed,in_progress:inProgress,abandoned,average_duration_seconds:durationCount?Math.round(durationTotal/durationCount):0,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,time_zone:"Europe/Amsterdam"};
       if (cache) {
         try {
           await cache.put(cacheKey, new Response(JSON.stringify(summary), {
