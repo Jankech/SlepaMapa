@@ -181,7 +181,7 @@ test("scheduled daily report sends only at 08:00 Amsterdam time and uses the exi
     return new Response(JSON.stringify({ id: "email-id" }), { status: 200 });
   };
   const kv = {
-    get: async key => values.get(key) ?? null,
+    get: async key => Array.isArray(key) ? new Map(key.map(item => [item, values.get(item) ?? null]).filter(([, value]) => value !== null)) : (values.get(key) ?? null),
     put: async (key, value) => { values.set(key, value); },
     list: async ({ prefix, cursor, limit }) => {
       const keys = [...values.keys()].filter(key => key.startsWith(prefix)).map(name => ({ name })).slice(0, limit || 1000);
