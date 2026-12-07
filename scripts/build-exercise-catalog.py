@@ -195,14 +195,14 @@ def build():
     request_dir.mkdir(parents=True, exist_ok=True)
     (request_dir/"index.html").write_text(request_page, encoding="utf-8")
 
-    create_template_path = ROOT/"templates"/"create-map.html"
-    if not create_template_path.is_file():
-        raise FileNotFoundError(f"Create-map page template is missing: {create_template_path}")
+    # Retire the duplicate create-map landing page; requests and SEO copy live
+    # on the established /pozadej-o-mapu/ URL.
     create_dir = ROOT/"vytvorit-slepou-mapu"
-    create_dir.mkdir(parents=True, exist_ok=True)
-    (create_dir/"index.html").write_text(create_template_path.read_text(encoding="utf-8"), encoding="utf-8")
+    if create_dir.exists():
+        import shutil
+        shutil.rmtree(create_dir)
 
-    sitemap_urls = [BASE+"/", BASE+"/pozadej-o-mapu/", BASE+"/vytvorit-slepou-mapu/"] + [x["canonical"] for x in items]
+    sitemap_urls = [BASE+"/", BASE+"/pozadej-o-mapu/"] + [x["canonical"] for x in items]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(f"  <url><loc>{text(url)}</loc></url>\n" for url in sitemap_urls) + "</urlset>\n"
     (ROOT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
