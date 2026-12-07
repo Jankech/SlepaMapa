@@ -97,3 +97,32 @@ test("public writes reject payloads larger than 64 KB", async () => {
   }), { ALLOWED_ORIGINS: ORIGIN });
   assert.equal(response.status, 413);
 });
+
+test("GET /summary includes average session duration and per-day exercise stats", async () => {
+  const record = {
+    session_id: "00000000-0000-4000-8000-000000000001",
+    exercise_id: "europe-capitals",
+    exercise_title: "Slepá mapa Evropy – hlavní města",
+    started_at: new Date().toISOString(),
+    status: "completed",
+    attempts: 12,
+    errors: 2,
+    duration_seconds: 180,
+    ip_hash: "visitor-hash",
+    ip_hash_month: new Date().toISOString().slice(0,7),
+  };
+  const response = await worker.fetch(request("/summary"), {
+    ALLOWED_ORIGINS: ORIGIN,
+    SESSIONS: {
+      list: async ({ prefix }) => prefix === "session:" ? ({ keys: [{ name: "session:" + record.session_id }] }) : ({ keys: [] }),
+      get: async (key) => key === "session:" + record.session_id ? record : null,
+    },
+  });
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.average_duration_seconds, 180);
+  const today = data.daily.at(-1);
+  assert.equal(today.exercises[0].exercise_id, "europe-capitals");
+  assert.equal(today.exercises[0].sessions, 1);
+  assert.equal(today.exercises[0].attempts, 12);
+});
