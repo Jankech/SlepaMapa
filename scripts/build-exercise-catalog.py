@@ -114,8 +114,8 @@ def build():
         cards.append(f'<section class="catalog-category"><h2 class="catalog-heading">{text(category["title"])} <small>{len(group)} cvičení</small></h2><div class="catalog-grid">{group_cards}</div></section>')
     catalog_html = START + "".join(cards) + END
     template = template.replace('<div id="exerciseCatalog" aria-live="polite"></div>', '<div id="exerciseCatalog" aria-live="polite">'+catalog_html+'</div>', 1)
-    template = set_meta(template, r'<title>.*?</title>', '<title>Vytvořit slepou mapu online – generátor slepých map zdarma | SlepáMapa</title>')
-    template = set_meta(template, r'<meta name="description"[^>]*>', '<meta name="description" content="Vytvořte si slepou mapu online během chvilky. Vyberte si z hotových map Česka, Evropy i světa a procvičujte státy, města, řeky a další. Zdarma a bez registrace.">')
+    template = set_meta(template, r'<title>.*?</title>', '<title>Slepá mapa online – zeměpisná cvičení zdarma | Slepá mapa</title>')
+    template = set_meta(template, r'<meta name="description"[^>]*>', '<meta name="description" content="Procvičujte zeměpis na interaktivních slepých mapách. Státy, hlavní města, kontinenty, řeky, pohoří a další. Zdarma a bez registrace.">')
     template = set_meta(template, r'<link rel="canonical"[^>]*>', '<link rel="canonical" href="https://slepa-mapa.cz/">')
     template = set_meta(template, r'<meta name="robots"[^>]*>', '<meta name="robots" content="index,follow">')
     homepage_path.write_text(template,encoding="utf-8")
@@ -195,7 +195,7 @@ def build():
     request_dir.mkdir(parents=True, exist_ok=True)
     (request_dir/"index.html").write_text(request_page, encoding="utf-8")
 
-    sitemap_urls = [BASE+"/", BASE+"/pozadej-o-mapu/"] + [x["canonical"] for x in items]
+    create_template_path = ROOT/"templates"/"create-map.html"\n    if not create_template_path.is_file():\n        raise FileNotFoundError(f"Create-map page template is missing: {create_template_path}")\n    create_dir = ROOT/"vytvorit-slepou-mapu"\n    create_dir.mkdir(parents=True, exist_ok=True)\n    (create_dir/"index.html").write_text(create_template_path.read_text(encoding="utf-8"), encoding="utf-8")\n\n    sitemap_urls = [BASE+"/", BASE+"/pozadej-o-mapu/", BASE+"/vytvorit-slepou-mapu/"] + [x["canonical"] for x in items]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(f"  <url><loc>{text(url)}</loc></url>\n" for url in sitemap_urls) + "</urlset>\n"
     (ROOT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
