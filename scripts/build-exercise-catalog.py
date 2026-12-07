@@ -186,7 +186,16 @@ def build():
             if not canonical or canonical.group(1) != BASE + next(u for u,p in generated.items() if p == source):
                 raise ValueError(f"Canonical mismatch in {source}")
 
-    sitemap_urls = [BASE+"/"] + [x["canonical"] for x in items]
+    # Build the standalone, indexable free-map request page from its own template.
+    request_template_path = ROOT/"templates"/"request-map.html"
+    if not request_template_path.is_file():
+        raise FileNotFoundError(f"Request page template is missing: {request_template_path}")
+    request_page = request_template_path.read_text(encoding="utf-8")
+    request_dir = ROOT/"pozadej-o-mapu"
+    request_dir.mkdir(parents=True, exist_ok=True)
+    (request_dir/"index.html").write_text(request_page, encoding="utf-8")
+
+    sitemap_urls = [BASE+"/", BASE+"/pozadej-o-mapu/"] + [x["canonical"] for x in items]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "".join(f"  <url><loc>{text(url)}</loc></url>\n" for url in sitemap_urls) + "</urlset>\n"
     (ROOT/"sitemap.xml").write_text(sitemap,encoding="utf-8")
@@ -195,6 +204,13 @@ def build():
     written = json.loads((EXERCISES/"index.json").read_text(encoding="utf-8"))["exercises"]
     sitemap_text = (ROOT/"sitemap.xml").read_text(encoding="utf-8")
     homepage_html = homepage_path.read_text(encoding="utf-8")
+    request_html = (request_dir/"index.html").read_text(encoding="utf-8")
+    if '<link rel="canonical" href="https://slepa-mapa.cz/pozadej-o-mapu/">' not in request_html:
+        raise ValueError("Request page canonical URL is missing or incorrect")
+    if '<meta name="robots" content="index,follow">' not in request_html:
+        raise ValueError("Request page must be indexable")
+    if sitemap_text.count("<loc>https://slepa-mapa.cz/pozadej-o-mapu/</loc>") != 1:
+        raise ValueError("Request page must appear exactly once in sitemap")
     stale_routes = ("/regions/", "/natural-regions/", "/rivers/", "/continents/", "/oceans/", "/zeme/")
     for item in written:
         url, canonical = item["url"], item["canonical"]
