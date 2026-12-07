@@ -23,7 +23,7 @@
   },
   "baseMap": {
     "hideLabels": true,
-    "hideWater": true,
+    "hideWater": false,
     "style": "GREY"
   },
   "items": [
