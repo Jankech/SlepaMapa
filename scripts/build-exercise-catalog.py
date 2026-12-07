@@ -114,8 +114,8 @@ def build():
         cards.append(f'<section class="catalog-category"><h2 class="catalog-heading">{text(category["title"])} <small>{len(group)} cvičení</small></h2><div class="catalog-grid">{group_cards}</div></section>')
     catalog_html = START + "".join(cards) + END
     template = template.replace('<div id="exerciseCatalog" aria-live="polite"></div>', '<div id="exerciseCatalog" aria-live="polite">'+catalog_html+'</div>', 1)
-    template = set_meta(template, r'<title>.*?</title>', '<title>Slepá mapa online – zeměpisná cvičení zdarma | Slepá mapa</title>')
-    template = set_meta(template, r'<meta name="description"[^>]*>', '<meta name="description" content="Procvičujte zeměpis na interaktivních slepých mapách. Státy, hlavní města, kontinenty, řeky, pohoří a další. Zdarma a bez registrace.">')
+    template = set_meta(template, r'<title>.*?</title>', '<title>Vytvořit slepou mapu online – generátor slepých map zdarma | SlepáMapa</title>')
+    template = set_meta(template, r'<meta name="description"[^>]*>', '<meta name="description" content="Vytvořte si slepou mapu online během chvilky. Vyberte si z hotových map Česka, Evropy i světa a procvičujte státy, města, řeky a další. Zdarma a bez registrace.">')
     template = set_meta(template, r'<link rel="canonical"[^>]*>', '<link rel="canonical" href="https://slepa-mapa.cz/">')
     template = set_meta(template, r'<meta name="robots"[^>]*>', '<meta name="robots" content="index,follow">')
     homepage_path.write_text(template,encoding="utf-8")
