@@ -32,7 +32,7 @@
   <p class="muted">Čím konkrétnější popis, tím lépe dokážeme posoudit, jak nové cvičení připravit. Odeslání návrhu je nezávazné a neznamená automatický příslib vytvoření mapy.</p>
   <form class="request-form" id="mapRequestForm">
    <label>Oblast nebo region *
-    <input name="area" maxlength="160" required placeholder="Např. Balkán, Jižní Amerika, Morava">
+    <input name="area" maxlength="120" required placeholder="Např. Balkán, Jižní Amerika, Morava">
    </label>
    <label>Co má mapa procvičovat? *
     <select name="kind" required>
@@ -41,18 +41,18 @@
     </select>
    </label>
    <label class="full">Konkrétní místa nebo položky
-    <textarea name="items" maxlength="1200" placeholder="Např. Dunaj, Sáva, Dráva; případně napiš, že chceš procvičit všechny významné řeky regionu."></textarea>
+    <textarea name="items" maxlength="800" placeholder="Např. Dunaj, Sáva, Dráva; případně napiš, že chceš procvičit všechny významné řeky regionu."></textarea>
     <small>Pokud máš seznam konkrétních míst, vlož ho sem.</small>
    </label>
    <label>Pro koho je mapa určena?
     <select name="audience"><option value="">Nepovinné</option><option>Pro vlastní procvičování</option><option>Pro žáky základní školy</option><option>Pro studenty střední školy</option><option>Pro učitele a výuku</option><option>Jiné</option></select>
    </label>
    <label>Kontaktní e-mail
-    <input name="email" type="email" maxlength="160" autocomplete="email" placeholder="Nepovinné – pokud chceš odpověď">
+    <input name="email" type="email" maxlength="120" autocomplete="email" placeholder="Nepovinné – pokud chceš odpověď">
     <small>E-mail použijeme pouze v souvislosti s tímto návrhem.</small>
    </label>
    <label class="full">Další informace
-    <textarea name="notes" maxlength="1000" placeholder="Např. jak podrobná má mapa být nebo k čemu ji chceš využít."></textarea>
+    <textarea name="notes" maxlength="500" placeholder="Např. jak podrobná má mapa být nebo k čemu ji chceš využít."></textarea>
    </label>
    <div class="request-submit">
     <button type="submit" id="submitRequest">Odeslat návrh zdarma</button>
