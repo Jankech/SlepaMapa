@@ -208,10 +208,17 @@ test("scheduled daily report sends only at 08:00 Amsterdam time and uses the exi
   }
 });
 
-test("scheduled daily report skips non-08:00 Amsterdam cron invocation", async () => {
-  let called = false;
-  await worker.scheduled({ scheduledTime: Date.parse("2026-12-07T06:00:00.000Z") }, {
-    EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
-  }, { waitUntil: promise => { called = true; return promise; } });
-  assert.equal(called, true);
+test("scheduled daily report does not send at the other seasonal cron hour", async () => {
+  let sent = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { sent = true; return new Response("{}", { status: 200 }); };
+  try {
+    await worker.scheduled({ scheduledTime: Date.parse("2026-12-07T06:00:00.000Z") }, {
+      EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
+      SESSIONS: { get: async () => null, list: async () => ({ keys: [] }), put: async () => {} },
+    }, { waitUntil: promise => promise });
+    assert.equal(sent, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
