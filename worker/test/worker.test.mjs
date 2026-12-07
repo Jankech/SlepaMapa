@@ -165,3 +165,66 @@ test("GET /admin/leaderboards groups stored TOP 10 results by exercise and mode"
   assert.equal(data.groups[1].count, 2);
   assert.equal(data.groups[1].latest_at, "2026-12-06T11:00:00.000Z");
 });
+
+
+test("scheduled daily report sends only at 08:00 Amsterdam time and uses the existing EMAIL_TO", async () => {
+  const values = new Map([
+    ["session:one", { started_at: "2026-12-06T09:00:00.000Z", status: "completed", exercise_id: "cz-regions", exercise_title: "Kraje ČR" }],
+    ["session:two", { started_at: "2026-12-06T10:00:00.000Z", status: "in_progress", exercise_id: "cz-regions", exercise_title: "Kraje ČR" }],
+    ["leaderboard-event:2026-12-06:entry1", "1"],
+    ["leaderboard:cz-regions:find:__top10", [{ id: "entry1" }, { id: "entry2" }]],
+  ]);
+  const sent = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    sent.push({ url, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ id: "email-id" }), { status: 200 });
+  };
+  const kv = {
+    get: async key => Array.isArray(key) ? new Map(key.map(item => [item, values.get(item) ?? null]).filter(([, value]) => value !== null)) : (values.get(key) ?? null),
+    put: async (key, value) => { values.set(key, value); },
+    list: async ({ prefix, cursor, limit }) => {
+      const keys = [...values.keys()].filter(key => key.startsWith(prefix)).map(name => ({ name })).slice(0, limit || 1000);
+      return { keys, list_complete: true };
+    },
+  };
+  let pending;
+  try {
+    worker.scheduled({ scheduledTime: Date.parse("2026-12-07T07:00:00.000Z") }, {
+      SESSIONS: kv, EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
+    }, { waitUntil: promise => { pending = promise; } });
+    await pending;
+    assert.equal(sent.length, 1);
+    assert.deepEqual(sent[0].body.to, ["existing@example.test"]);
+    assert.match(sent[0].body.subject, /2026-12-06/);
+    assert.match(sent[0].body.text, /Relace zahájené: 2/);
+    assert.match(sent[0].body.text, /Nové přijaté výsledky žebříčku: 1/);
+    assert.match(sent[0].body.text, /Aktuálně uložené TOP 10 záznamy: 2/);
+    assert.ok(values.has("daily-report-sent:2026-12-06"));
+    pending = undefined;
+    worker.scheduled({ scheduledTime: Date.parse("2026-12-07T07:00:00.000Z") }, {
+      SESSIONS: kv, EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
+    }, { waitUntil: promise => { pending = promise; } });
+    await pending;
+    assert.equal(sent.length, 1, "same report day must not be sent twice");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("scheduled daily report does not send at the other seasonal cron hour", async () => {
+  let sent = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { sent = true; return new Response("{}", { status: 200 }); };
+  let pending;
+  try {
+    worker.scheduled({ scheduledTime: Date.parse("2026-12-07T06:00:00.000Z") }, {
+      EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
+      SESSIONS: { get: async () => null, list: async () => ({ keys: [] }), put: async () => {} },
+    }, { waitUntil: promise => { pending = promise; } });
+    await pending;
+    assert.equal(sent, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -1,4 +1,7 @@
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(sendDailyReport(env, new Date(controller.scheduledTime)));
+  },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const allowed = (env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean);
@@ -170,6 +173,8 @@ export default {
         return json({accepted:false,entries},200,headers);
       }
       await env.SESSIONS.put(prefix+id,JSON.stringify(entry),{expirationTtl:15552000});
+      const reportDay = dateInAmsterdam(new Date(created_at));
+      await env.SESSIONS.put("leaderboard-event:"+reportDay+":"+id, "1", {expirationTtl:15552000});
       entries.push(entry);entries.sort(compareLeaderboard);
       const top=entries.slice(0,10), dropped=entries.slice(10).filter(item=>item?.id);
       await env.SESSIONS.put(indexKey,JSON.stringify(top),{expirationTtl:15552000});
@@ -313,6 +318,83 @@ export default {
     }
   }
 };
+function dateInAmsterdam(date){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return values.year+"-"+values.month+"-"+values.day;
+}
+function shiftIsoDate(day,delta){
+  const date=new Date(day+"T12:00:00Z");date.setUTCDate(date.getUTCDate()+delta);return date.toISOString().slice(0,10);
+}
+async function sendDailyReport(env, scheduledAt){
+  const localHour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Amsterdam",hour:"2-digit",hourCycle:"h23"}).format(scheduledAt));
+  if(localHour!==8)return;
+  const recipient=typeof env.EMAIL_TO==="string"?env.EMAIL_TO.trim():"";
+  if(!env.RESEND_API_KEY||!env.EMAIL_FROM||!recipient){
+    console.warn("Daily report skipped: configure RESEND_API_KEY, EMAIL_FROM and EMAIL_TO in Cloudflare Worker variables.");
+    return;
+  }
+  if(!env.SESSIONS||typeof env.SESSIONS.list!=="function"||typeof env.SESSIONS.get!=="function"||typeof env.SESSIONS.put!=="function")throw new Error("SESSIONS KV binding is unavailable");
+  const reportDay=shiftIsoDate(dateInAmsterdam(scheduledAt),-1);
+  const marker="daily-report-sent:"+reportDay;
+  if(await env.SESSIONS.get(marker))return;
+  const sessionsByExercise=new Map();
+  let sessions=0,completed=0,abandoned=0,inProgress=0,cursor;
+  do{
+    const page=await env.SESSIONS.list({prefix:"session:",cursor,limit:1000});
+    const values=await getJsonBatch(env.SESSIONS,page.keys.map(key=>key.name));
+    for(const key of page.keys){
+      const record=values.get(key.name);if(!record)continue;
+      const started=new Date(record.started_at||"");
+      if(Number.isNaN(started.getTime())||dateInAmsterdam(started)!==reportDay)continue;
+      sessions++;
+      if(record.status==="completed")completed++;else if(record.status==="abandoned")abandoned++;else inProgress++;
+      const id=record.exercise_id||"unknown";
+      const item=sessionsByExercise.get(id)||{title:record.exercise_title||id,sessions:0,completed:0};
+      item.sessions++;if(record.status==="completed")item.completed++;
+      sessionsByExercise.set(id,item);
+    }
+    cursor=page.cursor;
+  }while(cursor);
+  const leaderboardPrefix="leaderboard-event:"+reportDay+":";
+  let leaderboardNew=0;cursor=undefined;
+  do{
+    const page=await env.SESSIONS.list({prefix:leaderboardPrefix,cursor,limit:1000});
+    leaderboardNew+=page.keys.length;cursor=page.cursor;
+  }while(cursor);
+  let leaderboardStored=0;cursor=undefined;
+  do{
+    const page=await env.SESSIONS.list({prefix:"leaderboard:",cursor,limit:1000});
+    const indexKeys=page.keys.map(key=>key.name).filter(name=>name.endsWith(":__top10"));
+    const values=await getJsonBatch(env.SESSIONS,indexKeys);
+    for(const key of indexKeys){const entries=values.get(key);if(Array.isArray(entries))leaderboardStored+=entries.length;}
+    cursor=page.cursor;
+  }while(cursor);
+  const rows=[...sessionsByExercise.values()].sort((a,b)=>b.sessions-a.sessions)
+    .map(item=>`<tr><td>${escapeEmailHtml(item.title)}</td><td>${item.sessions}</td><td>${item.completed}</td></tr>`).join("");
+  const html=`<h2>Denní souhrn SlepéMapy</h2><p>Datum: <strong>${reportDay}</strong> (Europe/Amsterdam)</p>
+  <table border="1" cellpadding="6" cellspacing="0"><tr><th>Relace zahájené</th><th>Dokončené</th><th>Nedokončené</th><th>Opuštěné</th></tr><tr><td>${sessions}</td><td>${completed}</td><td>${inProgress}</td><td>${abandoned}</td></tr></table>
+  <h3>Cvičení</h3><table border="1" cellpadding="6" cellspacing="0"><tr><th>Cvičení</th><th>Relace</th><th>Dokončené</th></tr>${rows||'<tr><td colspan="3">Žádné relace</td></tr>'}</table>
+  <h3>Žebříček</h3><p>Nové přijaté výsledky včera: <strong>${leaderboardNew}</strong><br>Aktuálně uložené TOP 10 záznamy: <strong>${leaderboardStored}</strong></p>
+  <p style="color:#666">Poznámka: počet nových výsledků zahrnuje všechna přijatá zařazení do žebříčku, i když později vypadla z TOP 10.</p>`;
+  const textBody=[
+    "Denní souhrn SlepéMapy",`Datum: ${reportDay} (Europe/Amsterdam)`,"",
+    `Relace zahájené: ${sessions}`,`Dokončené: ${completed}`,`Nedokončené: ${inProgress}`,`Opuštěné: ${abandoned}`,"",
+    "Cvičení:",...[...sessionsByExercise.values()].sort((a,b)=>b.sessions-a.sessions).map(item=>`- ${item.title}: ${item.sessions} relací, ${item.completed} dokončených`),"",
+    `Nové přijaté výsledky žebříčku: ${leaderboardNew}`,`Aktuálně uložené TOP 10 záznamy: ${leaderboardStored}`,
+    "Nové výsledky zahrnují i záznamy, které později vypadly z TOP 10."
+  ].join("\n");
+  const response=await fetch("https://api.resend.com/emails",{
+    method:"POST",headers:{"Authorization":`Bearer ${env.RESEND_API_KEY}`,"Content-Type":"application/json"},
+    body:JSON.stringify({from:env.EMAIL_FROM,to:[recipient],subject:`SlepáMapa – denní souhrn ${reportDay}`,html,text:textBody})
+  });
+  if(!response.ok){const detail=await response.text();throw new Error(`Daily report email failed: Resend API ${response.status}: ${detail.slice(0,500)}`);}
+  await env.SESSIONS.put(marker,new Date().toISOString(),{expirationTtl:15552000});
+}
+function escapeEmailHtml(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+
 function json(data,status,headers){return new Response(JSON.stringify(data),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 function compareLeaderboard(a,b){return a.errors-b.errors||a.duration_seconds-b.duration_seconds||String(a.created_at||"").localeCompare(String(b.created_at||""));}
 async function getJsonBatch(namespace,keys){

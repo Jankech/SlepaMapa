@@ -3,6 +3,11 @@ main = "src/index.js"
 compatibility_date = "2026-11-30"
 keep_vars = true
 
+# Run at both possible UTC hours for 08:00 Europe/Amsterdam (CET/CEST).
+# The Worker sends only when its local Amsterdam hour is 08:00.
+[triggers]
+crons = ["0 6 * * *", "0 7 * * *"]
+
 [[kv_namespaces]]
 binding = "SESSIONS"
 id = "e4ec67d118e748aca3e9e50548e32f05"
