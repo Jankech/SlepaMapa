@@ -188,10 +188,12 @@ test("scheduled daily report sends only at 08:00 Amsterdam time and uses the exi
       return { keys, list_complete: true };
     },
   };
+  let pending;
   try {
-    await worker.scheduled({ scheduledTime: Date.parse("2026-12-07T07:00:00.000Z") }, {
+    worker.scheduled({ scheduledTime: Date.parse("2026-12-07T07:00:00.000Z") }, {
       SESSIONS: kv, EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
-    }, { waitUntil: promise => promise });
+    }, { waitUntil: promise => { pending = promise; } });
+    await pending;
     assert.equal(sent.length, 1);
     assert.deepEqual(sent[0].body.to, ["existing@example.test"]);
     assert.match(sent[0].body.subject, /2026-12-06/);
@@ -199,9 +201,11 @@ test("scheduled daily report sends only at 08:00 Amsterdam time and uses the exi
     assert.match(sent[0].body.text, /Nové přijaté výsledky žebříčku: 1/);
     assert.match(sent[0].body.text, /Aktuálně uložené TOP 10 záznamy: 2/);
     assert.ok(values.has("daily-report-sent:2026-12-06"));
-    await worker.scheduled({ scheduledTime: Date.parse("2026-12-07T07:00:00.000Z") }, {
+    pending = undefined;
+    worker.scheduled({ scheduledTime: Date.parse("2026-12-07T07:00:00.000Z") }, {
       SESSIONS: kv, EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
-    }, { waitUntil: promise => promise });
+    }, { waitUntil: promise => { pending = promise; } });
+    await pending;
     assert.equal(sent.length, 1, "same report day must not be sent twice");
   } finally {
     globalThis.fetch = originalFetch;
@@ -212,11 +216,13 @@ test("scheduled daily report does not send at the other seasonal cron hour", asy
   let sent = false;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => { sent = true; return new Response("{}", { status: 200 }); };
+  let pending;
   try {
-    await worker.scheduled({ scheduledTime: Date.parse("2026-12-07T06:00:00.000Z") }, {
+    worker.scheduled({ scheduledTime: Date.parse("2026-12-07T06:00:00.000Z") }, {
       EMAIL_TO: "existing@example.test", EMAIL_FROM: "reports@example.test", RESEND_API_KEY: "test-key",
       SESSIONS: { get: async () => null, list: async () => ({ keys: [] }), put: async () => {} },
-    }, { waitUntil: promise => promise });
+    }, { waitUntil: promise => { pending = promise; } });
+    await pending;
     assert.equal(sent, false);
   } finally {
     globalThis.fetch = originalFetch;
