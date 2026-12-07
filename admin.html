@@ -197,7 +197,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     tbody.appendChild(tr);
    });
    table.appendChild(tbody);host.replaceChildren(table);
-  }catch(error){host.textContent=error.message.includes("401")?"Admin token není správný nebo vypršel.":"Žebříček se nepodařilo načíst: "+error.message;}
+  }catch(error){host.textContent=(error.message.includes("401")||error.message.includes("Unauthorized"))?"Admin token není správný nebo vypršel.":"Žebříček se nepodařilo načíst: "+error.message;}
   finally{button.disabled=false;}
  }
  async function showLeaderboard(group,token,host){
