@@ -115,7 +115,7 @@ test("GET /summary includes average session duration and per-day exercise stats"
     ALLOWED_ORIGINS: ORIGIN,
     SESSIONS: {
       list: async ({ prefix }) => prefix === "session:" ? ({ keys: [{ name: "session:" + record.session_id }] }) : ({ keys: [] }),
-      get: async (key) => key === "session:" + record.session_id ? record : null,
+      get: async (keys) => new Map(keys.map(key => [key, key === "session:" + record.session_id ? record : null]).filter(([, value]) => value)),
     },
   });
   assert.equal(response.status, 200);
