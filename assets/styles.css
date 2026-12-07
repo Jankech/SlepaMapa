@@ -555,3 +555,83 @@ main.setup aside{width:100%;max-width:none;margin:0;padding:0;border:0;border-ra
 .request-faq summary{cursor:pointer;font-weight:700;color:#173b57}
 .request-faq p{color:#647282;line-height:1.6;margin:8px 0 0}
 @media(max-width:650px){.request-form{grid-template-columns:1fr}.request-form label.full,.request-submit{grid-column:1}.request-page{padding:14px 12px 32px}.request-hero{border-radius:14px}}
+
+
+/* Isolated layout for the standalone map-request page.
+   The main application shell intentionally locks body scrolling; this page must not. */
+html:has(body.request-map-page), body.request-map-page {
+  height: auto !important;
+  min-height: 100%;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+body.request-map-page {
+  display: block;
+  min-height: 100dvh;
+}
+body.request-map-page .request-page {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: auto !important;
+  min-height: calc(100dvh - 64px);
+  max-height: none;
+  grid-template-columns: none;
+  overflow: visible !important;
+  padding: clamp(20px, 4vw, 52px) clamp(16px, 4vw, 40px) 56px;
+}
+body.request-map-page .request-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+body.request-map-page .request-form {
+  gap: 18px 22px;
+}
+body.request-map-page .request-form input,
+body.request-map-page .request-form select,
+body.request-map-page .request-form textarea {
+  min-width: 0;
+  font-size: 16px;
+}
+body.request-map-page .request-submit {
+  align-items: flex-start;
+}
+body.request-map-page .request-submit button {
+  width: auto;
+  min-height: 48px;
+}
+@media (max-width: 760px) {
+  body.request-map-page .home-header {
+    min-height: 62px;
+  }
+  body.request-map-page .request-page {
+    min-height: calc(100dvh - 62px);
+    padding: 14px 12px calc(32px + env(safe-area-inset-bottom));
+  }
+  body.request-map-page .request-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  body.request-map-page .request-form label,
+  body.request-map-page .request-form label.full,
+  body.request-map-page .request-submit {
+    grid-column: 1;
+    min-width: 0;
+  }
+  body.request-map-page .request-submit {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+  body.request-map-page .request-submit button {
+    width: 100%;
+    min-height: 50px;
+    margin: 0;
+  }
+  body.request-map-page .request-status {
+    width: 100%;
+  }
+}
