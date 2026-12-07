@@ -12,8 +12,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fl
 h1{font-size:25px;margin:0;color:#173b57}header p{margin:4px 0 0;color:#647282;font-size:13px}
 a,.button{display:inline-block;border:0;border-radius:9px;padding:10px 14px;background:#174d70;color:white;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
 #status{padding:12px 14px;background:#fff;border:1px solid #dce5ec;border-radius:10px;color:#526170;margin-bottom:16px}
-.exercise-category{border-top:1px solid #e8edf1;padding:12px 0}.exercise-category:first-child{border-top:0;padding-top:0}.exercise-category h3{margin:0 0 8px;color:#173b57;font-size:15px}.exercise-admin-item{padding:9px 0;border-top:1px solid #eef1f4}.exercise-admin-item:first-child{border-top:0}.exercise-admin-item strong{display:block;color:#173b57}.exercise-admin-item p{margin:3px 0;color:#647282;font-size:12px}.exercise-admin-item details{margin-top:5px;font-size:12px;color:#526170}.exercise-admin-item ol{margin:6px 0;padding-left:22px;columns:2}.exercise-admin-item li{padding:2px 0;break-inside:avoid}@media(max-width:600px){.exercise-admin-item ol{columns:1}}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.exercise-category{border-top:1px solid #e8edf1;padding:12px 0}.exercise-category:first-child{border-top:0;padding-top:0}.exercise-category>summary{margin:0;color:#173b57;font-size:15px;font-weight:700;cursor:pointer;list-style-position:inside}.exercise-category[open]>summary{margin-bottom:8px}.exercise-admin-item{padding:9px 0;border-top:1px solid #eef1f4}.exercise-admin-item:first-child{border-top:0}.exercise-admin-item strong{display:block;color:#173b57}.exercise-admin-item p{margin:3px 0;color:#647282;font-size:12px}.exercise-admin-item details{margin-top:5px;font-size:12px;color:#526170}.exercise-admin-item ol{margin:6px 0;padding-left:22px;columns:2}.exercise-admin-item li{padding:2px 0;break-inside:avoid}@media(max-width:600px){.exercise-admin-item ol{columns:1}}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .card{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;min-width:0}
 .card span{display:block;color:#647282;font-size:12px}.card strong{display:block;color:#173b57;font-size:28px;margin-top:5px;font-variant-numeric:tabular-nums}
 section{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;margin-top:14px}
@@ -48,16 +48,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 </header>
 <div class="muted" style="margin:-12px 0 16px">Slepá mapa · verze 1.3.6</div>
 <div id="status" role="status">Načítám statistiky…</div>
-<section>
- <h2>Přehled cvičení</h2>
- <p class="muted" style="margin:-4px 0 12px">Interní přehled všech cvičení, jejich popisů a položek v datových souborech.</p>
- <div id="exerciseOverview" class="muted">Načítám přehled cvičení…</div>
-</section>
+
 <div class="cards">
  <div class="card"><span>Celkem relací</span><strong id="sessions">—</strong></div>
  <div class="card"><span>Dokončená cvičení</span><strong id="completed">—</strong></div>
  <div class="card"><span>Právě / nedokončené relace</span><strong id="progress">—</strong></div>
  <div class="card"><span>Unikátní návštěvníci tento měsíc</span><strong id="visitors">—</strong></div>
+ <div class="card"><span>Průměrná délka relace</span><strong id="averageDuration">—</strong></div>
 </div>
 <section>
  <h2>Aktivita v čase</h2>
@@ -68,13 +65,18 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  </div>
 </section>
 <section>
- <h2>Statistiky podle cvičení</h2>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Statistiky podle cvičení</h2><button class="button" id="clearDayFilter" type="button" hidden>Zrušit filtr dne</button></div><p class="muted" id="dayFilterNote" hidden></p>
  <div class="table-wrap">
  <table>
   <thead><tr><th>Cvičení</th><th>Relace</th><th>Dokončené relace</th><th>Míra dokončení</th><th>Pokusy</th><th>Chyby</th><th>Chybovost</th></tr></thead>
   <tbody id="exerciseRows"><tr><td colspan="7" class="muted">Načítám…</td></tr></tbody>
  </table>
  </div>
+</section>
+<section>
+ <h2>Přehled cvičení</h2>
+ <p class="muted" style="margin:-4px 0 12px">Interní přehled všech cvičení, jejich popisů a položek v datových souborech.</p>
+ <div id="exerciseOverview" class="muted">Načítám přehled cvičení…</div>
 </section>
 <section>
  <h2>Vymazání historie</h2>
@@ -107,8 +109,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    for(const category of catalog.categories||[]){
     const items=(catalog.exercises||[]).filter(item=>item.category===category.id);
     if(!items.length)continue;
-    const group=document.createElement("div");group.className="exercise-category";
-    const heading=document.createElement("h3");heading.textContent=category.title+" · "+items.length+" cvičení";group.appendChild(heading);
+    const group=document.createElement("details");group.className="exercise-category";
+    const heading=document.createElement("summary");heading.textContent=category.title+" · "+items.length+" cvičení";group.appendChild(heading);
     for(const item of items){
      const row=document.createElement("div");row.className="exercise-admin-item";
      const title=document.createElement("strong");title.textContent=item.title;row.appendChild(title);
@@ -167,13 +169,27 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
    $("visitors").textContent=number(data.unique_visitors_monthly);
+   const avg=Number(data.average_duration_seconds)||0;const mins=Math.floor(avg/60),secs=avg%60;$("averageDuration").textContent=avg? (mins?mins+" min ":"")+secs+" s":"—";
    const exerciseSelect=$("deleteExercise"),previousExercise=exerciseSelect.value;
    exerciseSelect.replaceChildren(new Option("Všechny testy",""));
    (data.exercises||[]).sort((a,b)=>a.title.localeCompare(b.title,"cs")).forEach(item=>exerciseSelect.add(new Option(item.title,item.exercise_id)));
    if([...exerciseSelect.options].some(option=>option.value===previousExercise))exerciseSelect.value=previousExercise;
    let selectedDay=null;
+   const renderExerciseRows=(items)=>{
+    const rows=$("exerciseRows");rows.replaceChildren();
+    if(!items?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="muted";td.textContent="Pro vybraný den nejsou zaznamenaná žádná cvičení.";tr.appendChild(td);rows.appendChild(tr);return;}
+    [...items].sort((a,b)=>b.sessions-a.sessions).forEach(item=>{const tr=document.createElement("tr");const values=[item.title||item.exercise_id,item.sessions,item.completed,percent(item.completed,item.sessions),item.attempts,item.errors,percent(item.errors,item.attempts)];values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=index===0?value:(index===3||index===6?value:number(value));if(index>0)td.className="num";tr.appendChild(td);});rows.appendChild(tr);});
+   };
+   const applyDayFilter=()=>{
+    const note=$("dayFilterNote"),button=$("clearDayFilter");
+    if(!selectedDay){note.hidden=true;button.hidden=true;renderExerciseRows(data.exercises||[]);return;}
+    const day=(data.daily||[]).find(item=>item.date===selectedDay);
+    note.hidden=false;note.textContent="Filtr: "+new Intl.DateTimeFormat("cs-CZ",{dateStyle:"full",timeZone:"Europe/Amsterdam"}).format(new Date(selectedDay+"T12:00:00"));
+    button.hidden=false;renderExerciseRows(day?.exercises||[]);
+   };
+   $("clearDayFilter").onclick=()=>{selectedDay=null;renderDaily();applyDayFilter();$("hourlyNote").textContent="Vyber den v grafu vlevo";$("hourlyChart").replaceChildren();const hint=document.createElement("p");hint.className="muted";hint.textContent="Klikni na sloupec konkrétního dne a zobrazí se hodinový rozpad.";$("hourlyChart").appendChild(hint);};
    const renderDaily=()=>drawStackedBars("dailyChart",data.daily||[],item=>item.date.slice(8,10),item=>item.visitors||[],item=>{
-    selectedDay=item.date;renderDaily();
+    selectedDay=item.date;renderDaily();applyDayFilter();
     $("hourlyNote").textContent=new Intl.DateTimeFormat("cs-CZ",{dateStyle:"full",timeZone:"Europe/Amsterdam"}).format(new Date(item.date+"T12:00:00"));
     drawStackedBars("hourlyChart",item.hourly.map((visitors,hour)=>({hour,visitors})),hour=>String(hour.hour).padStart(2,"0"),hour=>hour.visitors||[],null);
    },selectedDay);
@@ -182,14 +198,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("dailyTo").textContent=data.daily?.length?data.daily[data.daily.length-1].date:"";
    $("hourlyChart").replaceChildren();
    const hint=document.createElement("p");hint.className="muted";hint.textContent="Klikni na sloupec konkrétního dne a zobrazí se hodinový rozpad."; $("hourlyChart").appendChild(hint);
-   const rows=$("exerciseRows");rows.replaceChildren();
-   if(!data.exercises?.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.className="muted";td.textContent="Zatím nejsou zaznamenaná žádná cvičení.";tr.appendChild(td);rows.appendChild(tr);}
-   (data.exercises||[]).sort((a,b)=>b.sessions-a.sessions).forEach(item=>{
-    const tr=document.createElement("tr");
-    const values=[item.title,item.sessions,item.completed,percent(item.completed,item.sessions),item.attempts,item.errors,percent(item.errors,item.attempts)];
-    values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=index===0?value:(index===3||index===6?value:number(value));if(index>0)td.className="num";tr.appendChild(td);});
-    rows.appendChild(tr);
-   });
+   applyDayFilter();
    $("status").textContent="Aktualizováno: "+new Intl.DateTimeFormat("cs-CZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
   }catch(error){$("status").textContent="Statistiky se nepodařilo načíst ("+error.message+"). Ověř dostupnost analytického Workeru.";}
   finally{$("refresh").disabled=false;}

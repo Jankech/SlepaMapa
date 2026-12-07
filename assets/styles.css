@@ -530,3 +530,28 @@ main.setup aside{width:100%;max-width:none;margin:0;padding:0;border:0;border-ra
   .category-nav a { padding:8px 10px!important; }
   .exercise-card { min-height:100px!important; padding:10px!important; }
 }
+
+
+/* Standalone SEO landing page for free map requests */
+.request-page{min-height:calc(100dvh - 64px);height:auto;overflow:visible;padding:clamp(18px,4vw,48px) 16px 48px;background:#f3f6f8}
+.request-wrap{max-width:900px;margin:0 auto}
+.request-hero{background:linear-gradient(125deg,#173b57,#245f7b);color:#fff;border-radius:18px;padding:clamp(25px,5vw,48px);margin-bottom:18px}
+.request-hero h1{font-size:clamp(30px,5vw,44px);line-height:1.12;margin:12px 0}
+.request-hero p{color:#e5eff5;max-width:700px;line-height:1.6;margin:0}
+.request-panel{background:#fff;border:1px solid #dce4ea;border-radius:14px;padding:clamp(18px,4vw,30px);margin:14px 0}
+.request-form{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.request-form label{display:flex;flex-direction:column;gap:6px;color:#34495b;font-size:13px;font-weight:650}
+.request-form label.full{grid-column:1/-1}
+.request-form input,.request-form select,.request-form textarea{width:100%;font:inherit;font-weight:400;color:#18212b;border:1px solid #cbd6df;border-radius:8px;padding:11px 12px;background:#fff;min-height:44px}
+.request-form textarea{min-height:112px;resize:vertical;line-height:1.5}
+.request-form small{font-weight:400;color:#74818d}
+.request-submit{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.request-submit button{background:#174d70;color:#fff;border:0;border-radius:9px;padding:13px 20px;font:inherit;font-weight:750;cursor:pointer}
+.request-submit button:disabled{opacity:.6;cursor:wait}
+.request-status{font-size:13px;color:#286487;line-height:1.5}
+.request-back{display:inline-block;margin:4px 0 16px;color:#245f7b;font-weight:700}
+.request-faq h2{margin:0 0 12px;color:#173b57;font-size:19px}
+.request-faq details{border-top:1px solid #e8edf1;padding:12px 0}
+.request-faq summary{cursor:pointer;font-weight:700;color:#173b57}
+.request-faq p{color:#647282;line-height:1.6;margin:8px 0 0}
+@media(max-width:650px){.request-form{grid-template-columns:1fr}.request-form label.full,.request-submit{grid-column:1}.request-page{padding:14px 12px 32px}.request-hero{border-radius:14px}}

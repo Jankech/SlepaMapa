@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
-<header class="home-header"><a class="home-brand" href="/" aria-label="Slepá mapa – úvod"><img src="/favicon.svg" alt="" class="brand-logo"><span><strong>Slepá mapa</strong><small>Interaktivní zeměpis</small></span></a><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="appMenu" aria-label="Otevřít navigaci"><span></span><span></span><span></span></button><nav class="app-menu" id="appMenu" aria-label="Hlavní navigace" hidden><a href="/">Domů</a><div class="app-menu-categories" id="appMenuCategories"></div><a href="#popularExercises">Oblíbená cvičení</a></nav></header>
+<header class="home-header"><a class="home-brand" href="/" aria-label="Slepá mapa – úvod"><img src="/favicon.svg" alt="" class="brand-logo"><span><strong>Slepá mapa</strong><small>Interaktivní zeměpis</small></span></a><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="appMenu" aria-label="Otevřít navigaci"><span></span><span></span><span></span></button><nav class="app-menu" id="appMenu" aria-label="Hlavní navigace" hidden><a href="/">Domů</a><a href="/pozadej-o-mapu/">Požádej o mapu zdarma</a><div class="app-menu-categories" id="appMenuCategories"></div><a href="#popularExercises">Oblíbená cvičení</a></nav></header>
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
@@ -24,7 +24,7 @@
   <details class="exercise-selector" id="exerciseSelector" open><summary>Všechna cvičení</summary><div class="catalog-sticky"><div class="catalog-toolbar"><div><span class="eyebrow">KATALOG CVIČENÍ</span><h2>Co chcete procvičit?</h2><p>Všechna cvičení přehledně na jednom místě. Kliknutím na kartu rovnou otevřete mapu.</p></div><label class="catalog-search"><span class="visually-hidden">Hledat cvičení</span><input id="exerciseSearch" type="search" placeholder="Hledat státy, řeky, města…" autocomplete="off"></label></div><nav class="category-nav" id="categoryNav" aria-label="Přejít na oblast"></nav></div><div id="exerciseCatalog" aria-live="polite"></div><p class="catalog-empty" id="catalogEmpty" hidden>Tomuto hledání neodpovídá žádné cvičení.</p></details>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
-  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.2</strong></span><button id="requestExerciseButton" class="text-button" type="button">＋ Navrhnout nové cvičení</button><time id="setupDateTime"></time></div>
+  <div class="landing-footer"><span>Slepá mapa <strong id="setupVersion">v2.1.2</strong></span><a class="text-button" href="/pozadej-o-mapu/">＋ Požádat o novou mapu zdarma</a><time id="setupDateTime"></time></div>
  </section>
  <section id="exercisePanel" hidden>
  <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
