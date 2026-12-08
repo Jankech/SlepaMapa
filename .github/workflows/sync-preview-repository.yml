@@ -32,8 +32,8 @@ jobs:
             echo "::error::Missing SLEPADATA_PREVIEW_TOKEN secret in the source repository."
             exit 1
           fi
-          git clone "https://x-access-token:${PREVIEW_TOKEN}@github.com/Jankech/SlepaData-preview.git" target || {
-            echo "::error::Could not clone Jankech/SlepaData-preview. Check repository access and that its default branch is main."
+          git clone "https://x-access-token:${PREVIEW_TOKEN}@github.com/Jankech/SlepaMapa-preview.git" target || {
+            echo "::error::Could not clone Jankech/SlepaMapa-preview. Check repository access and that its default branch is main."
             exit 1
           }
           cd target
