@@ -432,6 +432,7 @@ async function notifyNewMessage(env, record) {
     ["Cvičení", record.exercise_title || record.exercise_id || "Neuvedeno"],
     ["Režim", record.mode || "Neuvedeno"],
     ["Verze", record.version || "Neuvedeno"],
+    ...(record.email ? [["Kontaktní e-mail", record.email]] : []),
     ["ID", record.id]
   ];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -448,6 +449,7 @@ async function notifyNewMessage(env, record) {
       from: env.EMAIL_FROM,
       to: [recipient],
       subject: `SlepáMapa – nová zpráva: ${typeLabels[record.type] || record.type}`,
+      ...(record.email ? { reply_to: record.email } : {}),
       html,
       text: [
         "Nová zpráva ze SlepaMapa",
