@@ -1,0 +1,42 @@
+name: Download European seas, straits and canals
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'scripts/download-europe-waterways.mjs'
+      - '.github/workflows/download-europe-waterways.yml'
+      - 'exercises/Evropa/more-prulivy-pruplavy.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: europe-waterways-develop
+  cancel-in-progress: true
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          persist-credentials: true
+      - name: Download precise local geometries
+        run: node scripts/download-europe-waterways.mjs
+      - name: Commit local GeoJSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add geodata/europe-waterways.geojson
+          if git diff --cached --quiet; then
+            echo "European waterway GeoJSON is already up to date."
+          else
+            git commit -m "Add local European sea and waterway geometry"
+            git pull --rebase origin develop
+            git push origin HEAD:develop
+          fi
+      - name: Refresh GitHub Pages preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run sync-preview-repository.yml --ref develop

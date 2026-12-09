@@ -2,6 +2,7 @@
 """Build a deterministic crawlable catalog and one static page per exercise."""
 import json
 import re
+import subprocess
 import unicodedata
 from html import escape
 from pathlib import Path
@@ -22,6 +23,20 @@ def slugify(value):
 
 def text(value):
     return escape(str(value or ""), quote=True)
+
+def created_at(path, config):
+    """Use the original Git add timestamp, not later edits to an exercise."""
+    try:
+        result = subprocess.run(
+            ["git", "log", "--follow", "--diff-filter=A", "--format=%aI", "--", path.relative_to(ROOT).as_posix()],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        )
+        dates = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+        if dates:
+            return dates[-1]
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return config.get("createdAt") or None
 
 def replace_div_contents(source, div_id, replacement):
     marker = re.search(r'<div\b[^>]*\bid=["\']' + re.escape(div_id) + r'["\'][^>]*>', source)
@@ -53,6 +68,8 @@ def build():
         if path.name.startswith("_") or path.name == "index.json":
             continue
         config = json.loads(path.read_text(encoding="utf-8"))
+        if config.get("hidden"):
+            continue
         category = path.parent.name
         rel = path.relative_to(EXERCISES).as_posix()
         region = config.get("region") or LABELS.get(category, category)
@@ -76,12 +93,13 @@ def build():
         if config.get("recommendedGrade"):
             description = description.rstrip(".") + f" Doporučeno: {config['recommendedGrade']}."
         items.append({
-            "title": title, "appTitle": config.get("appTitle") or title, "file": rel,
+            "id": config.get("id") or rel.removesuffix(".json"), "title": title, "appTitle": config.get("appTitle") or title, "file": rel,
             "slug": slug, "category": category, "categorySlug": category_slug,
             "route": url_path, "url": url_path, "canonical": BASE + url_path,
             "description": description, "seoTitle": seo_title, "seoH1": seo_h1,
             "seoDescription": description, "recommendedGrade": config.get("recommendedGrade"),
             "region": region, "itemCount": config.get("itemCount", len(config.get("items", []))),
+            "createdAt": created_at(path, config),
         })
 
     rank = {name:i for i,name in enumerate(ORDER)}
@@ -122,6 +140,8 @@ def build():
 
     # Exercise pages use the same application shell but never carry the homepage catalog.
     exercise_template = replace_div_contents(template, "exerciseCatalog", "")
+    exercise_template = re.sub(r"<!-- HOME_HIGHLIGHTS_START -->.*?<!-- HOME_HIGHLIGHTS_END -->\s*", "", exercise_template, count=1, flags=re.S)
+    exercise_template = exercise_template.replace('<script src="/assets/home-highlights.js" defer></script>', "")
     exercise_template = re.sub(r'<details class="exercise-selector" id="exerciseSelector"[^>]*>.*?</details>', '<div id="exerciseCatalog" aria-live="polite"></div>', exercise_template, count=1, flags=re.S)
     exercise_template = re.sub(r'<section class="popular-exercises">.*?</section>', "", exercise_template, count=1, flags=re.S)
     for item in items:
