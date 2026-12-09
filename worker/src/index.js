@@ -38,7 +38,7 @@ export default {
       const email = typeof b?.email === "string" ? b.email.trim() : "";
       const kind = url.pathname === "/issue" ? "issue" : url.pathname === "/request" ? "request" : "feedback";
       if (!message || message.length > 2000) return json({ error: "Message must contain 1–2000 characters" }, 400, headers);
-      if (email.length > 120 || (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) return json({ error: "Invalid email address" }, 400, headers);
+      if (email.length > 120 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return json({ error: "Invalid email address" }, 400, headers);
       const id = crypto.randomUUID();
       const ip = request.headers.get("CF-Connecting-IP") || "";
       const month = new Date().toISOString().slice(0,7);
