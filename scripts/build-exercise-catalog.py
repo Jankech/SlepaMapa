@@ -98,7 +98,9 @@ def build():
             "route": url_path, "url": url_path, "canonical": BASE + url_path,
             "description": description, "seoTitle": seo_title, "seoH1": seo_h1,
             "seoDescription": description, "recommendedGrade": config.get("recommendedGrade"),
-            "region": region, "itemCount": config.get("itemCount", len(config.get("items", []))),
+            "region": region, "itemCount": len(config.get("items", [])),
+            "easyCount": sum(1 for entry in config.get("items", []) if entry.get("difficulty") == "easy"),
+            "hasDifficultyLevels": 0 < sum(1 for entry in config.get("items", []) if entry.get("difficulty") == "easy") < len(config.get("items", [])),
             "createdAt": created_at(path, config),
         })
 
@@ -125,8 +127,15 @@ def build():
         if not group:
             continue
         group_cards = "".join(
-            f'<a class="exercise-card" href="{text(x["url"])}"><strong>{text(x["title"])}</strong>'
-            f'<span>{text(x["description"])}</span><small>{text(x["itemCount"])} položek · Otevřít cvičení →</small></a>'
+            f'<article class="exercise-card"><strong>{text(x["title"])}</strong>'
+            f'<span>{text(x["description"])}</span><div class="exercise-card-actions">'
+            + (
+                f'<a class="exercise-card-button exercise-card-button--easy" href="{text(x["url"])}?difficulty=easy">Easy <span>{x["easyCount"]} položek</span></a>'
+                f'<a class="exercise-card-button exercise-card-button--hard" href="{text(x["url"])}?difficulty=hard">Hard <span>{x["itemCount"]} položek</span></a>'
+                if x["hasDifficultyLevels"] else
+                f'<a class="exercise-card-button exercise-card-button--single" href="{text(x["url"])}">Otevřít cvičení →</a>'
+            )
+            + '</div></article>'
             for x in group
         )
         cards.append(f'<section class="catalog-category"><h2 class="catalog-heading">{text(category["title"])} <small>{len(group)} cvičení</small></h2><div class="catalog-grid">{group_cards}</div></section>')
@@ -193,10 +202,11 @@ def build():
         for href in re.findall(r'<a\b[^>]*href=["\']([^"\']+)', html):
             if any(stale in href for stale in stale_patterns):
                 raise ValueError(f"Forbidden stale URL in generated navigation ({source}): {href}")
-            if href.startswith(("/cesko/", "/evropa/", "/afrika/", "/asie/", "/amerika/", "/svet/")):
-                if href not in urls:
+            route_href = href.split("?", 1)[0]
+            if route_href.startswith(("/cesko/", "/evropa/", "/afrika/", "/asie/", "/amerika/", "/svet/")):
+                if route_href not in urls:
                     raise ValueError(f"Exercise href is not present in exercises/index.json ({source}): {href}")
-                target_for_href = generated.get(href)
+                target_for_href = generated.get(route_href)
                 if target_for_href is None or not target_for_href.is_file():
                     raise ValueError(f"Exercise href has no physical generated index.html ({source}): {href}")
         if source != homepage_path and "catalog-category" in html:
@@ -243,7 +253,7 @@ def build():
         url, canonical = item["url"], item["canonical"]
         if canonical != BASE + url:
             raise ValueError(f"Catalogue URL/canonical mismatch: {url}")
-        if homepage_html.count(f'href="{text(url)}"') < 1:
+        if f'href="{text(url)}"' not in homepage_html and f'href="{text(url)}?' not in homepage_html:
             raise ValueError(f"Homepage must contain a crawlable href for {url}")
         if sitemap_text.count(f"<loc>{text(canonical)}</loc>") != 1:
             raise ValueError(f"Sitemap must contain exactly one canonical for {url}")
