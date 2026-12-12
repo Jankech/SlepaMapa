@@ -56,7 +56,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card"><span>Dokončená cvičení</span><strong id="completed">—</strong></div>
  <div class="card"><span>Právě / nedokončené relace</span><strong id="progress">—</strong></div>
  <div class="card"><span>Unikátní návštěvníci tento měsíc</span><strong id="visitors">—</strong></div>
- <div class="card"><span>Průměrná délka relace</span><strong id="averageDuration">—</strong></div>\n <div class="card"><span>Zobrazení stránek (90 dní)</span><strong id="pageViews">—</strong></div>\n <div class="card"><span>Otevření cvičení (90 dní)</span><strong id="exerciseOpens">—</strong></div>\n <div class="card"><span>Vyhledávání v katalogu</span><strong id="catalogSearches">—</strong></div>
+ <div class="card"><span>Průměrná délka relace</span><strong id="averageDuration">—</strong></div>
+ <div class="card"><span>Zobrazení stránek (90 dní)</span><strong id="pageViews">—</strong></div>
+ <div class="card"><span>Otevření cvičení (90 dní)</span><strong id="exerciseOpens">—</strong></div>
+ <div class="card"><span>Vyhledávání v katalogu</span><strong id="catalogSearches">—</strong></div>
+ <div class="card"><span>Zobrazení stránek (90 dní)</span><strong id="pageViews">—</strong></div>
+ <div class="card"><span>Otevření cvičení (90 dní)</span><strong id="exerciseOpens">—</strong></div>
+ <div class="card"><span>Vyhledávání v katalogu</span><strong id="catalogSearches">—</strong></div>
 </div>
 <section>
  <h2>Aktivita v čase</h2>
@@ -225,7 +231,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   $("status").textContent="Načítám statistiky…";$("refresh").disabled=true;
   if(!api?.isConfigured()){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
   try{
-   const token=$("adminToken").value.trim();\n   if(!token){$("status").textContent="Zadej Admin token níže a klikni na Obnovit."; $("refresh").disabled=false; return;}\n   const data=await api.get("/summary",{headers:{"X-Admin-Token":token}});
+   const token=$("adminToken").value.trim();
+   if(!token){$("status").textContent="Zadej Admin token níže a klikni na Obnovit."; $("refresh").disabled=false; return;}
+   const data=await api.get("/summary",{headers:{"X-Admin-Token":token}});
    $("sessions").textContent=number(data.sessions);
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
@@ -236,7 +244,14 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("catalogSearches").textContent=number(events.catalog_search);
    const topPages=$("topPages");topPages.replaceChildren();
    (data.top_pages||[]).forEach(item=>{const tr=document.createElement("tr");const path=document.createElement("td"),views=document.createElement("td");path.textContent=item.page_path;views.textContent=number(item.views);views.className="num";tr.append(path,views);topPages.appendChild(tr);});
-   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}\n   const events=data.event_totals||{};\n   $("pageViews").textContent=number(events.page_view);\n   $("exerciseOpens").textContent=number(events.exercise_open);\n   $("catalogSearches").textContent=number(events.catalog_search);\n   const topPages=$("topPages");topPages.replaceChildren();\n   (data.top_pages||[]).forEach(item=>{const tr=document.createElement("tr");const path=document.createElement("td"),views=document.createElement("td");path.textContent=item.page_path;views.textContent=number(item.views);views.className="num";tr.append(path,views);topPages.appendChild(tr);});\n   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}
+   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}
+   const events=data.event_totals||{};
+   $("pageViews").textContent=number(events.page_view);
+   $("exerciseOpens").textContent=number(events.exercise_open);
+   $("catalogSearches").textContent=number(events.catalog_search);
+   const topPages=$("topPages");topPages.replaceChildren();
+   (data.top_pages||[]).forEach(item=>{const tr=document.createElement("tr");const path=document.createElement("td"),views=document.createElement("td");path.textContent=item.page_path;views.textContent=number(item.views);views.className="num";tr.append(path,views);topPages.appendChild(tr);});
+   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}
    const avg=Number(data.average_duration_seconds)||0;const mins=Math.floor(avg/60),secs=avg%60;$("averageDuration").textContent=avg? (mins?mins+" min ":"")+secs+" s":"—";
    const exerciseSelect=$("deleteExercise"),previousExercise=exerciseSelect.value;
    exerciseSelect.replaceChildren(new Option("Všechny testy",""));
