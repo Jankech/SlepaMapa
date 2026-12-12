@@ -35,435 +35,311 @@
   "items": [
     {
       "number": 1,
-      "name": "Benešov",
-      "regionId": "bohemia"
+      "name": "Benešov"
     },
     {
       "number": 2,
-      "name": "Beroun",
-      "regionId": "bohemia"
+      "name": "Beroun"
     },
     {
       "number": 3,
-      "name": "Blansko",
-      "regionId": "moravia"
+      "name": "Blansko"
     },
     {
       "number": 4,
-      "name": "Brno-město",
-      "difficulty": "easy",
-      "regionId": "moravia"
+      "name": "Brno-město"
     },
     {
       "number": 5,
-      "name": "Brno-venkov",
-      "regionId": "moravia"
+      "name": "Brno-venkov"
     },
     {
       "number": 6,
-      "name": "Bruntál",
-      "regionId": "silesia"
+      "name": "Bruntál"
     },
     {
       "number": 7,
-      "name": "Břeclav",
-      "regionId": "moravia"
+      "name": "Břeclav"
     },
     {
       "number": 8,
-      "name": "Česká Lípa",
-      "regionId": "bohemia"
+      "name": "Česká Lípa"
     },
     {
       "number": 9,
-      "name": "České Budějovice",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "České Budějovice"
     },
     {
       "number": 10,
-      "name": "Český Krumlov",
-      "regionId": "bohemia"
+      "name": "Český Krumlov"
     },
     {
       "number": 11,
-      "name": "Děčín",
-      "regionId": "bohemia"
+      "name": "Děčín"
     },
     {
       "number": 12,
-      "name": "Domažlice",
-      "regionId": "bohemia"
+      "name": "Domažlice"
     },
     {
       "number": 13,
-      "name": "Frýdek-Místek",
-      "regionId": "silesia"
+      "name": "Frýdek-Místek"
     },
     {
       "number": 14,
-      "name": "Havlíčkův Brod",
-      "regionId": "bohemia"
+      "name": "Havlíčkův Brod"
     },
     {
       "number": 15,
-      "name": "Hodonín",
-      "regionId": "moravia"
+      "name": "Hodonín"
     },
     {
       "number": 16,
-      "name": "Hradec Králové",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "Hradec Králové"
     },
     {
       "number": 17,
-      "name": "Cheb",
-      "regionId": "bohemia"
+      "name": "Cheb"
     },
     {
       "number": 18,
-      "name": "Chomutov",
-      "regionId": "bohemia"
+      "name": "Chomutov"
     },
     {
       "number": 19,
-      "name": "Chrudim",
-      "regionId": "bohemia"
+      "name": "Chrudim"
     },
     {
       "number": 20,
-      "name": "Jablonec nad Nisou",
-      "regionId": "bohemia"
+      "name": "Jablonec nad Nisou"
     },
     {
       "number": 21,
-      "name": "Jeseník",
-      "regionId": "silesia"
+      "name": "Jeseník"
     },
     {
       "number": 22,
-      "name": "Jičín",
-      "regionId": "bohemia"
+      "name": "Jičín"
     },
     {
       "number": 23,
-      "name": "Jihlava",
-      "difficulty": "easy",
-      "regionId": "moravia"
+      "name": "Jihlava"
     },
     {
       "number": 24,
-      "name": "Jindřichův Hradec",
-      "regionId": "bohemia"
+      "name": "Jindřichův Hradec"
     },
     {
       "number": 25,
-      "name": "Karlovy Vary",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "Karlovy Vary"
     },
     {
       "number": 26,
-      "name": "Karviná",
-      "regionId": "silesia"
+      "name": "Karviná"
     },
     {
       "number": 27,
-      "name": "Kladno",
-      "regionId": "bohemia"
+      "name": "Kladno"
     },
     {
       "number": 28,
-      "name": "Klatovy",
-      "regionId": "bohemia"
+      "name": "Klatovy"
     },
     {
       "number": 29,
-      "name": "Kolín",
-      "regionId": "bohemia"
+      "name": "Kolín"
     },
     {
       "number": 30,
-      "name": "Kroměříž",
-      "regionId": "moravia"
+      "name": "Kroměříž"
     },
     {
       "number": 31,
-      "name": "Kutná Hora",
-      "regionId": "bohemia"
+      "name": "Kutná Hora"
     },
     {
       "number": 32,
-      "name": "Liberec",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "Liberec"
     },
     {
       "number": 33,
-      "name": "Litoměřice",
-      "regionId": "bohemia"
+      "name": "Litoměřice"
     },
     {
       "number": 34,
-      "name": "Louny",
-      "regionId": "bohemia"
+      "name": "Louny"
     },
     {
       "number": 35,
-      "name": "Mělník",
-      "regionId": "bohemia"
+      "name": "Mělník"
     },
     {
       "number": 36,
-      "name": "Mladá Boleslav",
-      "regionId": "bohemia"
+      "name": "Mladá Boleslav"
     },
     {
       "number": 37,
-      "name": "Most",
-      "regionId": "bohemia"
+      "name": "Most"
     },
     {
       "number": 38,
-      "name": "Náchod",
-      "regionId": "bohemia"
+      "name": "Náchod"
     },
     {
       "number": 39,
-      "name": "Nový Jičín",
-      "regionId": "silesia"
+      "name": "Nový Jičín"
     },
     {
       "number": 40,
-      "name": "Nymburk",
-      "regionId": "bohemia"
+      "name": "Nymburk"
     },
     {
       "number": 41,
-      "name": "Olomouc",
-      "difficulty": "easy",
-      "regionId": "moravia"
+      "name": "Olomouc"
     },
     {
       "number": 42,
-      "name": "Opava",
-      "regionId": "silesia"
+      "name": "Opava"
     },
     {
       "number": 43,
-      "name": "Ostrava-město",
-      "difficulty": "easy",
-      "regionId": "silesia"
+      "name": "Ostrava-město"
     },
     {
       "number": 44,
-      "name": "Pardubice",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "Pardubice"
     },
     {
       "number": 45,
-      "name": "Pelhřimov",
-      "regionId": "bohemia"
+      "name": "Pelhřimov"
     },
     {
       "number": 46,
-      "name": "Písek",
-      "regionId": "bohemia"
+      "name": "Písek"
     },
     {
       "number": 47,
-      "name": "Plzeň-jih",
-      "regionId": "bohemia"
+      "name": "Plzeň-jih"
     },
     {
       "number": 48,
-      "name": "Plzeň-město",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "Plzeň-město"
     },
     {
       "number": 49,
-      "name": "Plzeň-sever",
-      "regionId": "bohemia"
+      "name": "Plzeň-sever"
     },
     {
       "number": 50,
-      "name": "Praha",
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      "name": "Praha"
     },
     {
       "number": 51,
-      "name": "Praha-východ",
-      "regionId": "bohemia"
+      "name": "Praha-východ"
     },
     {
       "number": 52,
-      "name": "Praha-západ",
-      "regionId": "bohemia"
+      "name": "Praha-západ"
     },
     {
       "number": 53,
-      "name": "Prachatice",
-      "regionId": "bohemia"
+      "name": "Prachatice"
     },
     {
       "number": 54,
-      "name": "Prostějov",
-      "regionId": "moravia"
+      "name": "Prostějov"
     },
     {
       "number": 55,
-      "name": "Přerov",
-      "regionId": "moravia"
+      "name": "Přerov"
     },
     {
       "number": 56,
-      "name": "Příbram",
-      "regionId": "bohemia"
+      "name": "Příbram"
     },
     {
       "number": 57,
-      "name": "Rakovník",
-      "regionId": "bohemia"
+      "name": "Rakovník"
     },
     {
       "number": 58,
-      "name": "Rokycany",
-      "regionId": "bohemia"
+      "name": "Rokycany"
     },
     {
       "number": 59,
-      "name": "Rychnov nad Kněžnou",
-      "regionId": "bohemia"
+      "name": "Rychnov nad Kněžnou"
     },
     {
       "number": 60,
-      "name": "Semily",
-      "regionId": "bohemia"
+      "name": "Semily"
     },
     {
       "number": 61,
-      "name": "Sokolov",
-      "regionId": "bohemia"
+      "name": "Sokolov"
     },
     {
       "number": 62,
-      "name": "Strakonice",
-      "regionId": "bohemia"
+      "name": "Strakonice"
     },
     {
       "number": 63,
-      "name": "Svitavy",
-      "regionId": "moravia"
+      "name": "Svitavy"
     },
     {
       "number": 64,
-      "name": "Šumperk",
-      "regionId": "moravia"
+      "name": "Šumperk"
     },
     {
       "number": 65,
-      "name": "Tábor",
-      "regionId": "bohemia"
+      "name": "Tábor"
     },
     {
       "number": 66,
-      "name": "Tachov",
-      "regionId": "bohemia"
+      "name": "Tachov"
     },
     {
       "number": 67,
-      "name": "Teplice",
-      "regionId": "bohemia"
+      "name": "Teplice"
     },
     {
       "number": 68,
-      "name": "Třebíč",
-      "regionId": "moravia"
+      "name": "Třebíč"
     },
     {
       "number": 69,
-      "name": "Trutnov",
-      "regionId": "bohemia"
+      "name": "Trutnov"
     },
     {
       "number": 70,
-      "name": "Uherské Hradiště",
-      "regionId": "moravia"
+      "name": "Uherské Hradiště"
     },
     {
       "number": 71,
-      "name": "Ústí nad Labem",
-      "regionId": "bohemia"
+      "name": "Ústí nad Labem"
     },
     {
       "number": 72,
-      "name": "Ústí nad Orlicí",
-      "regionId": "bohemia"
+      "name": "Ústí nad Orlicí"
     },
     {
       "number": 73,
-      "name": "Vsetín",
-      "regionId": "moravia"
+      "name": "Vsetín"
     },
     {
       "number": 74,
-      "name": "Vyškov",
-      "regionId": "moravia"
+      "name": "Vyškov"
     },
     {
       "number": 75,
-      "name": "Zlín",
-      "difficulty": "easy",
-      "regionId": "moravia"
+      "name": "Zlín"
     },
     {
       "number": 76,
-      "name": "Znojmo",
-      "regionId": "moravia"
+      "name": "Znojmo"
     },
     {
       "number": 77,
-      "name": "Žďár nad Sázavou",
-      "regionId": "moravia"
-    }
-  ],
-  "regions": [
-    {
-      "id": "bohemia",
-      "name": "Čechy",
-      "map": {
-        "center": [
-          15,
-          50.2
-        ],
-        "zoom": 6.1
-      }
-    },
-    {
-      "id": "moravia",
-      "name": "Morava",
-      "map": {
-        "center": [
-          17.2,
-          49.3
-        ],
-        "zoom": 6.2
-      }
-    },
-    {
-      "id": "silesia",
-      "name": "Slezsko",
-      "map": {
-        "center": [
-          18.1,
-          49.9
-        ],
-        "zoom": 7
-      }
+      "name": "Žďár nad Sázavou"
     }
   ]
 }

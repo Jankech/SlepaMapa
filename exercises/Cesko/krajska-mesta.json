@@ -137,8 +137,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 2,
@@ -250,8 +249,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 3,
@@ -363,8 +361,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 4,
@@ -476,8 +473,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 5,
@@ -589,8 +585,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 6,
@@ -702,8 +697,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 7,
@@ -815,8 +809,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 8,
@@ -928,8 +921,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "bohemia"
+      "category": "capital"
     },
     {
       "number": 9,
@@ -1041,8 +1033,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "moravia"
+      "category": "capital"
     },
     {
       "number": 10,
@@ -1154,8 +1145,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "moravia"
+      "category": "capital"
     },
     {
       "number": 11,
@@ -1267,8 +1257,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "moravia"
+      "category": "capital"
     },
     {
       "number": 12,
@@ -1380,8 +1369,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "moravia"
+      "category": "capital"
     },
     {
       "number": 13,
@@ -1493,43 +1481,7 @@
           ]
         ]
       },
-      "category": "capital",
-      "regionId": "silesia"
-    }
-  ],
-  "regions": [
-    {
-      "id": "bohemia",
-      "name": "Čechy",
-      "map": {
-        "center": [
-          15,
-          50.2
-        ],
-        "zoom": 6.1
-      }
-    },
-    {
-      "id": "moravia",
-      "name": "Morava",
-      "map": {
-        "center": [
-          17.2,
-          49.3
-        ],
-        "zoom": 6.2
-      }
-    },
-    {
-      "id": "silesia",
-      "name": "Slezsko",
-      "map": {
-        "center": [
-          18.1,
-          49.9
-        ],
-        "zoom": 7
-      }
+      "category": "capital"
     }
   ]
 }

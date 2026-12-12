@@ -35,171 +35,83 @@
   "items": [
     {
       "number": 1,
-      "name": "Volha",
-      "difficulty": "easy",
-      "regionId": "east-europe"
+      "name": "Volha"
     },
     {
       "number": 2,
-      "name": "Dunaj",
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      "name": "Dunaj"
     },
     {
       "number": 3,
-      "name": "Rýn",
-      "difficulty": "easy",
-      "regionId": "west-europe"
+      "name": "Rýn"
     },
     {
       "number": 4,
-      "name": "Dněpr",
-      "difficulty": "easy",
-      "regionId": "east-europe"
+      "name": "Dněpr"
     },
     {
       "number": 5,
-      "name": "Don",
-      "difficulty": "easy",
-      "regionId": "east-europe"
+      "name": "Don"
     },
     {
       "number": 6,
-      "name": "Ural",
-      "regionId": "east-europe"
+      "name": "Ural"
     },
     {
       "number": 7,
-      "name": "Labe",
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      "name": "Labe"
     },
     {
       "number": 8,
-      "name": "Visla",
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      "name": "Visla"
     },
     {
       "number": 9,
-      "name": "Odra",
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      "name": "Odra"
     },
     {
       "number": 10,
-      "name": "Rhôna",
-      "regionId": "south-europe"
+      "name": "Rhôna"
     },
     {
       "number": 11,
-      "name": "Loira",
-      "regionId": "west-europe"
+      "name": "Loira"
     },
     {
       "number": 12,
-      "name": "Seina",
-      "regionId": "west-europe"
+      "name": "Seina"
     },
     {
       "number": 13,
-      "name": "Pád",
-      "regionId": "south-europe"
+      "name": "Pád"
     },
     {
       "number": 14,
-      "name": "Tajo",
-      "difficulty": "easy",
-      "regionId": "south-europe"
+      "name": "Tajo"
     },
     {
       "number": 15,
-      "name": "Ebro",
-      "regionId": "south-europe"
+      "name": "Ebro"
     },
     {
       "number": 16,
-      "name": "Temže",
-      "difficulty": "easy",
-      "regionId": "west-europe"
+      "name": "Temže"
     },
     {
       "number": 17,
-      "name": "Něva",
-      "regionId": "north-europe",
-      "difficulty": "easy"
+      "name": "Něva"
     },
     {
       "number": 18,
-      "name": "Severní Dvina",
-      "regionId": "north-europe"
+      "name": "Severní Dvina"
     },
     {
       "number": 19,
-      "name": "Pečora",
-      "regionId": "north-europe"
+      "name": "Pečora"
     },
     {
       "number": 20,
-      "name": "Tisa",
-      "regionId": "central-europe"
-    }
-  ],
-  "regions": [
-    {
-      "id": "north-europe",
-      "name": "Severní Evropa",
-      "map": {
-        "center": [
-          15,
-          61
-        ],
-        "zoom": 3.3
-      }
-    },
-    {
-      "id": "west-europe",
-      "name": "Západní Evropa",
-      "map": {
-        "center": [
-          0,
-          50
-        ],
-        "zoom": 4
-      }
-    },
-    {
-      "id": "central-europe",
-      "name": "Střední Evropa",
-      "map": {
-        "center": [
-          15,
-          50
-        ],
-        "zoom": 4
-      }
-    },
-    {
-      "id": "east-europe",
-      "name": "Východní Evropa",
-      "map": {
-        "center": [
-          35,
-          53
-        ],
-        "zoom": 3.5
-      }
-    },
-    {
-      "id": "south-europe",
-      "name": "Jižní Evropa",
-      "map": {
-        "center": [
-          15,
-          40
-        ],
-        "zoom": 4
-      }
+      "name": "Tisa"
     }
   ]
 }

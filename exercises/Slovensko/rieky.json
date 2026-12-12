@@ -35,18 +35,15 @@
   "items": [
     {
       "number": 1,
-      "name": "Dunaj",
-      "difficulty": "easy"
+      "name": "Dunaj"
     },
     {
       "number": 2,
-      "name": "Váh",
-      "difficulty": "easy"
+      "name": "Váh"
     },
     {
       "number": 3,
-      "name": "Hron",
-      "difficulty": "easy"
+      "name": "Hron"
     },
     {
       "number": 4,
@@ -54,43 +51,35 @@
     },
     {
       "number": 5,
-      "name": "Nitra",
-      "difficulty": "easy"
+      "name": "Nitra"
     },
     {
       "number": 6,
-      "name": "Hornád",
-      "difficulty": "easy"
+      "name": "Hornád"
     },
     {
       "number": 7,
-      "name": "Bodrog",
-      "difficulty": "easy"
+      "name": "Bodrog"
     },
     {
       "number": 8,
-      "name": "Tisa",
-      "difficulty": "easy"
+      "name": "Tisa"
     },
     {
       "number": 9,
-      "name": "Morava",
-      "difficulty": "easy"
+      "name": "Morava"
     },
     {
       "number": 10,
-      "name": "Orava",
-      "difficulty": "easy"
+      "name": "Orava"
     },
     {
       "number": 11,
-      "name": "Kysuca",
-      "difficulty": "easy"
+      "name": "Kysuca"
     },
     {
       "number": 12,
-      "name": "Poprad",
-      "difficulty": "easy"
+      "name": "Poprad"
     },
     {
       "number": 13,
@@ -110,8 +99,7 @@
     },
     {
       "number": 17,
-      "name": "Slaná",
-      "difficulty": "easy"
+      "name": "Slaná"
     },
     {
       "number": 18,

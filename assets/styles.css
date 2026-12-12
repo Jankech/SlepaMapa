@@ -15,7 +15,7 @@ button{cursor:pointer;font-weight:650;background:#174d70;color:#fff;border:0;mar
 #riverListPanel summary{cursor:pointer;font-size:13px;font-weight:750;color:#173b57;padding:5px 2px}
 .control-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .control-buttons button{margin-top:6px}
-.exercise-timer{grid-column:auto;display:flex;align-items:center;justify-content:center;justify-self:stretch;min-width:0;min-height:34px;margin-top:6px;padding:5px 7px;border:1px solid #dce5eb;border-radius:8px;background:#f4f7f9;color:#173b57;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+.exercise-timer{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:34px;margin-top:3px;padding:6px 10px;border:1px solid #dce5eb;border-radius:8px;background:#f4f7f9;color:#173b57;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.03em}
 #reset{margin-top:6px}
 .river-item{padding:6px 9px;border-radius:7px;background:#f0f4f7;font-size:13px;color:#354454;display:flex;gap:8px;align-items:center}
 .river-item .num{width:23px;color:#718091;font-size:11px}
@@ -662,28 +662,3 @@ html:has(body.create-map-page),body.create-map-page{height:auto!important;min-he
 .exercise-card.has-badge{padding-top:31px}
 @media(max-width:760px){.home-highlights{grid-template-columns:1fr;gap:14px;padding:0 16px 18px}.highlight-section h2{font-size:17px}.highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.highlight-tile{min-height:44px;padding:9px;font-size:12px}.exercise-card-badges{top:7px;right:7px}.exercise-card.has-badge{padding-top:29px}}
 @media(max-width:390px){.highlight-grid{grid-template-columns:1fr}}
-/* Regional selector styling */
-.exercise-region-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 12px;border:1px solid #dce5eb;border-radius:10px;background:#f7f9fb}
-.exercise-region-filter label{font-size:13px;font-weight:700;color:#173b57}
-.exercise-region-filter select{flex:1;min-width:170px;max-width:100%;padding:9px 11px;border:1px solid #cbd5df;border-radius:8px;background:#fff;color:#173b57;font:inherit}
-@media(max-width:520px){.difficulty-chooser{margin:12px 0;padding:16px}.exercise-region-filter{align-items:stretch;flex-direction:column;gap:6px}.exercise-region-filter select{width:100%;box-sizing:border-box}}
-
-/* Direct difficulty actions on exercise tiles */
-.exercise-card-actions{display:flex;align-items:center;gap:7px;width:100%;margin-top:auto;padding-top:10px;flex-wrap:wrap}
-.exercise-card-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:29px;padding:5px 10px;border:1px solid #83b9ae;border-radius:999px;background:#e6f5ef;color:#155d4d;text-align:center;text-decoration:none;font-size:11px;font-weight:850;line-height:1.15;transition:background .15s,border-color .15s,transform .15s}
-.exercise-card-button:hover,.exercise-card-button:focus-visible{border-color:#398c7a;background:#d2eee4;transform:translateY(-1px)}
-.exercise-card-button--hard{border-color:#9bb2cb;background:#eaf1fa;color:#244c75}
-.exercise-card-button--hard:hover,.exercise-card-button--hard:focus-visible{border-color:#5d83ad;background:#dce9f8}
-.exercise-card-button--single{border-radius:8px;min-height:34px;padding:7px 12px}
-.exercise-card-actions .exercise-card-button span{display:inline;margin:0;color:inherit;font-size:10px;font-weight:650;line-height:1.1;opacity:.82}
-@media(max-width:390px){.exercise-card-actions{gap:5px}.exercise-card-button{padding:5px 8px;font-size:10px}.exercise-card-actions .exercise-card-button span{font-size:9px}}
-
-/* Keep region selection immediately visible in the mobile exercise panel. */
-.exercise-region-filter{position:sticky;top:-9px;z-index:30;flex-wrap:nowrap;gap:8px;margin:0 -2px 8px;padding:8px 9px;border-radius:8px;box-shadow:0 2px 7px rgba(20,45,65,.08)}
-.exercise-region-filter label{flex:0 0 auto;white-space:nowrap;font-size:12px}
-.exercise-region-filter select{min-width:0;width:100%;padding:7px 9px;font-size:13px}
-@media(max-width:760px){
- .exercise-region-filter{align-items:center;flex-direction:row;gap:8px;top:-9px}
- .exercise-region-filter select{flex:1;min-width:0;width:1%;padding:7px 8px}
- .exercise-timer{font-size:11px;min-height:34px;padding:5px 6px}
-}

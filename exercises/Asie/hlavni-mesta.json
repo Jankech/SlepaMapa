@@ -144,9 +144,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 2,
@@ -262,8 +260,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 3,
@@ -379,8 +376,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 4,
@@ -496,8 +492,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 5,
@@ -613,8 +608,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 6,
@@ -730,8 +724,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 7,
@@ -847,9 +840,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      }
     },
     {
       "number": 8,
@@ -965,8 +956,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 9,
@@ -1082,9 +1072,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 10,
@@ -1200,9 +1188,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 11,
@@ -1318,9 +1304,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 12,
@@ -1436,8 +1420,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 13,
@@ -1553,8 +1536,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 14,
@@ -1670,9 +1652,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      }
     },
     {
       "number": 15,
@@ -1788,8 +1768,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 16,
@@ -1905,8 +1884,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-asia"
+      }
     },
     {
       "number": 17,
@@ -2022,8 +2000,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 18,
@@ -2139,8 +2116,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-asia"
+      }
     },
     {
       "number": 19,
@@ -2256,8 +2232,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 20,
@@ -2373,8 +2348,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 21,
@@ -2490,8 +2464,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 22,
@@ -2607,8 +2580,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 23,
@@ -2724,8 +2696,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-asia"
+      }
     },
     {
       "number": 24,
@@ -2841,8 +2812,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 25,
@@ -2958,8 +2928,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 26,
@@ -3075,8 +3044,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-asia"
+      }
     },
     {
       "number": 27,
@@ -3192,8 +3160,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 28,
@@ -3309,9 +3276,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 29,
@@ -3427,8 +3392,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 30,
@@ -3544,8 +3508,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 31,
@@ -3661,8 +3624,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 32,
@@ -3778,9 +3740,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 33,
@@ -3896,8 +3856,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 34,
@@ -4013,9 +3972,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      }
     },
     {
       "number": 35,
@@ -4131,8 +4088,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-asia"
+      }
     },
     {
       "number": 36,
@@ -4248,8 +4204,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 37,
@@ -4365,8 +4320,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-asia"
+      }
     },
     {
       "number": 38,
@@ -4482,9 +4436,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 39,
@@ -4600,8 +4552,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 40,
@@ -4717,9 +4668,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 41,
@@ -4835,8 +4784,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-asia"
+      }
     },
     {
       "number": 42,
@@ -4952,8 +4900,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     },
     {
       "number": 43,
@@ -5069,8 +5016,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-asia"
+      }
     },
     {
       "number": 44,
@@ -5186,9 +5132,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "southeast-asia"
+      }
     },
     {
       "number": 45,
@@ -5304,67 +5248,9 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-asia"
+      }
     }
   ],
   "title": "Hlavní města",
-  "dataAttribution": "Souřadnice hlavních měst: Natural Earth / veřejné geografické zdroje.",
-  "regions": [
-    {
-      "id": "central-asia",
-      "name": "Střední Asie",
-      "map": {
-        "center": [
-          65,
-          42
-        ],
-        "zoom": 4.2
-      }
-    },
-    {
-      "id": "east-asia",
-      "name": "Východní Asie",
-      "map": {
-        "center": [
-          115,
-          38
-        ],
-        "zoom": 3.5
-      }
-    },
-    {
-      "id": "southeast-asia",
-      "name": "Jihovýchodní Asie",
-      "map": {
-        "center": [
-          112,
-          8
-        ],
-        "zoom": 3.7
-      }
-    },
-    {
-      "id": "south-asia",
-      "name": "Jižní Asie",
-      "map": {
-        "center": [
-          78,
-          23
-        ],
-        "zoom": 4
-      }
-    },
-    {
-      "id": "west-asia",
-      "name": "Západní Asie",
-      "map": {
-        "center": [
-          43,
-          33
-        ],
-        "zoom": 4
-      }
-    }
-  ]
+  "dataAttribution": "Souřadnice hlavních měst: Natural Earth / veřejné geografické zdroje."
 }

@@ -144,8 +144,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 2,
@@ -261,9 +260,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-america"
+      }
     },
     {
       "number": 3,
@@ -379,8 +376,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 4,
@@ -496,8 +492,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 5,
@@ -613,8 +608,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-america"
+      }
     },
     {
       "number": 6,
@@ -730,8 +724,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-america"
+      }
     },
     {
       "number": 7,
@@ -847,9 +840,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-america"
+      }
     },
     {
       "number": 8,
@@ -965,9 +956,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "north-america"
+      }
     },
     {
       "number": 9,
@@ -1083,9 +1072,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-america"
+      }
     },
     {
       "number": 10,
@@ -1201,9 +1188,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-america"
+      }
     },
     {
       "number": 11,
@@ -1319,9 +1304,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "central-america"
+      }
     },
     {
       "number": 12,
@@ -1437,9 +1420,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "north-america"
+      }
     },
     {
       "number": 13,
@@ -1555,8 +1536,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 14,
@@ -1672,8 +1652,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 15,
@@ -1789,8 +1768,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-america"
+      }
     },
     {
       "number": 16,
@@ -1906,8 +1884,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-america"
+      }
     },
     {
       "number": 17,
@@ -2023,8 +2000,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 18,
@@ -2140,8 +2116,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-america"
+      }
     },
     {
       "number": 19,
@@ -2257,8 +2232,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-america"
+      }
     },
     {
       "number": 20,
@@ -2374,8 +2348,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 21,
@@ -2491,8 +2464,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-america"
+      }
     },
     {
       "number": 22,
@@ -2608,8 +2580,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 23,
@@ -2725,9 +2696,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "north-america"
+      }
     },
     {
       "number": 24,
@@ -2843,8 +2812,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-america"
+      }
     },
     {
       "number": 25,
@@ -2960,9 +2928,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "central-america"
+      }
     },
     {
       "number": 26,
@@ -3078,8 +3044,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-america"
+      }
     },
     {
       "number": 27,
@@ -3195,9 +3160,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-america"
+      }
     },
     {
       "number": 28,
@@ -3313,8 +3276,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 29,
@@ -3430,8 +3392,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 30,
@@ -3547,8 +3508,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 31,
@@ -3664,8 +3624,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-america"
+      }
     },
     {
       "number": 32,
@@ -3781,8 +3740,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-america"
+      }
     },
     {
       "number": 33,
@@ -3898,9 +3856,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "north-america"
+      }
     },
     {
       "number": 34,
@@ -4016,8 +3972,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-america"
+      }
     },
     {
       "number": 35,
@@ -4133,46 +4088,9 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-america"
+      }
     }
   ],
   "title": "Hlavní města",
-  "dataAttribution": "Souřadnice hlavních měst: Natural Earth / veřejné geografické zdroje.",
-  "regions": [
-    {
-      "id": "north-america",
-      "name": "Severní Amerika",
-      "map": {
-        "center": [
-          -100,
-          45
-        ],
-        "zoom": 3
-      }
-    },
-    {
-      "id": "central-america",
-      "name": "Střední Amerika",
-      "map": {
-        "center": [
-          -85,
-          15
-        ],
-        "zoom": 4.7
-      }
-    },
-    {
-      "id": "south-america",
-      "name": "Jižní Amerika",
-      "map": {
-        "center": [
-          -60,
-          -15
-        ],
-        "zoom": 3.2
-      }
-    }
-  ]
+  "dataAttribution": "Souřadnice hlavních měst: Natural Earth / veřejné geografické zdroje."
 }
