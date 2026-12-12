@@ -9,9 +9,8 @@ const request = (path, init = {}) => new Request("https://worker.test" + path, {
 });
 
 test("GET /summary rejects requests without ADMIN_TOKEN", async () => {
-  const response = await worker.fetch(request("/summary", { headers: { "X-Admin-Token": "correct-secret" } }), {
+  const response = await worker.fetch(request("/summary"), {
     ALLOWED_ORIGINS: ORIGIN,
-    ADMIN_TOKEN: "correct-secret",
     SESSIONS: { list: async () => ({ keys: [] }) },
   });
   assert.equal(response.status, 401);
@@ -154,8 +153,9 @@ test("GET /summary includes average session duration and per-day exercise stats"
     ip_hash: "visitor-hash",
     ip_hash_month: new Date().toISOString().slice(0,7),
   };
-  const response = await worker.fetch(request("/summary"), {
+  const response = await worker.fetch(request("/summary", { headers: { "X-Admin-Token": "correct-secret" } }), {
     ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_TOKEN: "correct-secret",
     SESSIONS: {
       list: async ({ prefix }) => prefix === "session:" ? ({ keys: [{ name: "session:" + record.session_id }] }) : ({ keys: [] }),
       get: async (keys) => new Map(keys.map(key => [key, key === "session:" + record.session_id ? record : null]).filter(([, value]) => value)),
