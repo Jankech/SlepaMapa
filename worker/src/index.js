@@ -222,8 +222,8 @@ export default {
         const p=Object.fromEntries(dateParts.formatToParts(d).map(x=>[x.type,x.value]));
         return p.year+"-"+p.month+"-"+p.day===day;
       };
-      const counts={sessions:0,leaderboard:0};
-      for(const prefix of ["session:","leaderboard:"]){
+      const counts={sessions:0,leaderboard:0,events:0};
+      for(const prefix of ["session:","leaderboard:","event:"]){
         let cursor;
         do {
           const page=await env.SESSIONS.list({prefix,cursor,limit:1000});
@@ -248,7 +248,7 @@ export default {
             if(exerciseId&&value.exercise_id!==exerciseId)continue;
             const stamp=prefix==="session:"?value.started_at:value.created_at;
             if(!matchesDate(stamp))continue;
-            counts[prefix==="session:"?"sessions":"leaderboard"]++;
+            counts[prefix==="session:"?"sessions":prefix==="event:"?"events":"leaderboard"]++;
             if(action==="delete")await env.SESSIONS.delete(item.name);
           }
           cursor=page.cursor;
@@ -258,7 +258,7 @@ export default {
     }
     if (url.pathname === "/summary" && request.method === "GET") {
       if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
-      // Summary is read-only analytics; ADMIN_TOKEN is reserved for destructive admin actions.
+      // All detailed analytics are admin-only.
       // Admin analytics are intentionally not cached in a shared edge cache.
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map(), byDayExercises = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
