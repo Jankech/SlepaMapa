@@ -259,16 +259,7 @@ export default {
     if (url.pathname === "/summary" && request.method === "GET") {
       if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
       // Summary is read-only analytics; ADMIN_TOKEN is reserved for destructive admin actions.
-      const cache = globalThis.caches?.default;
-      const cacheKey = null; // Admin analytics are never cached in a shared/public cache.
-      if (cache) {
-        try {
-          const cached = await cache.match(cacheKey);
-          if (cached) return json(await cached.json(), 200, headers);
-        } catch (error) {
-          console.warn("Summary cache read failed:", error);
-        }
-      }
+      // Admin analytics are intentionally not cached in a shared edge cache.
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map(), byDayExercises = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
@@ -355,15 +346,6 @@ export default {
       });
       const topPages = [...pageCounts.values()].sort((a,b)=>b.views-a.views).slice(0,15);
       const summary = {sessions,completed,in_progress:inProgress,abandoned,average_duration_seconds:durationCount?Math.round(durationTotal/durationCount):0,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,event_totals:eventTotals,event_daily:eventDaily,top_pages:topPages,time_zone:"Europe/Amsterdam"};
-      if (cache) {
-        try {
-          await cache.put(cacheKey, new Response(JSON.stringify(summary), {
-            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=30" }
-          }));
-        } catch (error) {
-          console.warn("Summary cache write failed:", error);
-        }
-      }
       return json(summary, 200, headers);
     }
     return json({error:"Not found"},404,headers);
