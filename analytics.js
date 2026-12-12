@@ -32,9 +32,6 @@
     searchTimer = setTimeout(() => track("catalog_search",{query_length:search.value.trim().length}), 600);
   });
   window.addEventListener("slepa:exercise-started", () => track("exercise_started"));
-  window.addEventListener("slepa:exercise-completed", () => track("exercise_completed"));
-  window.addEventListener("slepa:exercise-abandoned", () => track("exercise_abandoned"));
-  window.addEventListener("slepa:map-load-error", () => track("map_load_error"));
 
   function begin() {
     const select = $("exerciseSelect");
@@ -63,6 +60,7 @@
     if (!session || sending) return;
     sending = true;
     const endedAt = new Date().toISOString();
+    track(status === "completed" ? "exercise_completed" : "exercise_abandoned", {exercise_id:session.exerciseId});
     post("/session", {
       session_id: session.id,
       exercise_id: session.exerciseId,
@@ -84,6 +82,15 @@
   window.addEventListener("slepa:exercise-started", () => { if (session) close("abandoned"); setTimeout(begin, 0); });
 
   const panel = $("exercisePanel");
+  const statusNode = $("status");
+  if (statusNode) new MutationObserver(() => { if (/Chyba map|Chyba mapových dat/.test(statusNode.textContent || "")) track("map_load_error"); }).observe(statusNode,{childList:true,characterData:true,subtree:true});
+  document.addEventListener("change", event => {
+    if (event.target?.id === "exerciseRegionSelect") track("region_selected");
+  });
+  document.addEventListener("click", event => {
+    const difficulty = event.target?.closest?.(".exercise-card-button");
+    if (difficulty && /easy|hard/i.test(difficulty.href || "")) track("difficulty_selected");
+  });
   if (panel) new MutationObserver(() => {
     if (!panel.hidden) begin();
   }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
