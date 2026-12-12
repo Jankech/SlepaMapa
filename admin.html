@@ -229,7 +229,14 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
    $("sessions").textContent=number(data.sessions);
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
-   $("visitors").textContent=number(data.unique_visitors_monthly);\n   const events=data.event_totals||{};\n   $("pageViews").textContent=number(events.page_view);\n   $("exerciseOpens").textContent=number(events.exercise_open);\n   $("catalogSearches").textContent=number(events.catalog_search);\n   const topPages=$("topPages");topPages.replaceChildren();\n   (data.top_pages||[]).forEach(item=>{const tr=document.createElement("tr");const path=document.createElement("td"),views=document.createElement("td");path.textContent=item.page_path;views.textContent=number(item.views);views.className="num";tr.append(path,views);topPages.appendChild(tr);});\n   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}
+   $("visitors").textContent=number(data.unique_visitors_monthly);
+   const events=data.event_totals||{};
+   $("pageViews").textContent=number(events.page_view);
+   $("exerciseOpens").textContent=number(events.exercise_open);
+   $("catalogSearches").textContent=number(events.catalog_search);
+   const topPages=$("topPages");topPages.replaceChildren();
+   (data.top_pages||[]).forEach(item=>{const tr=document.createElement("tr");const path=document.createElement("td"),views=document.createElement("td");path.textContent=item.page_path;views.textContent=number(item.views);views.className="num";tr.append(path,views);topPages.appendChild(tr);});
+   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}\n   const events=data.event_totals||{};\n   $("pageViews").textContent=number(events.page_view);\n   $("exerciseOpens").textContent=number(events.exercise_open);\n   $("catalogSearches").textContent=number(events.catalog_search);\n   const topPages=$("topPages");topPages.replaceChildren();\n   (data.top_pages||[]).forEach(item=>{const tr=document.createElement("tr");const path=document.createElement("td"),views=document.createElement("td");path.textContent=item.page_path;views.textContent=number(item.views);views.className="num";tr.append(path,views);topPages.appendChild(tr);});\n   if(!topPages.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.className="muted";td.textContent="Zatím nejsou zaznamenaná zobrazení stránek.";tr.appendChild(td);topPages.appendChild(tr);}
    const avg=Number(data.average_duration_seconds)||0;const mins=Math.floor(avg/60),secs=avg%60;$("averageDuration").textContent=avg? (mins?mins+" min ":"")+secs+" s":"—";
    const exerciseSelect=$("deleteExercise"),previousExercise=exerciseSelect.value;
    exerciseSelect.replaceChildren(new Option("Všechny testy",""));
