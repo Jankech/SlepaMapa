@@ -34,8 +34,7 @@
       "aliases": [
         "Afghanistan"
       ],
-      "code": "AFG",
-      "regionId": "south-asia"
+      "code": "AFG"
     },
     {
       "number": 2,
@@ -43,8 +42,7 @@
       "aliases": [
         "Bahrain"
       ],
-      "code": "BHR",
-      "regionId": "west-asia"
+      "code": "BHR"
     },
     {
       "number": 3,
@@ -52,8 +50,7 @@
       "aliases": [
         "Bangladesh"
       ],
-      "code": "BGD",
-      "regionId": "south-asia"
+      "code": "BGD"
     },
     {
       "number": 4,
@@ -61,8 +58,7 @@
       "aliases": [
         "Bhutan"
       ],
-      "code": "BTN",
-      "regionId": "south-asia"
+      "code": "BTN"
     },
     {
       "number": 5,
@@ -70,8 +66,7 @@
       "aliases": [
         "Brunei"
       ],
-      "code": "BRN",
-      "regionId": "southeast-asia"
+      "code": "BRN"
     },
     {
       "number": 6,
@@ -79,8 +74,7 @@
       "aliases": [
         "Cambodia"
       ],
-      "code": "KHM",
-      "regionId": "southeast-asia"
+      "code": "KHM"
     },
     {
       "number": 7,
@@ -88,9 +82,7 @@
       "aliases": [
         "China"
       ],
-      "code": "CHN",
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      "code": "CHN"
     },
     {
       "number": 8,
@@ -98,8 +90,7 @@
       "aliases": [
         "Cyprus"
       ],
-      "code": "CYP",
-      "regionId": "west-asia"
+      "code": "CYP"
     },
     {
       "number": 9,
@@ -107,9 +98,7 @@
       "aliases": [
         "India"
       ],
-      "code": "IND",
-      "difficulty": "easy",
-      "regionId": "south-asia"
+      "code": "IND"
     },
     {
       "number": 10,
@@ -117,9 +106,7 @@
       "aliases": [
         "Indonesia"
       ],
-      "code": "IDN",
-      "difficulty": "easy",
-      "regionId": "southeast-asia"
+      "code": "IDN"
     },
     {
       "number": 11,
@@ -127,9 +114,7 @@
       "aliases": [
         "Iran"
       ],
-      "code": "IRN",
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      "code": "IRN"
     },
     {
       "number": 12,
@@ -137,9 +122,7 @@
       "aliases": [
         "Iraq"
       ],
-      "code": "IRQ",
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      "code": "IRQ"
     },
     {
       "number": 13,
@@ -147,8 +130,7 @@
       "aliases": [
         "Israel"
       ],
-      "code": "ISR",
-      "regionId": "west-asia"
+      "code": "ISR"
     },
     {
       "number": 14,
@@ -156,9 +138,7 @@
       "aliases": [
         "Japan"
       ],
-      "code": "JPN",
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      "code": "JPN"
     },
     {
       "number": 15,
@@ -166,8 +146,7 @@
       "aliases": [
         "Jordan"
       ],
-      "code": "JOR",
-      "regionId": "west-asia"
+      "code": "JOR"
     },
     {
       "number": 16,
@@ -175,8 +154,7 @@
       "aliases": [
         "Kazakhstan"
       ],
-      "code": "KAZ",
-      "regionId": "central-asia"
+      "code": "KAZ"
     },
     {
       "number": 17,
@@ -184,8 +162,7 @@
       "aliases": [
         "Kuwait"
       ],
-      "code": "KWT",
-      "regionId": "west-asia"
+      "code": "KWT"
     },
     {
       "number": 18,
@@ -193,8 +170,7 @@
       "aliases": [
         "Kyrgyzstan"
       ],
-      "code": "KGZ",
-      "regionId": "central-asia"
+      "code": "KGZ"
     },
     {
       "number": 19,
@@ -202,8 +178,7 @@
       "aliases": [
         "Laos"
       ],
-      "code": "LAO",
-      "regionId": "southeast-asia"
+      "code": "LAO"
     },
     {
       "number": 20,
@@ -211,8 +186,7 @@
       "aliases": [
         "Lebanon"
       ],
-      "code": "LBN",
-      "regionId": "west-asia"
+      "code": "LBN"
     },
     {
       "number": 21,
@@ -220,8 +194,7 @@
       "aliases": [
         "Malaysia"
       ],
-      "code": "MYS",
-      "regionId": "southeast-asia"
+      "code": "MYS"
     },
     {
       "number": 22,
@@ -229,8 +202,7 @@
       "aliases": [
         "Maldives"
       ],
-      "code": "MDV",
-      "regionId": "south-asia"
+      "code": "MDV"
     },
     {
       "number": 23,
@@ -238,8 +210,7 @@
       "aliases": [
         "Mongolia"
       ],
-      "code": "MNG",
-      "regionId": "east-asia"
+      "code": "MNG"
     },
     {
       "number": 24,
@@ -248,8 +219,7 @@
         "Myanmar",
         "Burma"
       ],
-      "code": "MMR",
-      "regionId": "southeast-asia"
+      "code": "MMR"
     },
     {
       "number": 25,
@@ -257,8 +227,7 @@
       "aliases": [
         "Nepal"
       ],
-      "code": "NPL",
-      "regionId": "south-asia"
+      "code": "NPL"
     },
     {
       "number": 26,
@@ -267,9 +236,7 @@
         "North Korea",
         "Democratic People's Republic of Korea"
       ],
-      "code": "PRK",
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      "code": "PRK"
     },
     {
       "number": 27,
@@ -277,8 +244,7 @@
       "aliases": [
         "Oman"
       ],
-      "code": "OMN",
-      "regionId": "west-asia"
+      "code": "OMN"
     },
     {
       "number": 28,
@@ -286,8 +252,7 @@
       "aliases": [
         "Pakistan"
       ],
-      "code": "PAK",
-      "regionId": "south-asia"
+      "code": "PAK"
     },
     {
       "number": 29,
@@ -295,8 +260,7 @@
       "aliases": [
         "Palestine"
       ],
-      "code": "PSE",
-      "regionId": "west-asia"
+      "code": "PSE"
     },
     {
       "number": 30,
@@ -304,8 +268,7 @@
       "aliases": [
         "Philippines"
       ],
-      "code": "PHL",
-      "regionId": "southeast-asia"
+      "code": "PHL"
     },
     {
       "number": 31,
@@ -313,8 +276,7 @@
       "aliases": [
         "Qatar"
       ],
-      "code": "QAT",
-      "regionId": "west-asia"
+      "code": "QAT"
     },
     {
       "number": 32,
@@ -322,9 +284,7 @@
       "aliases": [
         "Saudi Arabia"
       ],
-      "code": "SAU",
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      "code": "SAU"
     },
     {
       "number": 33,
@@ -332,8 +292,7 @@
       "aliases": [
         "Singapore"
       ],
-      "code": "SGP",
-      "regionId": "southeast-asia"
+      "code": "SGP"
     },
     {
       "number": 34,
@@ -342,9 +301,7 @@
         "South Korea",
         "Republic of Korea"
       ],
-      "code": "KOR",
-      "difficulty": "easy",
-      "regionId": "east-asia"
+      "code": "KOR"
     },
     {
       "number": 35,
@@ -352,8 +309,7 @@
       "aliases": [
         "Sri Lanka"
       ],
-      "code": "LKA",
-      "regionId": "south-asia"
+      "code": "LKA"
     },
     {
       "number": 36,
@@ -361,8 +317,7 @@
       "aliases": [
         "Syria"
       ],
-      "code": "SYR",
-      "regionId": "west-asia"
+      "code": "SYR"
     },
     {
       "number": 37,
@@ -370,8 +325,7 @@
       "aliases": [
         "Tajikistan"
       ],
-      "code": "TJK",
-      "regionId": "central-asia"
+      "code": "TJK"
     },
     {
       "number": 38,
@@ -379,9 +333,7 @@
       "aliases": [
         "Thailand"
       ],
-      "code": "THA",
-      "difficulty": "easy",
-      "regionId": "southeast-asia"
+      "code": "THA"
     },
     {
       "number": 39,
@@ -390,8 +342,7 @@
         "Timor-Leste",
         "East Timor"
       ],
-      "code": "TLS",
-      "regionId": "southeast-asia"
+      "code": "TLS"
     },
     {
       "number": 40,
@@ -400,9 +351,7 @@
         "Turkey",
         "Türkiye"
       ],
-      "code": "TUR",
-      "difficulty": "easy",
-      "regionId": "west-asia"
+      "code": "TUR"
     },
     {
       "number": 41,
@@ -410,8 +359,7 @@
       "aliases": [
         "Turkmenistan"
       ],
-      "code": "TKM",
-      "regionId": "central-asia"
+      "code": "TKM"
     },
     {
       "number": 42,
@@ -419,8 +367,7 @@
       "aliases": [
         "United Arab Emirates"
       ],
-      "code": "ARE",
-      "regionId": "west-asia"
+      "code": "ARE"
     },
     {
       "number": 43,
@@ -428,8 +375,7 @@
       "aliases": [
         "Uzbekistan"
       ],
-      "code": "UZB",
-      "regionId": "central-asia"
+      "code": "UZB"
     },
     {
       "number": 44,
@@ -438,9 +384,7 @@
         "Vietnam",
         "Viet Nam"
       ],
-      "code": "VNM",
-      "difficulty": "easy",
-      "regionId": "southeast-asia"
+      "code": "VNM"
     },
     {
       "number": 45,
@@ -448,8 +392,7 @@
       "aliases": [
         "Yemen"
       ],
-      "code": "YEM",
-      "regionId": "west-asia"
+      "code": "YEM"
     },
     {
       "number": 46,
@@ -457,8 +400,7 @@
       "aliases": [
         "Armenia"
       ],
-      "code": "ARM",
-      "regionId": "west-asia"
+      "code": "ARM"
     },
     {
       "number": 47,
@@ -466,8 +408,7 @@
       "aliases": [
         "Azerbaijan"
       ],
-      "code": "AZE",
-      "regionId": "west-asia"
+      "code": "AZE"
     },
     {
       "number": 48,
@@ -475,67 +416,9 @@
       "aliases": [
         "Georgia"
       ],
-      "code": "GEO",
-      "regionId": "west-asia"
+      "code": "GEO"
     }
   ],
   "title": "Státy",
-  "slug": "staty",
-  "regions": [
-    {
-      "id": "central-asia",
-      "name": "Střední Asie",
-      "map": {
-        "center": [
-          65,
-          42
-        ],
-        "zoom": 4.2
-      }
-    },
-    {
-      "id": "east-asia",
-      "name": "Východní Asie",
-      "map": {
-        "center": [
-          115,
-          38
-        ],
-        "zoom": 3.5
-      }
-    },
-    {
-      "id": "southeast-asia",
-      "name": "Jihovýchodní Asie",
-      "map": {
-        "center": [
-          112,
-          8
-        ],
-        "zoom": 3.7
-      }
-    },
-    {
-      "id": "south-asia",
-      "name": "Jižní Asie",
-      "map": {
-        "center": [
-          78,
-          23
-        ],
-        "zoom": 4
-      }
-    },
-    {
-      "id": "west-asia",
-      "name": "Západní Asie",
-      "map": {
-        "center": [
-          43,
-          33
-        ],
-        "zoom": 4
-      }
-    }
-  ]
+  "slug": "staty"
 }

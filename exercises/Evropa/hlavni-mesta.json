@@ -135,8 +135,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 2,
@@ -251,8 +250,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 3,
@@ -367,9 +365,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 4,
@@ -484,8 +480,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-europe"
+      }
     },
     {
       "number": 5,
@@ -600,8 +595,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-europe"
+      }
     },
     {
       "number": 6,
@@ -716,8 +710,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 7,
@@ -832,8 +825,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 8,
@@ -948,8 +940,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 9,
@@ -1064,8 +1055,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 10,
@@ -1180,9 +1170,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 11,
@@ -1297,8 +1285,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 12,
@@ -1413,8 +1400,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 13,
@@ -1529,8 +1515,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 14,
@@ -1645,9 +1630,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "west-europe"
+      }
     },
     {
       "number": 15,
@@ -1762,9 +1745,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 16,
@@ -1879,9 +1860,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 17,
@@ -1996,8 +1975,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 18,
@@ -2112,8 +2090,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 19,
@@ -2228,8 +2205,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-europe"
+      }
     },
     {
       "number": 20,
@@ -2344,9 +2320,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 21,
@@ -2461,8 +2435,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 22,
@@ -2577,8 +2550,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 23,
@@ -2693,8 +2665,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 24,
@@ -2809,8 +2780,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "west-europe"
+      }
     },
     {
       "number": 25,
@@ -2925,8 +2895,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-europe"
+      }
     },
     {
       "number": 26,
@@ -3041,8 +3010,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 27,
@@ -3157,9 +3125,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "west-europe"
+      }
     },
     {
       "number": 28,
@@ -3274,8 +3240,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 29,
@@ -3390,8 +3355,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 30,
@@ -3506,9 +3470,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 31,
@@ -3623,9 +3585,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 32,
@@ -3740,8 +3700,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 33,
@@ -3856,8 +3815,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-europe"
+      }
     },
     {
       "number": 34,
@@ -3972,8 +3930,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 35,
@@ -4088,8 +4045,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 36,
@@ -4204,8 +4160,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 37,
@@ -4320,9 +4275,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 38,
@@ -4437,9 +4390,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "north-europe"
+      }
     },
     {
       "number": 39,
@@ -4554,8 +4505,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 40,
@@ -4670,8 +4620,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 41,
@@ -4786,8 +4735,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-europe"
+      }
     },
     {
       "number": 42,
@@ -4902,9 +4850,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "west-europe"
+      }
     },
     {
       "number": 43,
@@ -5019,8 +4965,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 44,
@@ -5135,8 +5080,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 45,
@@ -5251,8 +5195,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 46,
@@ -5367,8 +5310,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 47,
@@ -5483,8 +5425,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "east-europe"
+      }
     },
     {
       "number": 48,
@@ -5599,8 +5540,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "central-europe"
+      }
     },
     {
       "number": 49,
@@ -5715,8 +5655,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 50,
@@ -5831,8 +5770,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     },
     {
       "number": 51,
@@ -5947,66 +5885,8 @@
             ]
           ]
         ]
-      },
-      "regionId": "south-europe"
+      }
     }
   ],
-  "title": "Hlavní města",
-  "regions": [
-    {
-      "id": "north-europe",
-      "name": "Severní Evropa",
-      "map": {
-        "center": [
-          15,
-          61
-        ],
-        "zoom": 3.3
-      }
-    },
-    {
-      "id": "west-europe",
-      "name": "Západní Evropa",
-      "map": {
-        "center": [
-          0,
-          50
-        ],
-        "zoom": 4
-      }
-    },
-    {
-      "id": "central-europe",
-      "name": "Střední Evropa",
-      "map": {
-        "center": [
-          15,
-          50
-        ],
-        "zoom": 4
-      }
-    },
-    {
-      "id": "east-europe",
-      "name": "Východní Evropa",
-      "map": {
-        "center": [
-          35,
-          53
-        ],
-        "zoom": 3.5
-      }
-    },
-    {
-      "id": "south-europe",
-      "name": "Jižní Evropa",
-      "map": {
-        "center": [
-          15,
-          40
-        ],
-        "zoom": 4
-      }
-    }
-  ]
+  "title": "Hlavní města"
 }

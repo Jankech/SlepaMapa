@@ -134,9 +134,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "2",
@@ -224,9 +222,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "silesia"
+      }
     },
     {
       "number": "3",
@@ -314,8 +310,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "silesia"
+      }
     },
     {
       "number": "4",
@@ -403,9 +398,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "5",
@@ -493,9 +486,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "silesia"
+      }
     },
     {
       "number": "6",
@@ -583,9 +574,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "7",
@@ -673,8 +662,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "silesia"
+      }
     },
     {
       "number": "8",
@@ -762,9 +750,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "9",
@@ -852,8 +838,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "10",
@@ -941,8 +926,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "11",
@@ -1030,8 +1014,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "12",
@@ -1119,8 +1102,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "13",
@@ -1208,8 +1190,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "moravia"
+      }
     },
     {
       "number": "14",
@@ -1297,8 +1278,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "moravia"
+      }
     },
     {
       "number": "15",
@@ -1386,8 +1366,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "16",
@@ -1475,8 +1454,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "moravia"
+      }
     },
     {
       "number": "17",
@@ -1568,9 +1546,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "18",
@@ -1663,9 +1639,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "19",
@@ -1758,9 +1732,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "20",
@@ -1854,9 +1826,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "21",
@@ -1950,8 +1920,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "22",
@@ -2045,8 +2014,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "23",
@@ -2139,9 +2107,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "moravia"
+      }
     },
     {
       "number": "24",
@@ -2232,9 +2198,7 @@
             ]
           ]
         ]
-      },
-      "difficulty": "easy",
-      "regionId": "bohemia"
+      }
     },
     {
       "number": "25",
@@ -2322,8 +2286,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "moravia"
+      }
     },
     {
       "number": "26",
@@ -2411,8 +2374,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "moravia"
+      }
     },
     {
       "number": "27",
@@ -2500,8 +2462,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "moravia"
+      }
     },
     {
       "number": "28",
@@ -2589,8 +2550,7 @@
             ]
           ]
         ]
-      },
-      "regionId": "silesia"
+      }
     }
   ],
   "categoryLabels": {
@@ -2604,40 +2564,5 @@
     "lowlands": "#e3edb5"
   },
   "title": "Přírodní oblasti",
-  "slug": "prirodni-oblasti",
-  "regions": [
-    {
-      "id": "bohemia",
-      "name": "Čechy",
-      "map": {
-        "center": [
-          15,
-          50.2
-        ],
-        "zoom": 6.1
-      }
-    },
-    {
-      "id": "moravia",
-      "name": "Morava",
-      "map": {
-        "center": [
-          17.2,
-          49.3
-        ],
-        "zoom": 6.2
-      }
-    },
-    {
-      "id": "silesia",
-      "name": "Slezsko",
-      "map": {
-        "center": [
-          18.1,
-          49.9
-        ],
-        "zoom": 7
-      }
-    }
-  ]
+  "slug": "prirodni-oblasti"
 }
