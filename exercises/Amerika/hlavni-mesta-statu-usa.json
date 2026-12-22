@@ -144,7 +144,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 2,
@@ -260,7 +261,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 3,
@@ -376,7 +378,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "west-us"
     },
     {
       "number": 4,
@@ -492,7 +496,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 5,
@@ -608,7 +613,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "west-us"
     },
     {
       "number": 6,
@@ -724,7 +731,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "west-us"
     },
     {
       "number": 7,
@@ -840,7 +849,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 8,
@@ -956,7 +966,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 9,
@@ -1072,7 +1083,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "south-us"
     },
     {
       "number": 10,
@@ -1188,7 +1201,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "south-us"
     },
     {
       "number": 11,
@@ -1304,7 +1319,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "west-us"
     },
     {
       "number": 12,
@@ -1420,7 +1437,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 13,
@@ -1536,7 +1554,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 14,
@@ -1652,7 +1671,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 15,
@@ -1768,7 +1788,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 16,
@@ -1884,7 +1905,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 17,
@@ -2000,7 +2022,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 18,
@@ -2116,7 +2139,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 19,
@@ -2232,7 +2256,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 20,
@@ -2348,7 +2373,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 21,
@@ -2464,7 +2490,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "northeast-us"
     },
     {
       "number": 22,
@@ -2580,7 +2608,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 23,
@@ -2696,7 +2725,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 24,
@@ -2812,7 +2842,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 25,
@@ -2928,7 +2959,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 26,
@@ -3044,7 +3076,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 27,
@@ -3160,7 +3193,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 28,
@@ -3276,7 +3310,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 29,
@@ -3392,7 +3427,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 30,
@@ -3508,7 +3544,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 31,
@@ -3624,7 +3661,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 32,
@@ -3740,7 +3778,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "northeast-us"
     },
     {
       "number": 33,
@@ -3856,7 +3896,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 34,
@@ -3972,7 +4013,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 35,
@@ -4088,7 +4130,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "midwest-us"
     },
     {
       "number": 36,
@@ -4204,7 +4248,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 37,
@@ -4320,7 +4365,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 38,
@@ -4436,7 +4482,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 39,
@@ -4552,7 +4599,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 40,
@@ -4668,7 +4716,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 41,
@@ -4784,7 +4833,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 42,
@@ -4900,7 +4950,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "south-us"
     },
     {
       "number": 43,
@@ -5016,7 +5068,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "south-us"
     },
     {
       "number": 44,
@@ -5132,7 +5186,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     },
     {
       "number": 45,
@@ -5248,7 +5303,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "northeast-us"
     },
     {
       "number": 46,
@@ -5364,7 +5420,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 47,
@@ -5480,7 +5537,9 @@
             ]
           ]
         ]
-      }
+      },
+      "difficulty": "easy",
+      "regionId": "west-us"
     },
     {
       "number": 48,
@@ -5596,7 +5655,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "south-us"
     },
     {
       "number": 49,
@@ -5712,7 +5772,8 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "midwest-us"
     },
     {
       "number": 50,
@@ -5828,9 +5889,67 @@
             ]
           ]
         ]
-      }
+      },
+      "regionId": "west-us"
     }
   ],
   "seoTitle": "Hlavní města států USA – slepá mapa online | Slepá mapa",
-  "seoH1": "Hlavní města států USA – slepá mapa"
+  "seoH1": "Hlavní města států USA – slepá mapa",
+  "regions": [
+    {
+      "id": "west-us",
+      "name": "Západ",
+      "map": {
+        "center": [
+          -119,
+          43
+        ],
+        "zoom": 3.1
+      }
+    },
+    {
+      "id": "midwest-us",
+      "name": "Středozápad",
+      "map": {
+        "center": [
+          -93,
+          42
+        ],
+        "zoom": 3.5
+      }
+    },
+    {
+      "id": "southwest-us",
+      "name": "Jihozápad",
+      "map": {
+        "center": [
+          -108,
+          34
+        ],
+        "zoom": 3.7
+      }
+    },
+    {
+      "id": "southeast-us",
+      "name": "Jihovýchod",
+      "map": {
+        "center": [
+          -84,
+          33
+        ],
+        "zoom": 3.6
+      }
+    },
+    {
+      "id": "northeast-us",
+      "name": "Severovýchod",
+      "map": {
+        "center": [
+          -74,
+          42
+        ],
+        "zoom": 4.2
+      }
+    }
+  ]
 }
