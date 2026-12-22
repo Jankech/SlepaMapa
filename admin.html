@@ -92,7 +92,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   <h2 style="margin:0">Žebříček</h2>
   <button class="button" id="loadLeaderboards" type="button">Načíst žebříček</button>
  </div>
- <p class="muted">Přehled uložených TOP 10 podle cvičení. Pro zobrazení je potřeba Admin token ze sekce níže.</p>
+ <p class="muted">Přehled uložených TOP 10 podle cvičení.</p>
  <div id="leaderboardGroups" class="table-wrap muted" role="status">Klikni na „Načíst žebříček“.</div>
  <div id="leaderboardDetail" style="margin-top:16px" hidden></div>
 </section>
@@ -182,12 +182,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  const dateTime=value=>{const date=new Date(value||"");return Number.isNaN(date.getTime())?"—":new Intl.DateTimeFormat("cs-CZ",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Amsterdam"}).format(date);};
  const duration=value=>{const seconds=Math.max(0,Number(value)||0),minutes=Math.floor(seconds/60),rest=seconds%60;return minutes?minutes+" min "+rest+" s":rest+" s";};
  async function loadLeaderboards(){
-  const host=$("leaderboardGroups"),detail=$("leaderboardDetail"),token=$("adminToken").value.trim(),button=$("loadLeaderboards");
+  const host=$("leaderboardGroups"),detail=$("leaderboardDetail"),button=$("loadLeaderboards");
   detail.hidden=true;detail.replaceChildren();
-  if(!token){host.textContent="Nejprve zadej Admin token v sekci Vymazání historie.";return;}
   button.disabled=true;host.textContent="Načítám žebříčky…";
   try{
-   const data=await api.get("/admin/leaderboards",{headers:{"X-Admin-Token":token}});
+   const data=await api.get("/admin/leaderboards");
    const groups=Array.isArray(data.groups)?data.groups:[];
    if(!groups.length){host.textContent="Zatím nejsou uložené žádné výsledky žebříčku.";return;}
    groups.sort((x,y)=>String(y.latest_at||"").localeCompare(String(x.latest_at||"")));
@@ -199,7 +198,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     const tr=document.createElement("tr");tr.tabIndex=0;tr.setAttribute("role","button");tr.setAttribute("aria-label","Otevřít žebříček "+(group.exercise_title||group.exercise_id));
     const values=[group.exercise_title||group.exercise_id,group.mode==="identify"?"Klikni a pojmenuj":"Klikni a najdi",number(group.count),dateTime(group.latest_at)];
     values.forEach((value,index)=>{const td=document.createElement("td");td.textContent=value;if(index===2)td.className="num";tr.appendChild(td);});
-    const open=()=>showLeaderboard(group,token,detail);
+    const open=()=>showLeaderboard(group,detail);
     tr.addEventListener("click",open);tr.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
     tbody.appendChild(tr);
    });
@@ -207,7 +206,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   }catch(error){host.textContent=(error.message.includes("401")||error.message.includes("Unauthorized"))?"Admin token není správný nebo vypršel.":"Žebříček se nepodařilo načíst: "+error.message;}
   finally{button.disabled=false;}
  }
- async function showLeaderboard(group,token,host){
+ async function showLeaderboard(group,host){
   host.hidden=false;host.replaceChildren();
   const heading=document.createElement("div");heading.className="detail-head";
   const title=document.createElement("h3");title.textContent=(group.exercise_title||group.exercise_id)+" · "+(group.mode==="identify"?"Klikni a pojmenuj":"Klikni a najdi");
@@ -232,9 +231,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   $("status").textContent="Načítám statistiky…";$("refresh").disabled=true;
   if(!api?.isConfigured()){$("status").textContent="Chybí URL analytického Workeru v analytics-config.js."; $("refresh").disabled=false;return;}
   try{
-   const token=$("adminToken").value.trim();
-   if(!token){$("status").textContent="Zadej Admin token níže a klikni na Obnovit."; $("refresh").disabled=false; return;}
-   const data=await api.get("/summary",{headers:{"X-Admin-Token":token}});
+   const data=await api.get("/summary");
    $("sessions").textContent=number(data.sessions);
    $("completed").textContent=number(data.completed);
    $("progress").textContent=number(data.in_progress);
@@ -290,7 +287,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   const button=$("deleteHistory");button.disabled=true;result.textContent="Počítám záznamy…";
   try{
    const call=async action=>{
-    return api.post("/delete",{action,exercise_id,date},{adminToken:token});
+    return api.post("/delete",{action,exercise_id,date},action==="delete"?{adminToken:token}:{});
    };
    const preview=await call("preview");
    if(!preview.sessions&&!preview.leaderboard&&!preview.events){result.textContent="Pro vybraný filtr nebyly nalezeny žádné záznamy.";return;}
