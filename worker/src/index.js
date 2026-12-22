@@ -207,7 +207,6 @@ export default {
       return json({accepted:true,entry,entries:top},200,headers);
     }
     if (url.pathname === "/delete" && request.method === "POST") {
-      if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
       let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
       const exerciseId=typeof b?.exercise_id==="string"?b.exercise_id:"";
       const day=typeof b?.date==="string"?b.date:"";
