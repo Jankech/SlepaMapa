@@ -8,6 +8,62 @@ const request = (path, init = {}) => new Request("https://worker.test" + path, {
   headers: { Origin: ORIGIN, ...(init.headers || {}) },
 });
 
+test("leaderboard submissions require a server-issued session and reject zero-second scores", async () => {
+  const values = new Map();
+  const env = {
+    ALLOWED_ORIGINS: ORIGIN,
+    LEADERBOARD_RATE_LIMITER: { limit: async () => ({ success: true }) },
+    SESSIONS: {
+      put: async (key, value) => values.set(key, JSON.parse(value)),
+      get: async (key) => values.get(key) ?? null,
+      delete: async (key) => values.delete(key),
+    },
+  };
+  const started = await worker.fetch(request("/leaderboard/start", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ exercise_id: "sample", mode: "find" }),
+  }), env);
+  assert.equal(started.status, 201);
+  const { session_token } = await started.json();
+  values.get("leaderboard-session:" + session_token).started_at = Date.now() - 3000;
+  const rejected = await worker.fetch(request("/leaderboard", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Student", exercise_id: "sample", exercise_title: "Sample", mode: "find", errors: 0, duration_seconds: 0, session_token }),
+  }), env);
+  assert.equal(rejected.status, 400);
+});
+
+test("leaderboard submission validates the server-issued session, duration, and nickname", async () => {
+  const values = new Map();
+  const env = {
+    ALLOWED_ORIGINS: ORIGIN,
+    LEADERBOARD_RATE_LIMITER: { limit: async () => ({ success: true }) },
+    SESSIONS: {
+      put: async (key, value) => values.set(key, JSON.parse(value)),
+      get: async (key) => values.get(key) ?? null,
+      delete: async (key) => values.delete(key),
+    },
+  };
+  const started = await worker.fetch(request("/leaderboard/start", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ exercise_id: "sample", mode: "find" }),
+  }), env);
+  const { session_token } = await started.json();
+  values.get("leaderboard-session:" + session_token).started_at = Date.now() - 5000;
+  const invalidName = await worker.fetch(request("/leaderboard", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "kurva", exercise_id: "sample", exercise_title: "Sample", mode: "find", errors: 0, duration_seconds: 5, session_token }),
+  }), env);
+  assert.equal(invalidName.status, 400);
+  const accepted = await worker.fetch(request("/leaderboard", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Student", exercise_id: "sample", exercise_title: "Sample", mode: "find", errors: 0, duration_seconds: 5, session_token }),
+  }), env);
+  assert.equal(accepted.status, 200);
+  assert.equal((await accepted.json()).accepted, true);
+  assert.equal(values.has("leaderboard-session:" + session_token), false);
+});
+
 test("admin read endpoints have a dedicated rate limiter", async () => {
   let observed = "";
   const response = await worker.fetch(request("/summary", {
