@@ -32,6 +32,19 @@ export default {
         console.warn("Write rate limiting is not configured; accepting public write without rate limiting.");
       }
     }
+    // Expensive read-only administration endpoints are rate limited separately
+    // from public writes, so this protection cannot change gameplay or public APIs.
+    const adminRead = request.method === "GET" && ["/summary", "/admin/leaderboards"].includes(url.pathname);
+    if (adminRead && env.ADMIN_READ_RATE_LIMITER && typeof env.ADMIN_READ_RATE_LIMITER.limit === "function") {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      try {
+        const rate = await env.ADMIN_READ_RATE_LIMITER.limit({ key: url.pathname + ":" + ip });
+        if (!rate.success) return json({ error: "Admin read rate limit exceeded" }, 429, { ...headers, "Retry-After": "60" });
+      } catch (error) {
+        console.error("Admin read rate limiter failed:", error);
+        return json({ error: "Admin statistics temporarily unavailable" }, 503, headers);
+      }
+    }
     if (["/feedback", "/issue", "/request"].includes(url.pathname) && request.method === "POST") {
       let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
       const message = typeof b?.message === "string" ? b.message.trim() : "";
@@ -100,6 +113,14 @@ export default {
       return json({ok:true},200,headers);
     }
     if (url.pathname === "/admin/leaderboards" && request.method === "GET") {
+      const cache = globalThis.caches?.default;
+      const cacheKey = new Request(url.origin + "/__slepamapa_cache/admin/leaderboards", { method: "GET" });
+      if (cache) {
+        try {
+          const cached = await cache.match(cacheKey);
+          if (cached) return json(await cached.json(), 200, headers);
+        } catch (error) { console.warn("Admin leaderboard cache read failed:", error); }
+      }
       const keys=[]; let cursor;
       do {
         const page=await env.SESSIONS.list({prefix:"leaderboard:",cursor,limit:1000});
@@ -119,7 +140,15 @@ export default {
         groups.push({exercise_id:exerciseId,exercise_title:sample?.exercise_title||exerciseId,mode:match[2],count:entries.length,latest_at:latest});
       }
       groups.sort((a,b)=>String(b.latest_at).localeCompare(String(a.latest_at)));
-      return json({groups},200,headers);
+      const result = { groups };
+      if (cache) {
+        try {
+          await cache.put(cacheKey, new Response(JSON.stringify(result), {
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=30" }
+          }));
+        } catch (error) { console.warn("Admin leaderboard cache write failed:", error); }
+      }
+      return json(result,200,headers);
     }
     if (url.pathname === "/leaderboard" && request.method === "GET") {
       const exerciseId=url.searchParams.get("exercise_id")||"", mode=url.searchParams.get("mode")||"";
@@ -302,6 +331,14 @@ export default {
       return json({ids},200,headers);
     }
     if (url.pathname === "/summary" && request.method === "GET") {
+      const cache = globalThis.caches?.default;
+      const cacheKey = new Request(url.origin + "/__slepamapa_cache/admin/summary", { method: "GET" });
+      if (cache) {
+        try {
+          const cached = await cache.match(cacheKey);
+          if (cached) return json(await cached.json(), 200, headers);
+        } catch (error) { console.warn("Admin summary cache read failed:", error); }
+      }
       // Read-only statistics are public by the owner's choice; only deletion needs the token.
       // Admin analytics are intentionally not cached in a shared edge cache.
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map(), byDayExercises = new Map();
@@ -391,6 +428,13 @@ export default {
       });
       const topPages = [...pageCounts.values()].sort((a,b)=>b.views-a.views).slice(0,15);
       const summary = {sessions,completed,in_progress:inProgress,abandoned,average_duration_seconds:durationCount?Math.round(durationTotal/durationCount):0,unique_visitors_monthly:unique.size,exercises:[...by.values()],daily,event_totals:eventTotals,event_daily:eventDaily,top_pages:topPages,time_zone:"Europe/Amsterdam"};
+      if (cache) {
+        try {
+          await cache.put(cacheKey, new Response(JSON.stringify(summary), {
+            headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" }
+          }));
+        } catch (error) { console.warn("Admin summary cache write failed:", error); }
+      }
       return json(summary, 200, headers);
     }
     return json({error:"Not found"},404,headers);
