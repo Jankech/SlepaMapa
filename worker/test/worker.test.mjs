@@ -31,9 +31,18 @@ test("admin read rate limiting does not affect public leaderboard reads", async 
   assert.equal(response.status, 200);
 });
 
+test("admin reads fail closed if their dedicated rate limiter is not configured", async () => {
+  const response = await worker.fetch(request("/summary"), {
+    ALLOWED_ORIGINS: ORIGIN,
+    SESSIONS: { list: async () => { throw new Error("heavy query must not run"); } },
+  });
+  assert.equal(response.status, 503);
+});
+
 test("GET /summary is available without ADMIN_TOKEN", async () => {
   const response = await worker.fetch(request("/summary"), {
     ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_READ_RATE_LIMITER: { limit: async () => ({ success: true }) },
     SESSIONS: { list: async () => ({ keys: [] }) },
   });
   assert.equal(response.status, 200);
@@ -45,6 +54,7 @@ test("GET /summary accepts requests without an admin token", async () => {
   }), {
     ALLOWED_ORIGINS: ORIGIN,
     ADMIN_TOKEN: "correct-secret",
+    ADMIN_READ_RATE_LIMITER: { limit: async () => ({ success: true }) },
     SESSIONS: { list: async () => ({ keys: [] }) },
   });
   assert.equal(response.status, 200);
@@ -191,6 +201,7 @@ test("GET /summary includes average session duration and per-day exercise stats"
   const response = await worker.fetch(request("/summary", { headers: { "X-Admin-Token": "correct-secret" } }), {
     ALLOWED_ORIGINS: ORIGIN,
     ADMIN_TOKEN: "correct-secret",
+    ADMIN_READ_RATE_LIMITER: { limit: async () => ({ success: true }) },
     SESSIONS: {
       list: async ({ prefix }) => prefix === "session:" ? ({ keys: [{ name: "session:" + record.session_id }] }) : ({ keys: [] }),
       get: async (keys) => new Map(keys.map(key => [key, key === "session:" + record.session_id ? record : null]).filter(([, value]) => value)),
@@ -209,6 +220,7 @@ test("GET /admin/leaderboards is available without the admin token", async () =>
   const response = await worker.fetch(request("/admin/leaderboards"), {
     ALLOWED_ORIGINS: ORIGIN,
     ADMIN_TOKEN: "correct-secret",
+    ADMIN_READ_RATE_LIMITER: { limit: async () => ({ success: true }) },
     SESSIONS: { list: async () => ({ keys: [] }) },
   });
   assert.equal(response.status, 200);
@@ -229,6 +241,7 @@ test("GET /admin/leaderboards groups stored TOP 10 results by exercise and mode"
   }), {
     ALLOWED_ORIGINS: ORIGIN,
     ADMIN_TOKEN: "correct-secret",
+    ADMIN_READ_RATE_LIMITER: { limit: async () => ({ success: true }) },
     SESSIONS: {
       list: async () => ({ keys: Object.keys(records).map(name => ({ name })) }),
       get: async keys => new Map(keys.map(key => [key, records[key]]).filter(([, value]) => value)),
