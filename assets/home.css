@@ -81,3 +81,18 @@ body.home .landing-footer time{display:none}
 }
 @media(prefers-reduced-motion:reduce){body.home .quiz-map path{transition:none}body.home .quiz-map path.is-wrong{animation:none;fill:#f0563f}}
 @media(max-width:480px){body.home .quiz-controls{gap:6px}body.home .quiz-controls button{padding:0 11px;font-size:14px}body.home .quiz-score{font-size:19px}}
+
+
+/* Homepage teaser exercises: world continents and selected European countries. */
+body.home .home-teasers{max-width:1116px;margin:0 auto;padding:24px 16px 4px}
+body.home .home-teasers-heading{margin-bottom:12px}
+body.home .home-teasers-heading h2{font:400 25px/1.1 "Atlas Display",system-ui,sans-serif;margin:0 0 5px;color:var(--ink)}
+body.home .home-teasers-heading p{margin:0;color:#526780;font-size:15px}
+body.home .home-teaser-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.home .home-teaser{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:160px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--sea);color:var(--ink);text-decoration:none}
+body.home .home-teaser--europe{background:#f1f5f8}
+body.home .home-teaser-kicker{font-size:11px;letter-spacing:.1em;font-weight:800;opacity:.72}
+body.home .home-teaser strong{font:400 21px/1.15 "Atlas Display",system-ui,sans-serif}
+body.home .home-teaser>span:not(.home-teaser-kicker){font-size:14px;line-height:1.35}
+body.home .home-teaser .home-teaser-cta{margin-top:auto;padding-top:5px;font-weight:750}
+@media(max-width:560px){body.home .home-teaser-grid{grid-template-columns:1fr}body.home .home-teaser{min-height:135px}}
