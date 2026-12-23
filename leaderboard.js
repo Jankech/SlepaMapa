@@ -67,7 +67,7 @@
     exerciseTitle=context.displayTitle||context.title||$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
     mode=$("modeSelect")?.value||"find";
     startedAt=Date.now();finishedDuration=0;completed=false;
-    leaderboardSessionPromise=api.post("/leaderboard/start",{exercise_id:exerciseId,mode}).then(data=>data.session_token);
+    leaderboardSessionPromise=api.post("/leaderboard/start",{exercise_id:exerciseId,mode}).then(data=>data.session_token).catch(()=>null);
   }
   const exercisePanel=$("exercisePanel");
   if(exercisePanel){
@@ -83,6 +83,6 @@
   }).observe(count,{childList:true,characterData:true,subtree:true});
   const feedback=$("feedback");
   if(feedback)new MutationObserver(()=>{if(/Výborně! Všechny položky/.test(feedback.textContent||""))finish();}).observe(feedback,{childList:true,characterData:true,subtree:true});
-  $("reset")?.addEventListener("click",()=>{completed=false;startedAt=Date.now();finishedDuration=0;leaderboardSessionPromise=api.post("/leaderboard/start",{exercise_id:exerciseId,mode}).then(data=>data.session_token);});
+  $("reset")?.addEventListener("click",()=>{completed=false;startedAt=Date.now();finishedDuration=0;leaderboardSessionPromise=api.post("/leaderboard/start",{exercise_id:exerciseId,mode}).then(data=>data.session_token).catch(()=>null);});
   $("backToSetup")?.addEventListener("click",()=>{startedAt=0;completed=true;});
 })();
