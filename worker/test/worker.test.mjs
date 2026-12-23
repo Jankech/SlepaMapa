@@ -89,12 +89,23 @@ test("admin read rate limiting does not affect public leaderboard reads", async 
   assert.equal(response.status, 200);
 });
 
-test("admin reads fail closed if their dedicated rate limiter is not configured", async () => {
+test("admin summary remains available if its optional rate limiter is not configured", async () => {
   const response = await worker.fetch(request("/summary"), {
     ALLOWED_ORIGINS: ORIGIN,
-    SESSIONS: { list: async () => { throw new Error("heavy query must not run"); } },
+    SESSIONS: { list: async () => ({ keys: [] }) },
   });
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).sessions, 0);
+});
+
+test("admin summary remains available if its optional rate limiter throws", async () => {
+  const response = await worker.fetch(request("/summary"), {
+    ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_READ_RATE_LIMITER: { limit: async () => { throw new Error("simulated limiter outage"); } },
+    SESSIONS: { list: async () => ({ keys: [] }) },
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).sessions, 0);
 });
 
 test("GET /summary is available without ADMIN_TOKEN", async () => {

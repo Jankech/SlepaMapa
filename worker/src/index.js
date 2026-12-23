@@ -60,17 +60,20 @@ export default {
     // from public writes, so this protection cannot change gameplay or public APIs.
     const adminRead = request.method === "GET" && ["/summary", "/admin/leaderboards"].includes(url.pathname);
     if (adminRead) {
-      if (!env.ADMIN_READ_RATE_LIMITER || typeof env.ADMIN_READ_RATE_LIMITER.limit !== "function") {
-        console.error("Admin read rate limiter is not configured.");
-        return json({ error: "Admin statistics temporarily unavailable" }, 503, headers);
-      }
-      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-      try {
-        const rate = await env.ADMIN_READ_RATE_LIMITER.limit({ key: url.pathname + ":" + ip });
-        if (!rate.success) return json({ error: "Admin read rate limit exceeded" }, 429, { ...headers, "Retry-After": "60" });
-      } catch (error) {
-        console.error("Admin read rate limiter failed:", error);
-        return json({ error: "Admin statistics temporarily unavailable" }, 503, headers);
+      // Statistics are intentionally public read-only data. Keep the abuse
+      // protection when available, but never make the dashboard unavailable
+      // because an optional rate-limit binding is missing or temporarily down.
+      const limiter = env.ADMIN_READ_RATE_LIMITER;
+      if (!limiter || typeof limiter.limit !== "function") {
+        console.warn("Admin read rate limiter is unavailable; allowing read-only request.");
+      } else {
+        const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+        try {
+          const rate = await limiter.limit({ key: url.pathname + ":" + ip });
+          if (!rate.success) return json({ error: "Admin read rate limit exceeded" }, 429, { ...headers, "Retry-After": "60" });
+        } catch (error) {
+          console.error("Admin read rate limiter failed; allowing read-only request:", error);
+        }
       }
     }
     if (["/feedback", "/issue", "/request"].includes(url.pathname) && request.method === "POST") {
