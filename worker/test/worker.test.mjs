@@ -8,6 +8,29 @@ const request = (path, init = {}) => new Request("https://worker.test" + path, {
   headers: { Origin: ORIGIN, ...(init.headers || {}) },
 });
 
+test("admin read endpoints have a dedicated rate limiter", async () => {
+  let observed = "";
+  const response = await worker.fetch(request("/summary", {
+    headers: { "CF-Connecting-IP": "192.0.2.55" },
+  }), {
+    ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_READ_RATE_LIMITER: { limit: async ({ key }) => { observed = key; return { success: false }; } },
+    SESSIONS: { list: async () => { throw new Error("heavy query must not run after rate limit"); } },
+  });
+  assert.equal(response.status, 429);
+  assert.equal(observed, "/summary:192.0.2.55");
+  assert.equal(response.headers.get("Retry-After"), "60");
+});
+
+test("admin read rate limiting does not affect public leaderboard reads", async () => {
+  const response = await worker.fetch(request("/leaderboard?exercise_id=sample&mode=find"), {
+    ALLOWED_ORIGINS: ORIGIN,
+    ADMIN_READ_RATE_LIMITER: { limit: async () => ({ success: false }) },
+    SESSIONS: { get: async () => [] },
+  });
+  assert.equal(response.status, 200);
+});
+
 test("GET /summary is available without ADMIN_TOKEN", async () => {
   const response = await worker.fetch(request("/summary"), {
     ALLOWED_ORIGINS: ORIGIN,
