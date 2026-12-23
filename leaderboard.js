@@ -62,6 +62,7 @@
     if(button){event.preventDefault();openLeaderboard();}
   });
   function startRun(){
+    if(startedAt&&!completed)return;
     const context=window.__slepaExerciseContext?.()||{};
     exerciseId=context.leaderboardId||context.id||$("exerciseSelect")?.value||"";
     exerciseTitle=context.displayTitle||context.title||$("exerciseSelect")?.selectedOptions?.[0]?.textContent||exerciseId;
