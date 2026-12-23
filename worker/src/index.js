@@ -340,7 +340,7 @@ export default {
         } catch (error) { console.warn("Admin summary cache read failed:", error); }
       }
       // Read-only statistics are public by the owner's choice; only deletion needs the token.
-      // Admin analytics are intentionally not cached in a shared edge cache.
+      // The short-lived edge cache limits repeated full-KV scans.
       const by = new Map(), unique = new Set(), byDay = new Map(), byDayVisitors = new Map(), byDayHour = new Map(), byDayExercises = new Map();
       const currentMonth = new Date().toISOString().slice(0,7);
       const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam", year:"numeric", month:"2-digit", day:"2-digit" });
