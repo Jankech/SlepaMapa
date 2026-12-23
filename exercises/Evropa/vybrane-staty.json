@@ -1,0 +1,189 @@
+{
+  "id": "europe-selected-countries",
+  "title": "Vybrané státy",
+  "appTitle": "Slepá mapa Evropy – vybrané státy",
+  "subtitle": "12 významných evropských států",
+  "description": "Procvičte si polohu 12 vybraných evropských států – Česka, Slovenska a dalších významných zemí.",
+  "region": "Evropa",
+  "slug": "vybrane-staty",
+  "geometryType": "polygon",
+  "mapBounds": [
+    [
+      -25,
+      34
+    ],
+    [
+      45,
+      72
+    ]
+  ],
+  "baseMap": {
+    "hideLabels": true,
+    "hideWater": true,
+    "style": "GREY"
+  },
+  "dataSource": {
+    "url": "/geodata/evropa-countries.geojson",
+    "format": "geojson",
+    "nameField": "name",
+    "codeField": "iso3"
+  },
+  "regions": [
+    {
+      "id": "north-europe",
+      "name": "Severní Evropa",
+      "map": {
+        "center": [
+          15,
+          61
+        ],
+        "zoom": 3.3
+      }
+    },
+    {
+      "id": "west-europe",
+      "name": "Západní Evropa",
+      "map": {
+        "center": [
+          0,
+          50
+        ],
+        "zoom": 4
+      }
+    },
+    {
+      "id": "central-europe",
+      "name": "Střední Evropa",
+      "map": {
+        "center": [
+          15,
+          50
+        ],
+        "zoom": 4
+      }
+    },
+    {
+      "id": "east-europe",
+      "name": "Východní Evropa",
+      "map": {
+        "center": [
+          35,
+          53
+        ],
+        "zoom": 3.5
+      }
+    },
+    {
+      "id": "south-europe",
+      "name": "Jižní Evropa",
+      "map": {
+        "center": [
+          15,
+          40
+        ],
+        "zoom": 4
+      }
+    }
+  ],
+  "items": [
+    {
+      "number": 1,
+      "name": "Česko",
+      "aliases": [
+        "Czechia",
+        "Czech Republic"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 2,
+      "name": "Slovensko",
+      "aliases": [
+        "Slovakia"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 3,
+      "name": "Německo",
+      "aliases": [
+        "Germany"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 4,
+      "name": "Polsko",
+      "aliases": [
+        "Poland"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 5,
+      "name": "Rakousko",
+      "aliases": [
+        "Austria"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 6,
+      "name": "Maďarsko",
+      "aliases": [
+        "Hungary"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 7,
+      "name": "Francie",
+      "aliases": [
+        "France"
+      ],
+      "regionId": "west-europe"
+    },
+    {
+      "number": 8,
+      "name": "Itálie",
+      "aliases": [
+        "Italy"
+      ],
+      "regionId": "south-europe"
+    },
+    {
+      "number": 9,
+      "name": "Španělsko",
+      "aliases": [
+        "Spain"
+      ],
+      "regionId": "south-europe"
+    },
+    {
+      "number": 10,
+      "name": "Spojené království",
+      "aliases": [
+        "United Kingdom",
+        "UK",
+        "Great Britain"
+      ],
+      "regionId": "west-europe"
+    },
+    {
+      "number": 11,
+      "name": "Švýcarsko",
+      "aliases": [
+        "Switzerland"
+      ],
+      "regionId": "central-europe"
+    },
+    {
+      "number": 12,
+      "name": "Nizozemsko",
+      "aliases": [
+        "Netherlands"
+      ],
+      "regionId": "west-europe"
+    }
+  ]
+}
