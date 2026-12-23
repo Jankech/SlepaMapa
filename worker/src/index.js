@@ -35,7 +35,11 @@ export default {
     // Expensive read-only administration endpoints are rate limited separately
     // from public writes, so this protection cannot change gameplay or public APIs.
     const adminRead = request.method === "GET" && ["/summary", "/admin/leaderboards"].includes(url.pathname);
-    if (adminRead && env.ADMIN_READ_RATE_LIMITER && typeof env.ADMIN_READ_RATE_LIMITER.limit === "function") {
+    if (adminRead) {
+      if (!env.ADMIN_READ_RATE_LIMITER || typeof env.ADMIN_READ_RATE_LIMITER.limit !== "function") {
+        console.error("Admin read rate limiter is not configured.");
+        return json({ error: "Admin statistics temporarily unavailable" }, 503, headers);
+      }
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       try {
         const rate = await env.ADMIN_READ_RATE_LIMITER.limit({ key: url.pathname + ":" + ip });
