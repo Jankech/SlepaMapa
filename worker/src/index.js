@@ -211,6 +211,29 @@ export default {
       const exerciseId=typeof b?.exercise_id==="string"?b.exercise_id:"";
       const day=typeof b?.date==="string"?b.date:"";
       const action=b?.action;
+      if (action === "delete_entry") {
+        if (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN)) return json({error:"Unauthorized"},401,headers);
+        const entryId=typeof b?.entry_id==="string"?b.entry_id:"";
+        const mode=b?.mode;
+        if (!exerciseId || exerciseId.length>160 || !entryId || entryId.length>64 || !["find","identify"].includes(mode)) return json({error:"Invalid leaderboard entry"},400,headers);
+        const prefix="leaderboard:"+encodeURIComponent(exerciseId)+":"+mode+":";
+        const indexKey=prefix+"__top10";
+        const entries=await env.SESSIONS.get(indexKey,"json");
+        if(!Array.isArray(entries)) return json({error:"Leaderboard entry not found"},404,headers);
+        const retained=entries.filter(item=>item?.id!==entryId);
+        if(retained.length===entries.length) return json({error:"Leaderboard entry not found"},404,headers);
+        await env.SESSIONS.delete(prefix+entryId);
+        if(retained.length) await env.SESSIONS.put(indexKey,JSON.stringify(retained),{expirationTtl:15552000});
+        else await env.SESSIONS.delete(indexKey);
+        const removed=entries.find(item=>item?.id===entryId);
+        if(removed?.created_at) await env.SESSIONS.delete("leaderboard-event:"+dateInAmsterdam(new Date(removed.created_at))+":"+entryId);
+        const cache=globalThis.caches?.default;
+        if(cache) {
+          const cacheKey=new Request(url.origin+"/__slepamapa_cache/leaderboard/"+encodeURIComponent(exerciseId)+"/"+mode,{method:"GET"});
+          try { await cache.delete(cacheKey); } catch(error) { console.warn("Leaderboard cache invalidation failed:",error); }
+        }
+        return json({ok:true,deleted:1},200,headers);
+      }
       if (!["preview","delete"].includes(action) || (!exerciseId&&!day) || (exerciseId.length>160) || (day&&!/^\d{4}-\d{2}-\d{2}$/.test(day))) return json({error:"Choose a test or a date"},400,headers);
       if (action === "delete" && (!env.ADMIN_TOKEN || !constantTimeEqual(request.headers.get("X-Admin-Token") || "", env.ADMIN_TOKEN))) return json({error:"Unauthorized"},401,headers);
       const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"});
