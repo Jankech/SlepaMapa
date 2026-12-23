@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="cs">
 <head>
-<meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hlavní města Ameriky – slepá mapa online | Slepá mapa</title>
 <meta name="description" content="Procvičte si hlavní města Ameriky na interaktivní slepé mapě. Zdarma a bez registrace.">
 <link rel="canonical" href="https://slepa-mapa.cz/amerika/hlavni-mesta/">
@@ -19,8 +19,7 @@
 <main id="appMain" class="setup">
 <aside>
  <section id="setupPanel" class="landing">
-  <div class="hero-copy compact-hero"><span class="eyebrow">ZEMĚPIS, KTERÝ SI ZAPAMATUJETE</span><h2>Poznej svět.<br><em>Zapamatuj si ho.</em></h2><p>Procvičujte státy, města, řeky i regiony přímo na interaktivní slepé mapě. Vyberte si oblast a začněte – bez registrace.</p><div class="hero-highlights"><span>✓ Zdarma</span><span>✓ Bez registrace</span><span>✓ Mobil i počítač</span></div></div>
-  <div class="landing-controls"><div class="landing-status" id="setupStatus" role="status">Vyberte oblast a cvičení</div></div>
+  <div class="landing-controls"><div class="landing-status" id="setupStatus" role="status">Načítám mapu…</div></div>
   <div id="exerciseCatalog" aria-live="polite"></div>
   <select id="exerciseSelect" aria-label="Vybrané cvičení" hidden></select>
   <button id="startButton" hidden>Spustit cvičení</button>
@@ -28,8 +27,7 @@
  </section>
  <section id="exercisePanel" hidden>
  <button id="backToSetup" class="secondary" type="button">← Zpět na výběr cvičení</button>
- <div class="label">Procvičování</div>
- <div class="label" id="taskLabel">Položka k nalezení</div>
+ <div class="label" id="taskLabel">Najdi na mapě</div>
  <div id="target"></div>
  <div class="control-buttons">
   <button id="show" class="secondary">Ukázat položku</button>
@@ -39,11 +37,11 @@
  <div class="stats"><div class="stat"><strong id="score">0</strong>Správně</div><div class="stat"><strong id="attempts">0</strong>Pokusy</div><div class="stat"><strong id="errors">0</strong>Chyby</div></div>
  <div id="answerArea"></div>
  <div id="feedback" role="status">Načítám mapu a říční data…</div>
- <button id="reset" class="secondary">Vynulovat skóre</button>
  <details id="riverListPanel">
-  <summary>Seznam položek – hotovo <span id="completedCount">0/0</span> (zobrazit / skrýt)</summary>
+  <summary>Seznam položek – hotovo <span id="completedCount">0/0</span></summary>
   <button id="fullPreview" class="secondary" type="button" style="width:100%;margin:7px 0">Plný náhled – zobrazit všechny položky</button>
   <div id="riverList" aria-live="polite"></div>
+  <button id="reset" class="secondary" type="button">Vynulovat skóre</button>
  </details>
  <p class="hint" id="instructions">Vyber položku a klikni na její mapový tvar. Mapu můžeš přiblížit.</p>
  <div id="status" class="status">Připravuji mapu…</div>

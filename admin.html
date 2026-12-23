@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin – Slepá mapa</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><title>Admin – Slepá mapa</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18212b;background:#f3f6f8}
 *{box-sizing:border-box}body{margin:0;padding:24px 16px 48px}
@@ -13,7 +13,7 @@ h1{font-size:25px;margin:0;color:#173b57}header p{margin:4px 0 0;color:#647282;f
 a,.button{display:inline-block;border:0;border-radius:9px;padding:10px 14px;background:#174d70;color:white;text-decoration:none;font:inherit;font-weight:650;cursor:pointer}
 #status{padding:12px 14px;background:#fff;border:1px solid #dce5ec;border-radius:10px;color:#526170;margin-bottom:16px}
 .exercise-category{border-top:1px solid #e8edf1;padding:12px 0}.exercise-category:first-child{border-top:0;padding-top:0}.exercise-category>summary{margin:0;color:#173b57;font-size:15px;font-weight:700;cursor:pointer;list-style-position:inside}.exercise-category[open]>summary{margin-bottom:8px}.exercise-admin-item{padding:9px 0;border-top:1px solid #eef1f4}.exercise-admin-item:first-child{border-top:0}.exercise-admin-item strong{display:block;color:#173b57}.exercise-admin-item p{margin:3px 0;color:#647282;font-size:12px}.exercise-admin-item details{margin-top:5px;font-size:12px;color:#526170}.exercise-admin-item ol{margin:6px 0;padding-left:22px;columns:2}.exercise-admin-item li{padding:2px 0;break-inside:avoid}@media(max-width:600px){.exercise-admin-item ol{columns:1}}
-.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .card{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;min-width:0}
 .card span{display:block;color:#647282;font-size:12px}.card strong{display:block;color:#173b57;font-size:28px;margin-top:5px;font-variant-numeric:tabular-nums}
 section{background:#fff;border:1px solid #dce5ec;border-radius:12px;padding:16px;margin-top:14px}
@@ -40,6 +40,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:650px){body{padding:16px 10px 32px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.card strong{font-size:24px}section{padding:12px}h1{font-size:22px}}
 
 #leaderboardGroups table{min-width:520px}#leaderboardGroups tbody tr{cursor:pointer}#leaderboardGroups tbody tr:hover{background:#f3f7fa}#leaderboardGroups tbody tr:focus-within{outline:2px solid #3985ad}#leaderboardDetail{border-top:1px solid #e8edf1;padding-top:14px}#leaderboardDetail h3{margin:0 0 10px;color:#173b57;font-size:16px}#leaderboardDetail .detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}@media(max-width:600px){#leaderboardGroups table{font-size:12px}#leaderboardGroups th,#leaderboardGroups td{padding:9px 6px}}
+@media(max-width:650px){.cards{gap:8px}.card{padding:9px 10px}.card strong{font-size:19px;margin-top:2px}.card span{font-size:11px}}
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  <div><h1>Administrace Slepé mapy</h1><p>Analytika používání cvičení</p></div>
  <div style="display:flex;gap:8px"><button class="button" id="refresh">Obnovit</button><a href="./">Zpět do aplikace</a></div>
 </header>
-<div class="muted" style="margin:-12px 0 16px">Slepá mapa · verze 1.3.6</div>
+
 <div id="status" role="status">Načítám statistiky…</div>
 
 <div class="cards">
