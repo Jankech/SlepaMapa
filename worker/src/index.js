@@ -10,6 +10,15 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (!allowed.includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     const url = new URL(request.url);
+    const invalidateAdminCache = async name => {
+      const cache = globalThis.caches?.default;
+      if (!cache) return;
+      try {
+        await cache.delete(new Request(url.origin + "/__slepamapa_cache/admin/" + name, { method: "GET" }));
+      } catch (error) {
+        console.warn("Admin cache invalidation failed:", error);
+      }
+    };
     const publicWrite = request.method === "POST" && ["/feedback", "/issue", "/request", "/session", "/event", "/leaderboard", "/leaderboard/start"].includes(url.pathname);
     if (publicWrite) {
       const declaredLength = Number(request.headers.get("Content-Length") || 0);
@@ -279,6 +288,8 @@ export default {
         const cacheKey = new Request(new URL(request.url).origin + "/__slepamapa_cache/leaderboard/" + encodeURIComponent(b.exercise_id) + "/" + b.mode, { method: "GET" });
         try { await cache.delete(cacheKey); } catch (error) { console.warn("Leaderboard cache invalidation failed:", error); }
       }
+      await invalidateAdminCache("leaderboards");
+      await invalidateAdminCache("summary");
       return json({accepted:true,entry,entries:top},200,headers);
     }
     if (url.pathname === "/delete" && request.method === "POST") {
@@ -307,6 +318,8 @@ export default {
           const cacheKey=new Request(url.origin+"/__slepamapa_cache/leaderboard/"+encodeURIComponent(exerciseId)+"/"+mode,{method:"GET"});
           try { await cache.delete(cacheKey); } catch(error) { console.warn("Leaderboard cache invalidation failed:",error); }
         }
+        await invalidateAdminCache("leaderboards");
+        await invalidateAdminCache("summary");
         return json({ok:true,deleted:1},200,headers);
       }
       if (!["preview","delete"].includes(action) || (!exerciseId&&!day) || (exerciseId.length>160) || (day&&!/^\d{4}-\d{2}-\d{2}$/.test(day))) return json({error:"Choose a test or a date"},400,headers);
@@ -353,7 +366,11 @@ export default {
           cursor=page.cursor;
         } while(cursor);
       }
-      if (action === "delete") await env.SESSIONS.delete("popular:top:v2");
+      if (action === "delete") {
+        await env.SESSIONS.delete("popular:top:v2");
+        await invalidateAdminCache("leaderboards");
+        await invalidateAdminCache("summary");
+      }
       return json({ok:true,action,...counts},200,headers);
     }
     if (url.pathname === "/popular" && request.method === "GET") {
