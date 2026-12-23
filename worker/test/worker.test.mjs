@@ -17,6 +17,7 @@ test("leaderboard submissions require a server-issued session and reject zero-se
       put: async (key, value) => values.set(key, JSON.parse(value)),
       get: async (key) => values.get(key) ?? null,
       delete: async (key) => values.delete(key),
+      list: async () => ({ keys: [], list_complete: true }),
     },
   };
   const started = await worker.fetch(request("/leaderboard/start", {
