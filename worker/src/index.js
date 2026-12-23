@@ -10,7 +10,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (!allowed.includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     const url = new URL(request.url);
-    const publicWrite = request.method === "POST" && ["/feedback", "/issue", "/request", "/session", "/event", "/leaderboard"].includes(url.pathname);
+    const publicWrite = request.method === "POST" && ["/feedback", "/issue", "/request", "/session", "/event", "/leaderboard", "/leaderboard/start"].includes(url.pathname);
     if (publicWrite) {
       const declaredLength = Number(request.headers.get("Content-Length") || 0);
       if (declaredLength > 65536) return json({ error: "Payload too large" }, 413, headers);
@@ -30,6 +30,21 @@ export default {
       } else {
         // Keep writes available if the optional Cloudflare rate-limit binding is not provisioned.
         console.warn("Write rate limiting is not configured; accepting public write without rate limiting.");
+      }
+    }
+    const leaderboardWrite = request.method === "POST" && ["/leaderboard/start", "/leaderboard"].includes(url.pathname);
+    if (leaderboardWrite) {
+      if (!env.LEADERBOARD_RATE_LIMITER || typeof env.LEADERBOARD_RATE_LIMITER.limit !== "function") {
+        console.error("Leaderboard rate limiter is not configured.");
+        return json({ error: "Leaderboard submissions temporarily unavailable" }, 503, headers);
+      }
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      try {
+        const rate = await env.LEADERBOARD_RATE_LIMITER.limit({ key: url.pathname + ":" + ip });
+        if (!rate.success) return json({ error: "Too many leaderboard requests" }, 429, { ...headers, "Retry-After": "60" });
+      } catch (error) {
+        console.error("Leaderboard rate limiter failed:", error);
+        return json({ error: "Leaderboard submissions temporarily unavailable" }, 503, headers);
       }
     }
     // Expensive read-only administration endpoints are rate limited separately
@@ -197,11 +212,38 @@ export default {
       }
       return json(result,200,headers);
     }
+    if (url.pathname === "/leaderboard/start" && request.method === "POST") {
+      let b; try { b = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, headers); }
+      const exerciseId = typeof b?.exercise_id === "string" ? b.exercise_id.trim() : "";
+      const mode = b?.mode;
+      if (!exerciseId || exerciseId.length > 160 || !["find", "identify"].includes(mode)) {
+        return json({ error: "Invalid leaderboard session" }, 400, headers);
+      }
+      const sessionToken = crypto.randomUUID();
+      const startedAt = Date.now();
+      await env.SESSIONS.put("leaderboard-session:" + sessionToken, JSON.stringify({
+        exercise_id: exerciseId, mode, started_at: startedAt
+      }), { expirationTtl: 1800 });
+      return json({ session_token: sessionToken }, 201, headers);
+    }
     if (url.pathname === "/leaderboard" && request.method === "POST") {
       let b; try { b=await request.json(); } catch { return json({error:"Invalid JSON"},400,headers); }
-      const name=typeof b?.name==="string"?b.name.trim().replace(/\s+/g," ").slice(0,16):"";
-      const valid=b&&name.length>=1&&typeof b.exercise_id==="string"&&b.exercise_id.length>0&&b.exercise_id.length<=160&&typeof b.exercise_title==="string"&&b.exercise_title.length<=160&&["find","identify"].includes(b.mode)&&Number.isInteger(b.errors)&&b.errors>=0&&b.errors<=100000&&Number.isInteger(b.duration_seconds)&&b.duration_seconds>=0&&b.duration_seconds<=864000;
+      const name=typeof b?.name==="string"?b.name.normalize("NFKC").trim().replace(/\s+/g," "):"";
+      const safeName=/^[\p{L}\p{N} _.-]{1,16}$/u.test(name);
+      const blockedName=/(?:^|[^\p{L}\p{N}])(?:kurva|p[ií]ča|kokot|jebat|fuck|shit|cunt|nigger|hitler|nazi)(?:$|[^\p{L}\p{N}])/iu.test(name);
+      const valid=b&&safeName&&!blockedName&&typeof b.exercise_id==="string"&&b.exercise_id.length>0&&b.exercise_id.length<=160&&typeof b.exercise_title==="string"&&b.exercise_title.length<=160&&["find","identify"].includes(b.mode)&&Number.isInteger(b.errors)&&b.errors>=0&&b.errors<=100000&&Number.isInteger(b.duration_seconds)&&b.duration_seconds>=3&&b.duration_seconds<=864000&&typeof b.session_token==="string"&&/^[a-f0-9-]{36}$/i.test(b.session_token);
       if(!valid) return json({error:"Invalid leaderboard entry"},400,headers);
+      const sessionKey = "leaderboard-session:" + b.session_token;
+      const session = await env.SESSIONS.get(sessionKey, "json");
+      if (!session || session.exercise_id !== b.exercise_id || session.mode !== b.mode) {
+        return json({error:"Leaderboard session is invalid or expired"},400,headers);
+      }
+      const elapsedSeconds = Math.floor((Date.now() - Number(session.started_at)) / 1000);
+      if (!Number.isFinite(elapsedSeconds) || elapsedSeconds < 3 || elapsedSeconds > 21600 ||
+          Math.abs(elapsedSeconds - b.duration_seconds) > 20) {
+        return json({error:"Leaderboard duration could not be verified"},400,headers);
+      }
+      await env.SESSIONS.delete(sessionKey);
       const id=crypto.randomUUID(), created_at=new Date().toISOString();
       const entry={id,name,exercise_id:b.exercise_id,exercise_title:b.exercise_title,mode:b.mode,errors:b.errors,duration_seconds:b.duration_seconds,created_at};
       const prefix="leaderboard:"+encodeURIComponent(b.exercise_id)+":"+b.mode+":";
